@@ -1,16 +1,33 @@
-import { AppTheme } from "@/theme";
-import { createStaticNavigation } from "@react-navigation/native";
-import { RootNavigator } from "./navigation/navigator";
-import { useBlockBack } from "./hooks";
-import { navRef } from "@/navigation/ref";
+import { useFonts } from 'expo-font';
+import {
+  BeVietnamPro_400Regular,
+  BeVietnamPro_500Medium,
+  BeVietnamPro_600SemiBold,
+  BeVietnamPro_700Bold,
+  BeVietnamPro_800ExtraBold,
+} from '@expo-google-fonts/be-vietnam-pro';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RootNavigator, linking } from './navigation';
 
-const Navigation = createStaticNavigation(RootNavigator)
+export default function App() {
+  const [fontsLoaded] = useFonts({
+    BeVietnamPro_400Regular,
+    BeVietnamPro_500Medium,
+    BeVietnamPro_600SemiBold,
+    BeVietnamPro_700Bold,
+    BeVietnamPro_800ExtraBold,
+    Inter_600SemiBold,
+  });
 
-const App = () => {
-  useBlockBack();
+  if (!fontsLoaded) return null;
+
   return (
-    <Navigation theme={AppTheme} ref={navRef as any} />
+    <SafeAreaProvider>
+      <NavigationContainer linking={linking}>
+        <RootNavigator />
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
-
-export default App;

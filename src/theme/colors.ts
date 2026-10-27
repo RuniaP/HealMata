@@ -1,9 +1,21 @@
-const colors = {
-    primary: "#1E90FF",
-    background: "#F5F5F5",
-    card: "#FFFFFF",
-    text: "#fff",
-    border: "#DDDDDD",
-    notification: "#FF4500",
-};
-export default colors;
+export const colors = {
+  primary: '#83C082',
+  secondary: '#0C2A2F',
+  onPrimary: '#000000',
+  background: '#EEF7F2',
+  backgroundGradientEnd: '#CBECBD',
+  surface: '#FFFFFF',
+  surfaceDisabled: '#D9D9D9',
+  textPrimary: '#1F2933',
+  textSecondary: '#475467',
+  textDisabled: '#404040',
+  border: '#2C2C2C',
+  shadow: '#000000',
+  error: '#B42318',
+  errorSurface: '#FFF4F2',
+  errorBorder: '#FECACA',
+  success: '#00B42A',
+  warning: '#92400E',
+  warningSurface: '#FFF7E6',
+  warningBorder: '#FCD34D',
+} as const;
