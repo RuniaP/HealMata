@@ -1,5 +1,4 @@
-
-import App from "@/app";
-import { registerRootComponent } from "expo";
+import { registerRootComponent } from 'expo';
+import App from './src/app/App';
 
 registerRootComponent(App);

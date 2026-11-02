@@ -1,30 +1,76 @@
-import { Pressable, Text, StyleSheet } from 'react-native';
-import { colors, radius, sizes, typography } from '../theme';
+import React from 'react';
+import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, radius, sizes, spacing, typography } from '../theme';
 
-type Props = { title: string; onPress: () => void; disabled?: boolean };
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
-export function PrimaryButton({ title, onPress, disabled }: Props) {
+type Props = {
+  title: string;
+  onPress: () => void;
+  variant?: Variant;
+  loading?: boolean;
+  disabled?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function PrimaryButton({ title, onPress, variant = 'primary', loading, disabled, icon, style }: Props) {
+  const isDisabled = disabled || loading;
+  const textColor =
+    variant === 'primary' || variant === 'danger'
+      ? colors.onPrimary
+      : variant === 'ghost'
+        ? colors.primaryDark
+        : colors.textPrimary;
+
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={onPress}
-      disabled={disabled}
-      style={[styles.button, disabled && styles.disabled]}
+      disabled={isDisabled}
+      style={({ pressed }) => [
+        styles.base,
+        variant === 'primary' && styles.primary,
+        variant === 'secondary' && styles.secondary,
+        variant === 'ghost' && styles.ghost,
+        variant === 'danger' && styles.danger,
+        pressed && styles.pressed,
+        isDisabled && styles.disabled,
+        style,
+      ]}
     >
-      <Text style={[styles.text, disabled && styles.textDisabled]}>{title}</Text>
+      {loading ? (
+        <ActivityIndicator color={textColor} />
+      ) : (
+        <View style={styles.row}>
+          {icon ? <Ionicons name={icon} size={sizes.icon.md} color={textColor} /> : null}
+          <Text style={[variant === 'ghost' ? styles.ghostText : typography.button, { color: textColor }]}>
+            {title}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    height: sizes.button.primaryHeight,
+  base: {
+    minHeight: sizes.button.primaryHeight,
     borderRadius: radius.button,
-    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'stretch',
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
-  disabled: { backgroundColor: colors.surfaceDisabled },
-  text: { ...typography.button, color: colors.onPrimary },
-  textDisabled: { color: colors.textDisabled },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.surface, borderColor: colors.border },
+  ghost: { backgroundColor: 'transparent', minHeight: sizes.button.ghostHeight },
+  danger: { backgroundColor: colors.error },
+  pressed: { opacity: 0.85 },
+  disabled: { opacity: 0.48 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  ghostText: { ...typography.lead },
 });

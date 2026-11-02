@@ -1,27 +1,26 @@
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { AppStackParamList } from '../types';
-import { useAuthStore } from '../features/auth';
-import { HomeScreen } from '../features/home/screens/HomeScreen';
-import { FirstSetupScreen } from '../features/firstSetup/screens';
+import { FirstSetupScreen, useAuthStore } from '../features/auth';
 import { ScreenPlaceholder } from '../components';
+import { MainTabNavigator } from './MainTabNavigator';
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
-const ModulePlaceholder = () => <ScreenPlaceholder title="Module (coming soon)" />;
+const NotificationScreen = () => <ScreenPlaceholder title="Thông báo" />;
+const SubscriptionScreen = () => <ScreenPlaceholder title="Gói dịch vụ" />;
 
 export function AppNavigator() {
   const firstSetupCompleted = useAuthStore((s) => s.firstSetupCompleted);
   return (
     <Stack.Navigator
-      initialRouteName={firstSetupCompleted ? 'Home' : 'FirstSetup'}
+      initialRouteName={firstSetupCompleted ? 'MainTabs' : 'FirstSetup'}
       screenOptions={{ headerShown: false }}
     >
       <Stack.Screen name="FirstSetup" component={FirstSetupScreen} />
-      <Stack.Screen name="Home" component={HomeScreen} />
-      <Stack.Screen name="Medication" component={ModulePlaceholder} />
-      <Stack.Screen name="Family" component={ModulePlaceholder} />
-      <Stack.Screen name="Notification" component={ModulePlaceholder} />
-      <Stack.Screen name="Subscription" component={ModulePlaceholder} />
+      <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+      <Stack.Screen name="Notification" component={NotificationScreen} />
+      <Stack.Screen name="Subscription" component={SubscriptionScreen} />
     </Stack.Navigator>
   );
 }

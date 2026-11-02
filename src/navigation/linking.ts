@@ -2,6 +2,7 @@ import * as Linking from 'expo-linking';
 import type { LinkingOptions } from '@react-navigation/native';
 import type { RootStackParamList } from '../types';
 
+// Chưa đăng nhập: các link của App stack không khớp route nên rơi về Auth stack (Login).
 export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [Linking.createURL('/'), 'healmata://'],
   config: {
@@ -9,9 +10,15 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Auth: { screens: { Login: 'login' } },
       App: {
         screens: {
-          Home: 'home',
-          Medication: 'medication',
-          Family: 'family',
+          MainTabs: {
+            screens: {
+              Today: 'home',
+              Medication: 'medication',
+              Health: 'health',
+              Family: 'family',
+              Account: 'account',
+            },
+          },
           Notification: 'notification',
           Subscription: 'subscription',
         },

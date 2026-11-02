@@ -1,20 +1,16 @@
 import { create } from 'zustand';
+import type { AuthStatus } from '../types';
 
-export type AuthStatus =
-  | 'UNKNOWN'
-  | 'CHECKING_SESSION'
-  | 'UNAUTHENTICATED'
-  | 'AUTHENTICATING'
-  | 'AUTHENTICATED'
-  | 'SESSION_EXPIRED';
-
-type AuthRoute = 'Welcome' | 'Login';
+export type UserProfile = { name: string; timezone: string };
 
 type AuthStore = {
   status: AuthStatus;
   firstSetupCompleted: boolean;
-  initialAuthRoute: AuthRoute; // Login sau khi session hết hạn, Welcome sau logout
+  profile: UserProfile;
   setStatus: (status: AuthStatus) => void;
+  /** Đăng nhập/đăng ký thành công. firstSetupCompleted=false thì vào FirstSetup trước Home (NR-03). */
+  completeAuth: (firstSetupCompleted: boolean) => void;
+  setProfile: (profile: UserProfile) => void;
   setFirstSetupCompleted: (done: boolean) => void;
   expireSession: () => void;
   logout: () => void;
@@ -23,9 +19,11 @@ type AuthStore = {
 export const useAuthStore = create<AuthStore>((set) => ({
   status: 'UNKNOWN',
   firstSetupCompleted: false,
-  initialAuthRoute: 'Welcome',
+  profile: { name: '', timezone: 'Asia/Ho_Chi_Minh' },
   setStatus: (status) => set({ status }),
+  completeAuth: (firstSetupCompleted) => set({ status: 'AUTHENTICATED', firstSetupCompleted }),
+  setProfile: (profile) => set({ profile }),
   setFirstSetupCompleted: (firstSetupCompleted) => set({ firstSetupCompleted }),
-  expireSession: () => set({ status: 'SESSION_EXPIRED', initialAuthRoute: 'Login' }),
-  logout: () => set({ status: 'UNAUTHENTICATED', initialAuthRoute: 'Welcome' }),
+  expireSession: () => set({ status: 'SESSION_EXPIRED' }),
+  logout: () => set({ status: 'UNAUTHENTICATED' }),
 }));

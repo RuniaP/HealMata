@@ -4,18 +4,22 @@ export const ROUTES = {
   Auth: 'Auth',
   App: 'App',
   SessionExpiredPopup: 'SessionExpiredPopup',
-  // Auth stack
-  Welcome: 'Welcome',
+  // Auth stack (prototype Flow 01: không có Welcome, Login là màn đầu)
   Login: 'Login',
   SignUp: 'SignUp',
-  ForgotPassword: 'ForgotPassword',
-  VerifyResetCode: 'VerifyResetCode',
+  VerifyEmail: 'VerifyEmail',
+  RecoverAccount: 'RecoverAccount',
   ResetPassword: 'ResetPassword',
+  LinkAccount: 'LinkAccount',
   // App stack
   FirstSetup: 'FirstSetup',
-  Home: 'Home',
-  Medication: 'Medication',
-  Family: 'Family',
+  MainTabs: 'MainTabs',
   Notification: 'Notification',
   Subscription: 'Subscription',
+  // Bottom tabs
+  Today: 'Today',
+  Medication: 'Medication',
+  Health: 'Health',
+  Family: 'Family',
+  Account: 'Account',
 } as const;

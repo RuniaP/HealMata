@@ -1,10 +1,9 @@
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types';
-import {
-  SplashScreen, SessionExpiredPopup, useAuthStore, useBootstrapAuth,
-} from '../features/auth';
-import { AuthNavigator } from './AuthNavigator';
+import { SessionExpiredPopup, SplashScreen, useAuthStore, useBootstrapAuth } from '../features/auth';
 import { AppNavigator } from './AppNavigator';
+import { AuthNavigator } from './AuthNavigator';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

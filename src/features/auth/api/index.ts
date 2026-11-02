@@ -1,1 +1,1 @@
-export { loginBasic } from './login'
+export * from './authApi';

@@ -1,26 +1,34 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+export type SocialProvider = 'Google' | 'Facebook';
+
 export type AuthStackParamList = {
-  Welcome: undefined;
   Login: undefined;
   SignUp: undefined;
-  ForgotPassword: undefined;
-  VerifyResetCode: { resetRequestId: string };
-  ResetPassword: { resetToken: string };
+  VerifyEmail: { email: string };
+  RecoverAccount: undefined;
+  ResetPassword: { email: string };
+  LinkAccount: { provider: SocialProvider };
+};
+
+export type MainTabParamList = {
+  Today: undefined;
+  Medication: undefined;
+  Health: undefined;
+  Family: undefined;
+  Account: undefined;
 };
 
 export type AppStackParamList = {
   FirstSetup: undefined;
-  Home: undefined;
-  Medication: undefined;
-  Family: undefined;
+  MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   Notification: undefined;
   Subscription: undefined;
 };
 
 export type RootStackParamList = {
   Splash: undefined;
-  Auth: NavigatorScreenParams<AuthStackParamList>;
-  App: NavigatorScreenParams<AppStackParamList>;
+  Auth: NavigatorScreenParams<AuthStackParamList> | undefined;
+  App: NavigatorScreenParams<AppStackParamList> | undefined;
   SessionExpiredPopup: undefined;
 };

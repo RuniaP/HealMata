@@ -10,7 +10,7 @@ const makeShadow = (opacity: number, offsetY: number, radius: number, elevation:
 });
 
 export const shadows = {
-  card: makeShadow(0.05, 1, 2, 1),
-  popup: makeShadow(0.25, 4, 2, 4),
-  floatingButton: makeShadow(0.25, 4, 2, 4),
+  card: makeShadow(0.05, 4, 18, 2),
+  popup: makeShadow(0.1, -6, 40, 8),
+  floatingButton: makeShadow(0.125, 4, 20, 4),
 } as const;
