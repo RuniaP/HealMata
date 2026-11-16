@@ -1,29 +1,59 @@
-import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, PrimaryButton, ScreenContainer } from '../../../../components';
 import { colors, radius, sizes, spacing, typography } from '../../../../theme';
 import type { AuthStackParamList } from '../../../../types';
+import { AuthErrorState } from '../../components';
+import { useAuthForm, useCountdown } from '../../hooks';
+import { authService } from '../../services';
 import { useAuthStore } from '../../stores';
-import { DEMO_VERIFICATION_CODE } from '../../utils';
+import { toAuthErrorMessage } from '../../utils';
 import { validateCode } from '../../validations';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'VerifyEmail'>;
+const FIELDS = ['code'] as const;
+const RESEND_AFTER_SECONDS = 60;
 
+/** Xác minh email (prototype HM-SCR-24, handoff: POST /auth/email-verifications/confirm). */
 export function VerifyEmailScreen({ navigation, route }: Props) {
-  const completeAuth = useAuthStore((s) => s.completeAuth);
   const { email } = route.params;
+  const confirmEmail = useAuthStore((s) => s.confirmEmail);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const error = useAuthStore((s) => s.error);
+  const clearError = useAuthStore((s) => s.clearError);
   const [code, setCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
+  const form = useAuthForm(FIELDS);
+  const countdown = useCountdown(RESEND_AFTER_SECONDS);
 
-  const onSubmit = () => {
-    const err = validateCode(code);
-    if (err) return setError(err);
-    // TODO: POST /auth/verify-email. Hiện dùng mã mẫu của prototype.
-    if (code.trim() !== DEMO_VERIFICATION_CODE) return setError('Mã xác nhận không đúng');
-    setError(null);
-    completeAuth(false); // đăng ký xong phải qua FirstSetup (NR-03)
+  useEffect(() => {
+    clearError();
+    return clearError;
+  }, [clearError]);
+
+  const onSubmit = async () => {
+    setResendError(null);
+    if (!form.applyErrors({ code: validateCode(code) })) return;
+    // Thành công: Root tự chuyển sang FirstSetup (chưa có hồ sơ) hoặc Home.
+    await confirmEmail({ email, code: code.trim() });
+  };
+
+  const onResend = async () => {
+    if (countdown.isRunning || resending) return;
+    setResendError(null);
+    clearError();
+    setResending(true);
+    try {
+      const res = await authService.sendEmailVerification(email);
+      countdown.restart(res.resend_after ?? RESEND_AFTER_SECONDS);
+    } catch (e) {
+      setResendError(toAuthErrorMessage(e));
+    } finally {
+      setResending(false);
+    }
   };
 
   return (
@@ -36,19 +66,22 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
       <AuthInput
         label="Mã xác minh"
         value={code}
-        onChangeText={setCode}
-        error={error}
+        {...form.field('code', setCode)}
         keyboardType="number-pad"
         maxLength={6}
         placeholder="6 chữ số"
+        editable={!isLoading}
       />
-      <PrimaryButton title="Xác minh email" onPress={onSubmit} />
+      <AuthErrorState message={error ?? resendError} />
+      <PrimaryButton title="Xác minh email" onPress={onSubmit} loading={isLoading} />
       <PrimaryButton
-        title="Gửi lại mã"
+        title={countdown.isRunning ? `Gửi lại mã sau ${countdown.seconds}s` : 'Gửi lại mã'}
         variant="ghost"
-        onPress={() => Alert.alert('Đã gửi lại mã', 'Vui lòng kiểm tra hộp thư của bạn.')}
+        loading={resending}
+        disabled={countdown.isRunning || isLoading}
+        onPress={onResend}
       />
-      <PrimaryButton title="Sửa email" variant="ghost" onPress={() => navigation.goBack()} />
+      <PrimaryButton title="Sửa email" variant="ghost" disabled={isLoading} onPress={() => navigation.goBack()} />
     </ScreenContainer>
   );
 }
@@ -65,5 +98,5 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   title: { ...typography.heading, color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm },
-  note: { ...typography.lead, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg },
+  note: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.lg },
 });

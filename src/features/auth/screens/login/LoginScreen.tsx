@@ -1,32 +1,44 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { images } from '../../../../assets';
 import { AuthInput, PasswordInput, PrimaryButton, ScreenContainer } from '../../../../components';
 import { colors, sizes, spacing, typography } from '../../../../theme';
 import type { AuthStackParamList } from '../../../../types';
+import { AuthErrorState } from '../../components';
+import { useAuthForm } from '../../hooks';
 import { useAuthStore } from '../../stores';
+import { AUTH_USE_MOCK, DEMO_ACCOUNT } from '../../utils';
 import { normalizeEmail, validateEmail, validatePassword } from '../../validations';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+const FIELDS = ['email', 'password'] as const;
 
 export function LoginScreen({ navigation }: Props) {
-  const completeAuth = useAuthStore((s) => s.completeAuth);
+  const login = useAuthStore((s) => s.login);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const error = useAuthStore((s) => s.error);
+  const clearError = useAuthStore((s) => s.clearError);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string | null; password?: string | null }>({});
+  const form = useAuthForm(FIELDS);
 
-  const onSubmit = () => {
-    const next = { email: validateEmail(email), password: validatePassword(password) };
-    setErrors(next);
-    if (next.email || next.password) return;
-    // TODO: POST /auth/login với normalizeEmail(email), lưu token, GET /auth/me
-    void normalizeEmail(email);
-    completeAuth(true);
+  useEffect(() => {
+    clearError();
+    return clearError;
+  }, [clearError]);
+
+  const onSubmit = async () => {
+    const valid = form.applyErrors({ email: validateEmail(email), password: validatePassword(password) });
+    if (!valid) return;
+    const email_ = normalizeEmail(email);
+    const outcome = await login({ email: email_, password });
+    // AUTHENTICATED: Root tự chuyển sang App. VERIFY_EMAIL: server yêu cầu xác minh email trước.
+    if (outcome === 'VERIFY_EMAIL') navigation.navigate('VerifyEmail', { email: email_ });
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer onBack={() => navigation.navigate('Welcome')}>
       <Image source={images.logo} style={styles.logo} resizeMode="contain" />
       <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
       <Text style={styles.heading}>Chào bạn trở lại</Text>
@@ -35,17 +47,36 @@ export function LoginScreen({ navigation }: Props) {
       <AuthInput
         label="Email"
         value={email}
-        onChangeText={setEmail}
-        error={errors.email}
+        {...form.field('email', setEmail)}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="email"
+        editable={!isLoading}
       />
-      <PasswordInput label="Mật khẩu" value={password} onChangeText={setPassword} error={errors.password} />
+      <PasswordInput label="Mật khẩu" value={password} {...form.field('password', setPassword)} editable={!isLoading} />
 
-      <PrimaryButton title="Đăng nhập" onPress={onSubmit} />
-      <PrimaryButton title="Quên mật khẩu?" variant="ghost" onPress={() => navigation.navigate('RecoverAccount')} />
+      {__DEV__ && AUTH_USE_MOCK ? (
+        <PrimaryButton
+          title="Điền tài khoản demo"
+          variant="ghost"
+          disabled={isLoading}
+          onPress={() => {
+            setEmail(DEMO_ACCOUNT.email);
+            setPassword(DEMO_ACCOUNT.password);
+            form.clearError('email');
+            form.clearError('password');
+          }}
+        />
+      ) : null}
+      <AuthErrorState message={error} />
+      <PrimaryButton title="Đăng nhập" onPress={onSubmit} loading={isLoading} />
+      <PrimaryButton
+        title="Quên mật khẩu?"
+        variant="ghost"
+        disabled={isLoading}
+        onPress={() => navigation.navigate('RecoverAccount')}
+      />
 
       <View style={styles.divider} />
 
@@ -55,6 +86,7 @@ export function LoginScreen({ navigation }: Props) {
           icon="logo-google"
           variant="secondary"
           style={styles.provider}
+          disabled={isLoading}
           onPress={() => navigation.navigate('LinkAccount', { provider: 'Google' })}
         />
         <PrimaryButton
@@ -62,11 +94,17 @@ export function LoginScreen({ navigation }: Props) {
           icon="logo-facebook"
           variant="secondary"
           style={styles.provider}
+          disabled={isLoading}
           onPress={() => navigation.navigate('LinkAccount', { provider: 'Facebook' })}
         />
       </View>
 
-      <PrimaryButton title="Tạo tài khoản bằng email" variant="ghost" onPress={() => navigation.navigate('SignUp')} />
+      <PrimaryButton
+        title="Tạo tài khoản bằng email"
+        variant="ghost"
+        disabled={isLoading}
+        onPress={() => navigation.navigate('SignUp')}
+      />
       <Text style={styles.footer}>Bằng việc tiếp tục, bạn đã đọc các điều khoản.</Text>
     </ScreenContainer>
   );
@@ -80,5 +118,5 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.divider, marginVertical: spacing.md - 2 },
   providers: { flexDirection: 'row', gap: spacing.sm + 2 },
   provider: { flex: 1 },
-  footer: { ...typography.caption, color: colors.textDisabled, textAlign: 'center', marginTop: spacing.md },
+  footer: { ...typography.helper, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.md },
 });

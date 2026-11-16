@@ -24,6 +24,6 @@ export function CheckboxRow({ label, checked, onChange, error }: Props) {
 const styles = StyleSheet.create({
   wrap: { marginBottom: spacing.md },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.smMd - 3 },
-  label: { flex: 1, ...typography.label, color: colors.textPrimary, lineHeight: 20 },
-  error: { ...typography.caption, color: colors.error, marginTop: spacing.xs },
+  label: { flex: 1, ...typography.label, color: colors.textLabel },
+  error: { ...typography.fieldError, color: colors.error, marginTop: spacing.xs },
 });

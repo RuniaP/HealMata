@@ -1,29 +1,166 @@
 import { create } from 'zustand';
-import type { AuthStatus } from '../types';
+import { authService, profilePreferenceService, sessionService, type AuthFlowResult } from '../services';
+import type {
+  AuthOutcome,
+  AuthProfile,
+  AuthStatus,
+  AuthUser,
+  CreateProfileRequest,
+  EmailVerificationConfirmRequest,
+  IdentityLinkRequest,
+  LoginRequest,
+  RegistrationRequest,
+} from '../types';
+import { toAuthErrorMessage, type AuthErrorContext } from '../utils/authErrorMapper';
+import { profileFromDto } from '../utils/sessionMapper';
 
-export type UserProfile = { name: string; timezone: string };
-
-type AuthStore = {
-  status: AuthStatus;
-  firstSetupCompleted: boolean;
-  profile: UserProfile;
-  setStatus: (status: AuthStatus) => void;
-  /** Đăng nhập/đăng ký thành công. firstSetupCompleted=false thì vào FirstSetup trước Home (NR-03). */
-  completeAuth: (firstSetupCompleted: boolean) => void;
-  setProfile: (profile: UserProfile) => void;
-  setFirstSetupCompleted: (done: boolean) => void;
-  expireSession: () => void;
-  logout: () => void;
+// ASR-005/006: store KHÔNG lưu password hay mã xác minh. Chỉ nhận chúng làm tham số rồi chuyển cho service.
+type AuthData = {
+  authState: AuthStatus;
+  currentUser: AuthUser | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
 };
 
-export const useAuthStore = create<AuthStore>((set) => ({
-  status: 'UNKNOWN',
-  firstSetupCompleted: false,
-  profile: { name: '', timezone: 'Asia/Ho_Chi_Minh' },
-  setStatus: (status) => set({ status }),
-  completeAuth: (firstSetupCompleted) => set({ status: 'AUTHENTICATED', firstSetupCompleted }),
-  setProfile: (profile) => set({ profile }),
-  setFirstSetupCompleted: (firstSetupCompleted) => set({ firstSetupCompleted }),
-  expireSession: () => set({ status: 'SESSION_EXPIRED' }),
-  logout: () => set({ status: 'UNAUTHENTICATED' }),
-}));
+type AuthActions = {
+  checkSession: () => Promise<void>;
+  /** Thành công: AUTHENTICATED. Server yêu cầu xác minh email: VERIFY_EMAIL. Lỗi: FAILED (state về UNAUTHENTICATED, `error` được set). */
+  login: (body: LoginRequest) => Promise<AuthOutcome>;
+  register: (body: RegistrationRequest) => Promise<AuthOutcome>;
+  confirmEmail: (body: EmailVerificationConfirmRequest) => Promise<AuthOutcome>;
+  linkIdentity: (body: IdentityLinkRequest) => Promise<AuthOutcome>;
+  /** Tạo hồ sơ (lần đầu hoặc hồ sơ thêm). `activate`: chuyển sang hồ sơ vừa tạo. Trả về message lỗi hoặc null nếu thành công. */
+  createProfile: (body: CreateProfileRequest, options?: { activate?: boolean }) => Promise<string | null>;
+  /** Đổi hồ sơ đang xem (Flow 03). Dữ liệu của từng hồ sơ được tải riêng theo profileId. */
+  setActiveProfile: (profileId: string) => void;
+  logout: () => Promise<void>;
+  setSessionExpired: () => Promise<void>;
+  /** SESSION_EXPIRED → UNAUTHENTICATED khi user bấm "Đăng nhập lại". */
+  acknowledgeSessionExpired: () => void;
+  setCurrentUser: (user: AuthUser | null) => void;
+  clearAuthState: () => void;
+  clearError: () => void;
+};
+
+export type AuthStore = AuthData & AuthActions;
+
+const signedOut = (authState: AuthStatus): Partial<AuthData> => ({
+  authState,
+  currentUser: null,
+  isAuthenticated: false,
+  isLoading: false,
+});
+
+// ASR-004: checkSession đang chạy thì các lần gọi sau dùng lại cùng một promise (không gọi /session lặp).
+let checkSessionPromise: Promise<void> | null = null;
+
+export const useAuthStore = create<AuthStore>((set, get) => {
+  /** Mọi thay đổi authState đi qua đây để isAuthenticated luôn khớp authState (ASR-001). */
+  const commit = (patch: Partial<AuthData>) =>
+    set((s) => {
+      const authState = patch.authState ?? s.authState;
+      return { ...patch, isAuthenticated: authState === 'AUTHENTICATED' };
+    });
+
+  const authenticate = async (run: () => Promise<AuthFlowResult>, context: AuthErrorContext): Promise<AuthOutcome> => {
+    if (get().authState === 'AUTHENTICATING') return 'FAILED'; // chặn bấm lặp
+    commit({ authState: 'AUTHENTICATING', isLoading: true, error: null });
+    try {
+      const result = await run();
+      if (result.status === 'VERIFY_EMAIL') {
+        commit({ ...signedOut('UNAUTHENTICATED'), error: null });
+        return 'VERIFY_EMAIL';
+      }
+      commit({ authState: 'AUTHENTICATED', currentUser: result.user, isLoading: false, error: null });
+      return 'AUTHENTICATED';
+    } catch (e) {
+      commit({ ...signedOut('UNAUTHENTICATED'), error: toAuthErrorMessage(e, context) });
+      return 'FAILED';
+    }
+  };
+
+  return {
+    authState: 'UNKNOWN',
+    currentUser: null,
+    isAuthenticated: false,
+    isLoading: false,
+    error: null,
+
+    checkSession: () => {
+      if (checkSessionPromise) return checkSessionPromise;
+      checkSessionPromise = (async () => {
+        commit({ authState: 'CHECKING_SESSION', isLoading: true, error: null });
+        try {
+          const user = await sessionService.restoreSession();
+          if (user) commit({ authState: 'AUTHENTICATED', currentUser: user, isLoading: false });
+          else commit(signedOut('UNAUTHENTICATED'));
+        } catch {
+          commit(signedOut('UNAUTHENTICATED'));
+        } finally {
+          checkSessionPromise = null;
+        }
+      })();
+      return checkSessionPromise;
+    },
+
+    login: (body) => authenticate(() => authService.login(body), 'login'),
+    register: (body) => authenticate(() => authService.register(body), 'register'),
+    confirmEmail: (body) => authenticate(() => authService.confirmEmail(body), 'verifyEmail'),
+    linkIdentity: (body) => authenticate(() => authService.linkIdentity(body), 'link'),
+
+    createProfile: async (body, options) => {
+      const user = get().currentUser;
+      if (!user) return toAuthErrorMessage(null);
+      try {
+        const dto = await authService.createProfile(body);
+        const profile: AuthProfile = profileFromDto(dto);
+        const isFirst = user.profiles.length === 0;
+        const activate = isFirst || options?.activate === true;
+        set({
+          currentUser: {
+            ...user,
+            fullName: isFirst && !user.fullName ? profile.displayName : user.fullName,
+            firstSetupCompleted: true,
+            profiles: [...user.profiles, profile],
+            activeProfileId: activate ? profile.profileId : user.activeProfileId,
+          },
+        });
+        if (activate) void profilePreferenceService.setActiveProfileId(user.accountId, profile.profileId);
+        return null;
+      } catch (e) {
+        return toAuthErrorMessage(e);
+      }
+    },
+
+    setActiveProfile: (profileId) => {
+      const user = get().currentUser;
+      if (!user || user.activeProfileId === profileId || !user.profiles.some((p) => p.profileId === profileId)) return;
+      set({ currentUser: { ...user, activeProfileId: profileId } });
+      void profilePreferenceService.setActiveProfileId(user.accountId, profileId);
+    },
+
+    logout: async () => {
+      try {
+        await authService.logout();
+      } finally {
+        // ASR-002: xóa user, token và lỗi
+        commit({ ...signedOut('UNAUTHENTICATED'), error: null });
+      }
+    },
+
+    setSessionExpired: async () => {
+      if (get().authState !== 'AUTHENTICATED') return; // chỉ AUTHENTICATED → SESSION_EXPIRED
+      commit({ ...signedOut('SESSION_EXPIRED'), error: null }); // đổi state ngay để UI hiện popup
+      await sessionService.clearSession();
+    },
+
+    acknowledgeSessionExpired: () => {
+      if (get().authState === 'SESSION_EXPIRED') commit({ authState: 'UNAUTHENTICATED', error: null });
+    },
+
+    setCurrentUser: (currentUser) => set({ currentUser }),
+    clearAuthState: () => commit({ ...signedOut('UNAUTHENTICATED'), error: null }),
+    clearError: () => set({ error: null }),
+  };
+});

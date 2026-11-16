@@ -1,3 +1,4 @@
+export * from './welcome';
 export * from './splash';
 export * from './login';
 export * from './signUp';

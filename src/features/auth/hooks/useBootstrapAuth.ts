@@ -1,14 +1,30 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { apiClient } from '../../../services/apiClient';
 import { useAuthStore } from '../stores';
 
-/** Splash (HM-STA-01): kiểm tra phiên khi mở app. */
-export function useBootstrapAuth() {
-  const setStatus = useAuthStore((s) => s.setStatus);
+/** Thời gian tối thiểu hiển thị Splash để người dùng kịp thấy logo (Figma). */
+export const SPLASH_MIN_MS = 1200;
+
+/**
+ * Splash: kiểm tra phiên khi mở app (UNKNOWN → CHECKING_SESSION → AUTHENTICATED/UNAUTHENTICATED).
+ * Trả về true khi đã hết thời gian tối thiểu của Splash.
+ */
+export function useBootstrapAuth(): boolean {
+  const [splashDone, setSplashDone] = useState(false);
+  const checkSession = useAuthStore((s) => s.checkSession);
+  const setSessionExpired = useAuthStore((s) => s.setSessionExpired);
+
+  // FE-002: API cần xác thực trả 401 → xóa phiên và hiện SessionExpiredPopup.
+  useEffect(() => {
+    apiClient.setUnauthorizedHandler(() => void setSessionExpired());
+    return () => apiClient.setUnauthorizedHandler(null);
+  }, [setSessionExpired]);
 
   useEffect(() => {
-    setStatus('CHECKING_SESSION');
-    // TODO: đọc token từ SecureStore + gọi GET /auth/me, sau đó AUTHENTICATED hoặc UNAUTHENTICATED
-    const t = setTimeout(() => setStatus('UNAUTHENTICATED'), 1000);
-    return () => clearTimeout(t);
-  }, [setStatus]);
+    void checkSession(); // checkSession tự chặn gọi lặp
+    const timer = setTimeout(() => setSplashDone(true), SPLASH_MIN_MS);
+    return () => clearTimeout(timer);
+  }, [checkSession]);
+
+  return splashDone;
 }

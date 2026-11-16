@@ -1,5 +1,6 @@
+/** Phiên đăng nhập lưu trong Secure Storage. refreshToken chỉ có khi backend cấp (handoff chưa chốt cơ chế phiên). */
 export type AuthToken = {
   accessToken: string;
   refreshToken: string;
-  expiresIn: number; // giây (handoff: access token sống 1 giờ = 3600)
+  expiresIn: number;
 };

@@ -1,4 +1,5 @@
 export { colors } from './colors';
+export { gradients } from './gradients';
 export { radius } from './radius';
 export { safeArea } from './safeArea';
 export { shadows } from './shadows';

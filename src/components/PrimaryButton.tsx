@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, View, ViewSt
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, sizes, spacing, typography } from '../theme';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'brand';
 
 type Props = {
   title: string;
@@ -20,9 +20,11 @@ export function PrimaryButton({ title, onPress, variant = 'primary', loading, di
   const textColor =
     variant === 'primary' || variant === 'danger'
       ? colors.onPrimary
-      : variant === 'ghost'
+      : variant === 'brand'
+        ? colors.onBrandGreen
+        : variant === 'ghost'
         ? colors.primaryDark
-        : colors.textPrimary;
+        : colors.secondaryText;
 
   return (
     <Pressable
@@ -35,6 +37,7 @@ export function PrimaryButton({ title, onPress, variant = 'primary', loading, di
         variant === 'secondary' && styles.secondary,
         variant === 'ghost' && styles.ghost,
         variant === 'danger' && styles.danger,
+        variant === 'brand' && styles.brand,
         pressed && styles.pressed,
         isDisabled && styles.disabled,
         style,
@@ -66,9 +69,10 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderColor: colors.border },
+  secondary: { backgroundColor: colors.secondarySurface, borderColor: colors.border },
   ghost: { backgroundColor: 'transparent', minHeight: sizes.button.ghostHeight },
-  danger: { backgroundColor: colors.error },
+  danger: { backgroundColor: colors.danger },
+  brand: { backgroundColor: colors.brandGreen, minHeight: sizes.button.largeHeight },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.48 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },

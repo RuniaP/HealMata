@@ -7,7 +7,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [Linking.createURL('/'), 'healmata://'],
   config: {
     screens: {
-      Auth: { screens: { Login: 'login' } },
+      Auth: { initialRouteName: 'Welcome', screens: { Welcome: 'welcome', Login: 'login' } },
       App: {
         screens: {
           MainTabs: {

@@ -1,0 +1,119 @@
+import React from 'react';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { images } from '../../../../assets';
+import {
+  AppHeader,
+  Card,
+  GradientButton,
+  MenuRow,
+  PrimaryButton,
+  ScreenContainer,
+  SectionHeading,
+  StatTile,
+  StatusPill,
+} from '../../../../components';
+import { colors, sizes, spacing, typography } from '../../../../theme';
+import type { AppStackParamList, MainTabParamList } from '../../../../types';
+import { showComingSoon } from '../../../account/screens/comingSoon';
+import { useCurrentUser } from '../../../auth';
+import { ProfileSwitchBar } from '../../../profile';
+import { useTodaySummary } from '../../hooks';
+
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'Today'>,
+  NativeStackScreenProps<AppStackParamList>
+>;
+
+/** Hôm nay (prototype HM-SCR-04): lời chào, lịch thuốc hôm nay, theo dõi, cùng chăm sóc. */
+export function TodayScreen({ navigation }: Props) {
+  const user = useCurrentUser();
+  const { status, data, error, refresh } = useTodaySummary();
+  const today = data ?? { doses: [], healthRecordCount: 0, remindersEnabled: false };
+  const goMedication = () => navigation.navigate('Medication');
+
+  return (
+    <ScreenContainer edges={['top']}>
+      <AppHeader onBellPress={() => navigation.navigate('Notification')} />
+      <ProfileSwitchBar />
+      <Card style={styles.hero}>
+        <View style={styles.heroTop}>
+          <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
+          <View style={styles.heroText}>
+            <Text style={styles.greeting}>Chào {user?.fullName || 'bạn'}!</Text>
+            <Text style={styles.greeting}>Hôm nay bạn thế nào?</Text>
+            <Text style={styles.heroSub}>Một chút quan tâm, mỗi ngày.</Text>
+          </View>
+        </View>
+        <GradientButton title="Ghi nhận sức khỏe" onPress={() => navigation.navigate('Health')} />
+      </Card>
+
+      <SectionHeading title="Lịch hôm nay" actionLabel="Xem tất cả" onActionPress={goMedication} />
+      {status === 'loading' && !data ? (
+        <Card>
+          <ActivityIndicator color={colors.primary} />
+        </Card>
+      ) : status === 'error' ? (
+        <Card>
+          <Text style={styles.error}>{error}</Text>
+          <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void refresh()} />
+        </Card>
+      ) : today.doses.length > 0 ? (
+        today.doses.map((dose) => (
+          <Card key={dose.id} style={styles.doseCard}>
+            <View style={styles.pillWrap}>
+              <StatusPill label={dose.confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'} tone={dose.confirmed ? 'success' : 'warn'} />
+            </View>
+            <MenuRow
+              icon="pill"
+              title={dose.name}
+              subtitle={`${dose.time} · ${dose.instruction}`}
+              onPress={() => navigation.navigate('DoseDetail', { occurrenceId: dose.id })}
+              isLast
+            />
+          </Card>
+        ))
+      ) : (
+        <Card>
+          <Text style={styles.empty}>Không có lần dùng trong ngày này</Text>
+          <PrimaryButton title="Xem lịch nguồn" variant="ghost" onPress={goMedication} />
+        </Card>
+      )}
+
+      <SectionHeading title="Theo dõi của bạn" />
+      <View style={styles.stats}>
+        <StatTile value={today.healthRecordCount} label="Ghi nhận sức khỏe" onPress={() => navigation.navigate('Health')} />
+        <StatTile icon="stats-chart-outline" label="Biểu đồ & báo cáo" onPress={showComingSoon} />
+        <StatTile
+          icon="notifications-outline"
+          label={today.remindersEnabled ? 'Nhắc đã bật' : 'Cài đặt lời nhắc'}
+          onPress={() => navigation.navigate('Notification')}
+        />
+      </View>
+
+      <SectionHeading title="Cùng chăm sóc" />
+      <Card style={styles.list}>
+        <MenuRow icon="people-outline" title="Gia đình và kết nối" subtitle="Chia sẻ trong phạm vi bạn chọn" onPress={() => navigation.navigate('Family')} />
+        <MenuRow icon="checkmark-circle-outline" title="Việc chăm sóc" subtitle="Nhận việc và bàn giao rõ ràng" onPress={showComingSoon} />
+        <MenuRow icon="videocam-outline" title="Tư vấn cùng bác sĩ" subtitle="Chọn người và khung giờ phù hợp" onPress={showComingSoon} isLast />
+      </Card>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: { gap: spacing.md, backgroundColor: colors.mint, borderColor: colors.mint },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.smMd },
+  mascot: { width: sizes.mascot.small.width, height: sizes.mascot.small.height },
+  heroText: { flex: 1 },
+  greeting: { ...typography.heading, color: colors.textPrimary },
+  heroSub: { ...typography.lead, color: colors.textSecondary, marginTop: spacing.xs },
+  doseCard: { padding: 0, overflow: 'hidden' },
+  pillWrap: { paddingTop: spacing.smMd, paddingHorizontal: spacing.md },
+  empty: { ...typography.body, color: colors.textSecondary },
+  error: { ...typography.fieldError, color: colors.error, marginBottom: spacing.smMd },
+  stats: { flexDirection: 'row', gap: spacing.sm + 2, marginBottom: spacing.xs },
+  list: { padding: 0, overflow: 'hidden' },
+});

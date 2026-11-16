@@ -1,30 +1,73 @@
-import type { AuthToken, AuthUser, LoginRequest, RegisterRequest } from '../types';
+import { apiClient } from '../../../services/apiClient';
+import { tokenStorageService } from '../services/tokenStorageService';
+import type {
+  AcceptedResponse,
+  CreateProfileRequest,
+  EmailVerificationConfirmRequest,
+  EmailVerificationRequest,
+  IdentityLinkRequest,
+  LoginRequest,
+  ProfileDto,
+  ProfileListResponse,
+  ProviderExchangeRequest,
+  RecoveryConfirmRequest,
+  RecoveryRequest,
+  RegistrationRequest,
+  SessionResponse,
+} from '../types';
 
-// Endpoint theo DEV-HANDOFF-001. Chưa gọi API thật trong task này.
+// Đường dẫn theo Backend Handoff, mục 05 · Flow 01 (tiền tố /v1 nằm trong API_BASE_URL).
 export const AUTH_ENDPOINTS = {
-  register: '/auth/register',
+  session: '/session', // GET kiểm tra phiên (sta01), DELETE đăng xuất (s19)
   login: '/auth/login',
-  me: '/auth/me',
-  forgotPassword: '/auth/forgot-password',
-  verifyResetOtp: '/auth/verify-reset-otp',
-  resetPassword: '/auth/reset-password',
-  socialLogin: '/auth/social-login',
-  refreshToken: '/auth/refresh-token',
-  logout: '/auth/logout',
+  registrations: '/auth/registrations',
+  emailVerifications: '/auth/email-verifications',
+  emailVerificationsConfirm: '/auth/email-verifications/confirm',
+  recoveries: '/auth/recoveries',
+  recoveriesConfirm: '/auth/recoveries/confirm',
+  providerExchange: '/auth/provider/exchange',
+  identitiesLink: '/auth/identities/link',
+  profiles: '/profiles',
 } as const;
 
-const notImplemented = (name: string): Promise<never> =>
-  Promise.reject(new Error(`authApi.${name} chưa được cài đặt`));
+export type AuthApi = {
+  getSession: () => Promise<SessionResponse>;
+  login: (body: LoginRequest) => Promise<SessionResponse>;
+  register: (body: RegistrationRequest) => Promise<SessionResponse>;
+  sendEmailVerification: (body: EmailVerificationRequest) => Promise<AcceptedResponse>;
+  confirmEmailVerification: (body: EmailVerificationConfirmRequest) => Promise<SessionResponse>;
+  requestRecovery: (body: RecoveryRequest) => Promise<AcceptedResponse>;
+  confirmRecovery: (body: RecoveryConfirmRequest) => Promise<void>;
+  exchangeProvider: (body: ProviderExchangeRequest) => Promise<SessionResponse>;
+  linkIdentity: (body: IdentityLinkRequest) => Promise<SessionResponse>;
+  listProfiles: () => Promise<ProfileListResponse>;
+  createProfile: (body: CreateProfileRequest) => Promise<ProfileDto>;
+  logout: () => Promise<void>;
+};
 
-export const authApi = {
-  register: (_body: RegisterRequest): Promise<AuthToken> => notImplemented('register'),
-  login: (_body: LoginRequest): Promise<AuthToken> => notImplemented('login'),
-  me: (): Promise<AuthUser> => notImplemented('me'),
-  forgotPassword: (_identifier: string): Promise<{ resetRequestId: string }> => notImplemented('forgotPassword'),
-  verifyResetOtp: (_resetRequestId: string, _otp: string): Promise<{ resetToken: string }> =>
-    notImplemented('verifyResetOtp'),
-  resetPassword: (_resetToken: string, _password: string): Promise<void> => notImplemented('resetPassword'),
-  socialLogin: (_provider: string, _providerToken: string): Promise<AuthToken> => notImplemented('socialLogin'),
-  refreshToken: (_refreshToken: string): Promise<AuthToken> => notImplemented('refreshToken'),
-  logout: (): Promise<void> => notImplemented('logout'),
+// API cần phiên: GET/DELETE /session, /profiles. Token đọc từ Secure Storage (không qua store hay navigation).
+// Giả định: phiên là Bearer token. Nếu backend chốt cookie thì đổi tại apiClient (credentials) và tại đây.
+const withSession = async () => ({
+  requiresAuth: true as const,
+  accessToken: await tokenStorageService.getAccessToken(),
+});
+
+export const authApi: AuthApi = {
+  getSession: async () => apiClient.get<SessionResponse>(AUTH_ENDPOINTS.session, await withSession()),
+  login: (body) => apiClient.post<SessionResponse>(AUTH_ENDPOINTS.login, body),
+  register: (body) => apiClient.post<SessionResponse>(AUTH_ENDPOINTS.registrations, body),
+  sendEmailVerification: (body) => apiClient.post<AcceptedResponse>(AUTH_ENDPOINTS.emailVerifications, body),
+  confirmEmailVerification: (body) =>
+    apiClient.post<SessionResponse>(AUTH_ENDPOINTS.emailVerificationsConfirm, body),
+  requestRecovery: (body) => apiClient.post<AcceptedResponse>(AUTH_ENDPOINTS.recoveries, body),
+  confirmRecovery: async (body) => {
+    await apiClient.post<unknown>(AUTH_ENDPOINTS.recoveriesConfirm, body);
+  },
+  exchangeProvider: (body) => apiClient.post<SessionResponse>(AUTH_ENDPOINTS.providerExchange, body),
+  linkIdentity: (body) => apiClient.post<SessionResponse>(AUTH_ENDPOINTS.identitiesLink, body),
+  listProfiles: async () => apiClient.get<ProfileListResponse>(AUTH_ENDPOINTS.profiles, await withSession()),
+  createProfile: async (body) => apiClient.post<ProfileDto>(AUTH_ENDPOINTS.profiles, body, await withSession()),
+  logout: async () => {
+    await apiClient.delete<unknown>(AUTH_ENDPOINTS.session, await withSession());
+  },
 };

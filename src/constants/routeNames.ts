@@ -4,7 +4,8 @@ export const ROUTES = {
   Auth: 'Auth',
   App: 'App',
   SessionExpiredPopup: 'SessionExpiredPopup',
-  // Auth stack (prototype Flow 01: không có Welcome, Login là màn đầu)
+  // Auth stack (Welcome là màn đầu khi chưa đăng nhập)
+  Welcome: 'Welcome',
   Login: 'Login',
   SignUp: 'SignUp',
   VerifyEmail: 'VerifyEmail',
@@ -16,6 +17,15 @@ export const ROUTES = {
   MainTabs: 'MainTabs',
   Notification: 'Notification',
   Subscription: 'Subscription',
+  Help: 'Help',
+  DataAccount: 'DataAccount',
+  MedicationForm: 'MedicationForm',
+  MedicationReview: 'MedicationReview',
+  MedicationDetail: 'MedicationDetail',
+  DoseDetail: 'DoseDetail',
+  DoseHistory: 'DoseHistory',
+  ProfileSelect: 'ProfileSelect',
+  ProfileCreate: 'ProfileCreate',
   // Bottom tabs
   Today: 'Today',
   Medication: 'Medication',

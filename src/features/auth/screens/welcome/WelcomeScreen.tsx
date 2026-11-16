@@ -1,15 +1,52 @@
-import { Button } from 'react-native';
+import React from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ScreenPlaceholder } from '../../../../components';
+import { images } from '../../../../assets';
+import { GradientBackground, PrimaryButton } from '../../../../components';
+import { colors, fontFamilies, safeArea, sizes, spacing, typography } from '../../../../theme';
 import type { AuthStackParamList } from '../../../../types';
+import { WELCOME_TEXT } from './welcomeTexts';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
+/** Welcome (Figma "Welcome screen 2"): Login → LoginScreen, "Register now!" → SignUpScreen. */
 export function WelcomeScreen({ navigation }: Props) {
   return (
-    <ScreenPlaceholder title="Welcome">
-      <Button title="Login" onPress={() => navigation.navigate('Login')} />
-      <Button title="Create Account" onPress={() => navigation.navigate('SignUp')} />
-    </ScreenPlaceholder>
+    <GradientBackground variant="welcome">
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.hero}>
+          <Image source={images.logoMark} style={styles.mark} resizeMode="contain" />
+          <Text style={styles.title}>{WELCOME_TEXT.title}</Text>
+          <Text style={styles.subtitle}>{WELCOME_TEXT.subtitle}</Text>
+        </View>
+
+        <View style={styles.actions}>
+          <PrimaryButton
+            title={WELCOME_TEXT.login}
+            icon="person-circle-outline"
+            variant="brand"
+            onPress={() => navigation.navigate('Login')}
+          />
+          <Text style={styles.footer}>
+            {WELCOME_TEXT.noAccount}
+            <Text accessibilityRole="link" style={styles.link} onPress={() => navigation.navigate('SignUp')}>
+              {WELCOME_TEXT.register}
+            </Text>
+          </Text>
+        </View>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, paddingHorizontal: safeArea.horizontalScreenPadding },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
+  mark: { width: sizes.logoMark.width, height: sizes.logoMark.height, marginBottom: spacing.lg },
+  title: { ...typography.hero, fontSize: 24, lineHeight: 31, color: colors.welcomeTitle, textAlign: 'center', marginBottom: spacing.smMd },
+  subtitle: { ...typography.body, fontSize: 15, lineHeight: 23, color: colors.welcomeBody, textAlign: 'center' },
+  actions: { paddingBottom: spacing.lg },
+  footer: { ...typography.label, color: colors.welcomeBody, textAlign: 'center', marginTop: spacing.md },
+  link: { fontFamily: fontFamilies.bold, color: colors.welcomeTitle, textDecorationLine: 'underline' },
+});

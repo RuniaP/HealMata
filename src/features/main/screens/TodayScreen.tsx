@@ -7,7 +7,7 @@ import { useAuthStore } from '../../auth';
 
 /** HM-SCR-04 Hôm nay (placeholder). */
 export function TodayScreen() {
-  const name = useAuthStore((s) => s.profile.name);
+  const name = useAuthStore((s) => s.currentUser?.fullName);
   return (
     <ScreenContainer edges={['top']}>
       <Card style={styles.hero}>

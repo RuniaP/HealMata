@@ -33,11 +33,11 @@ export function validateConfirmPassword(password: string, confirm: string): stri
   return null;
 }
 
-export function validateCode(value: string): string | null {
+export function validateCode(value: string, length = 6): string | null {
   const v = value.trim();
   if (!v) return 'Vui lòng nhập mã xác nhận';
   if (!/^\d+$/.test(v)) return 'Mã xác nhận không hợp lệ';
-  if (v.length !== 6) return 'Mã xác nhận phải gồm 6 số';
+  if (v.length !== length) return `Mã xác nhận phải gồm ${length} số`;
   return null;
 }
 

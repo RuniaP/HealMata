@@ -4,20 +4,37 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, PrimaryButton, ScreenContainer } from '../../../../components';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AuthStackParamList } from '../../../../types';
+import { AuthErrorState } from '../../components';
+import { useAuthForm } from '../../hooks';
+import { authService } from '../../services';
+import { toAuthErrorMessage } from '../../utils';
 import { normalizeEmail, validateEmail } from '../../validations';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'RecoverAccount'>;
+const FIELDS = ['email'] as const;
 
+/** Tìm lại tài khoản (HM-SCR-25, handoff: POST /auth/recoveries). Phản hồi chung, không lộ email có tồn tại hay không. */
 export function RecoverAccountScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const form = useAuthForm(FIELDS);
 
-  const onSubmit = () => {
-    const err = validateEmail(email);
-    setError(err);
-    if (err) return;
-    // TODO: POST /auth/forgot-password. Phản hồi không tiết lộ email có tồn tại hay không.
-    navigation.navigate('ResetPassword', { email: normalizeEmail(email) });
+  const onSubmit = async () => {
+    if (submitting) return;
+    setApiError(null);
+    if (!form.applyErrors({ email: validateEmail(email) })) return;
+
+    const normalized = normalizeEmail(email);
+    setSubmitting(true);
+    try {
+      await authService.requestRecovery(normalized);
+      navigation.navigate('ResetPassword', { email: normalized });
+    } catch (e) {
+      setApiError(toAuthErrorMessage(e, 'recovery'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -28,19 +45,25 @@ export function RecoverAccountScreen({ navigation }: Props) {
       <AuthInput
         label="Email"
         value={email}
-        onChangeText={setEmail}
-        error={error}
+        {...form.field('email', setEmail)}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="email"
+        editable={!submitting}
       />
-      <PrimaryButton title="Gửi hướng dẫn" onPress={onSubmit} />
-      <PrimaryButton title="Quay lại đăng nhập" variant="ghost" onPress={() => navigation.navigate('Login')} />
+      <AuthErrorState message={apiError} />
+      <PrimaryButton title="Gửi hướng dẫn" onPress={onSubmit} loading={submitting} />
+      <PrimaryButton
+        title="Quay lại đăng nhập"
+        variant="ghost"
+        disabled={submitting}
+        onPress={() => navigation.navigate('Login')}
+      />
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  note: { ...typography.lead, color: colors.textSecondary, marginBottom: spacing.md },
+  note: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
 });

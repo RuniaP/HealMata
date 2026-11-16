@@ -8,11 +8,13 @@ import { AuthNavigator } from './AuthNavigator';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
-  useBootstrapAuth();
-  const status = useAuthStore((s) => s.status);
+  const splashDone = useBootstrapAuth();
+  const authState = useAuthStore((s) => s.authState);
 
-  const isChecking = status === 'UNKNOWN' || status === 'CHECKING_SESSION';
-  const isAuthed = status === 'AUTHENTICATED';
+  // Store chỉ đổi state, navigation lắng nghe state để điều hướng (ASR-007).
+  // AUTHENTICATING và SESSION_EXPIRED vẫn nằm trên Auth stack nên Login không bị unmount khi đang gọi API.
+  const isChecking = !splashDone || authState === 'UNKNOWN' || authState === 'CHECKING_SESSION';
+  const isAuthed = authState === 'AUTHENTICATED';
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -24,7 +26,7 @@ export function RootNavigator() {
         <Stack.Screen name="Auth" component={AuthNavigator} />
       )}
 
-      {status === 'SESSION_EXPIRED' && (
+      {authState === 'SESSION_EXPIRED' && (
         <Stack.Screen
           name="SessionExpiredPopup"
           component={SessionExpiredPopup}

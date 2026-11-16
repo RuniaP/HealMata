@@ -6,17 +6,5 @@ export type AuthStatus =
   | 'AUTHENTICATED'
   | 'SESSION_EXPIRED';
 
-/** Error object chuẩn của backend (DEV-HANDOFF-001, mục 12). */
-export type ApiErrorResponse = {
-  success: false;
-  error: { code: string; message: string };
-};
-
-export type LoginRequest = { identifier: string; password: string };
-
-export type RegisterRequest = {
-  fullName: string;
-  email?: string | null;
-  phone?: string | null;
-  password: string;
-};
+/** Kết quả một luồng xác thực: vào app, hoặc phải xác minh email trước. */
+export type AuthOutcome = 'AUTHENTICATED' | 'VERIFY_EMAIL' | 'FAILED';

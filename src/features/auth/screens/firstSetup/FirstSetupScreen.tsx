@@ -2,32 +2,36 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, Card, PrimaryButton, ScreenContainer } from '../../../../components';
+import { TIMEZONES } from '../../../../constants';
 import { colors, radius, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
+import { AuthErrorState } from '../../components';
+import { useAuthForm } from '../../hooks';
 import { useAuthStore } from '../../stores';
 import { validateName } from '../../validations';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'FirstSetup'>;
+const FIELDS = ['name'] as const;
 
-const TIMEZONES = [
-  { value: 'Asia/Ho_Chi_Minh', label: 'Việt Nam · UTC+07:00' },
-  { value: 'Asia/Singapore', label: 'Singapore · UTC+08:00' },
-];
 
 export function FirstSetupScreen({ navigation }: Props) {
-  const profile = useAuthStore((s) => s.profile);
-  const setProfile = useAuthStore((s) => s.setProfile);
-  const setFirstSetupCompleted = useAuthStore((s) => s.setFirstSetupCompleted);
-  const [name, setName] = useState(profile.name);
-  const [timezone, setTimezone] = useState(profile.timezone);
-  const [error, setError] = useState<string | null>(null);
+  const currentUser = useAuthStore((s) => s.currentUser);
+  const createProfile = useAuthStore((s) => s.createProfile);
+  const [name, setName] = useState(currentUser?.fullName ?? '');
+  const [timezone, setTimezone] = useState<string>(TIMEZONES[0].value);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const form = useAuthForm(FIELDS);
 
-  const onSubmit = () => {
-    const err = validateName(name);
-    setError(err);
-    if (err) return;
-    setProfile({ name: name.trim(), timezone });
-    setFirstSetupCompleted(true);
+  const onSubmit = async () => {
+    if (submitting) return;
+    setApiError(null);
+    if (!form.applyErrors({ name: validateName(name) })) return;
+    setSubmitting(true);
+    // POST /profiles: tạo hồ sơ của mình với tên hiển thị và múi giờ (s03).
+    const error = await createProfile({ display_name: name.trim(), timezone });
+    setSubmitting(false);
+    if (error) return setApiError(error);
     navigation.replace('MainTabs');
   };
 
@@ -35,7 +39,7 @@ export function FirstSetupScreen({ navigation }: Props) {
     <ScreenContainer title="Thiết lập hồ sơ">
       <Card>
         <Text style={styles.heading}>Để HealMata gọi đúng tên bạn</Text>
-        <AuthInput label="Tên hiển thị" value={name} onChangeText={setName} error={error} />
+        <AuthInput label="Tên hiển thị" value={name} {...form.field('name', setName)} />
         <Text style={styles.label}>Múi giờ chăm sóc</Text>
         <View style={styles.choices}>
           {TIMEZONES.map((tz) => (
@@ -48,7 +52,8 @@ export function FirstSetupScreen({ navigation }: Props) {
             </Pressable>
           ))}
         </View>
-        <PrimaryButton title="Lưu và tiếp tục" onPress={onSubmit} />
+        <AuthErrorState message={apiError} />
+        <PrimaryButton title="Lưu và tiếp tục" onPress={onSubmit} loading={submitting} />
       </Card>
     </ScreenContainer>
   );
@@ -56,7 +61,7 @@ export function FirstSetupScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   heading: { ...typography.subtitle, color: colors.textPrimary, marginBottom: spacing.md },
-  label: { ...typography.label, color: colors.textSecondary, marginBottom: spacing.sm },
+  label: { ...typography.label, color: colors.textLabel, marginBottom: spacing.sm },
   choices: { gap: spacing.sm, marginBottom: spacing.md },
   choice: {
     borderWidth: 1,
@@ -66,6 +71,6 @@ const styles = StyleSheet.create({
     padding: spacing.smMd,
   },
   choiceSelected: { backgroundColor: colors.mint, borderColor: colors.primary },
-  choiceText: { ...typography.lead, color: colors.textPrimary },
+  choiceText: { ...typography.body, color: colors.textPrimary },
   choiceTextSelected: { color: colors.primaryDark },
 });

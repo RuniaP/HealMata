@@ -1,0 +1,51 @@
+import React from 'react';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, radius, shadows, spacing, typography } from '../theme';
+import { PrimaryButton } from './PrimaryButton';
+
+type Action = {
+  title: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  loading?: boolean;
+};
+
+type Props = {
+  visible: boolean;
+  title: string;
+  message?: string;
+  actions: Action[];
+  onRequestClose: () => void;
+};
+
+/** Hộp thoại xác nhận dạng bottom sheet (popup HM-POP của prototype). */
+export function ConfirmDialog({ visible, title, message, actions, onRequestClose }: Props) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
+      <View style={[styles.overlay, { paddingBottom: spacing.smMd + insets.bottom }]}>
+        <View style={styles.dialog}>
+          <Text style={styles.title}>{title}</Text>
+          {message ? <Text style={styles.message}>{message}</Text> : null}
+          {actions.map((a) => (
+            <PrimaryButton key={a.title} title={a.title} variant={a.variant} loading={a.loading} onPress={a.onPress} />
+          ))}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end', padding: spacing.smMd },
+  dialog: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.modal,
+    padding: spacing.lg - 2,
+    gap: spacing.smMd - 2,
+    ...shadows.popup,
+  },
+  title: { ...typography.heading, color: colors.textPrimary },
+  message: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.sm },
+});

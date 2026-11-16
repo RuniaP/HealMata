@@ -1,32 +1,43 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon, type AppIconName } from '../components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MainTabParamList } from '../types';
-import { colors, sizes, typography } from '../theme';
-import { AccountScreen, FamilyScreen, HealthScreen, MedicationScreen, TodayScreen } from '../features/main';
+import { colors, sizes, spacing, typography } from '../theme';
+import { AccountScreen } from '../features/account';
+import { FamilyScreen, HealthScreen } from '../features/main';
+import { MedicationScreen } from '../features/medication';
+import { TodayScreen } from '../features/home';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-type IconName = keyof typeof Ionicons.glyphMap;
-const ICONS: Record<keyof MainTabParamList, IconName> = {
+const ICONS: Record<keyof MainTabParamList, AppIconName> = {
   Today: 'home-outline',
-  Medication: 'medical-outline',
+  Medication: 'pill',
   Health: 'heart-outline',
   Family: 'people-outline',
   Account: 'person-outline',
 };
 
 export function MainTabNavigator() {
+  // Thanh điều hướng/gesture bar của điện thoại: cộng phần inset phía dưới để tab bar không bị đè.
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       initialRouteName="Today"
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarLabelStyle: typography.tabLabel,
-        tabBarStyle: { height: sizes.tabBar.height, backgroundColor: colors.surface, borderTopColor: colors.divider },
-        tabBarIcon: ({ color }) => <Ionicons name={ICONS[route.name]} size={sizes.icon.md} color={color} />,
+        tabBarStyle: {
+          height: sizes.tabBar.height + insets.bottom,
+          paddingTop: spacing.xs,
+          paddingBottom: insets.bottom + spacing.xs,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.divider,
+        },
+        tabBarIcon: ({ color }) => <AppIcon name={ICONS[route.name]} size={sizes.icon.md} color={color} />,
       })}
     >
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: 'Hôm nay' }} />

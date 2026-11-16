@@ -1,18 +1,33 @@
 import React from 'react';
-import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { images } from '../../../../assets';
-import { colors, sizes, spacing } from '../../../../theme';
+import { GradientBackground, LoadingRing } from '../../../../components';
+import { colors, fontFamilies, sizes, spacing } from '../../../../theme';
 
+/** Splash (Figma "Splash screen 1"): logo HealMata ở giữa, vòng loading phía dưới. */
 export function SplashScreen() {
   return (
-    <View style={styles.container}>
-      <Image source={images.logo} style={styles.logo} resizeMode="contain" />
-      <ActivityIndicator color={colors.primary} />
-    </View>
+    <GradientBackground variant="splash">
+      <View style={styles.logoArea}>
+        <Image source={images.logoMark} style={styles.mark} resizeMode="contain" />
+        <Text style={styles.wordmark}>HealMata</Text>
+      </View>
+      <View style={styles.loadingArea}>
+        <LoadingRing />
+      </View>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, backgroundColor: colors.background },
-  logo: { width: sizes.authLogo.width, height: sizes.authLogo.height },
+  logoArea: { flex: 3, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: spacing.lg },
+  mark: { width: sizes.logoMark.width, height: sizes.logoMark.height },
+  wordmark: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 40,
+    lineHeight: 52,
+    color: colors.wordmark,
+    marginTop: spacing.md,
+  },
+  loadingArea: { flex: 2, alignItems: 'center', justifyContent: 'center' },
 });

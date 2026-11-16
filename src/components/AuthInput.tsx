@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { forwardRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { colors, radius, sizes, spacing, typography } from '../theme';
 
@@ -8,7 +8,10 @@ type Props = TextInputProps & {
   right?: React.ReactNode;
 };
 
-export function AuthInput({ label, error, right, onFocus, onBlur, style, ...rest }: Props) {
+export const AuthInput = forwardRef<TextInput, Props>(function AuthInput(
+  { label, error, right, onFocus, onBlur, style, ...rest },
+  ref,
+) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -16,6 +19,8 @@ export function AuthInput({ label, error, right, onFocus, onBlur, style, ...rest
       <View style={[styles.box, focused && styles.boxFocused, !!error && styles.boxError]}>
         <TextInput
           {...rest}
+          ref={ref}
+          accessibilityLabel={label}
           style={[styles.input, style]}
           placeholderTextColor={colors.textDisabled}
           onFocus={(e) => {
@@ -29,14 +34,18 @@ export function AuthInput({ label, error, right, onFocus, onBlur, style, ...rest
         />
         {right}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   field: { marginBottom: spacing.md },
-  label: { ...typography.label, color: colors.textSecondary, marginBottom: spacing.sm - 1 },
+  label: { ...typography.label, color: colors.textLabel, marginBottom: spacing.sm - 1 },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -47,8 +56,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.smMd,
   },
-  boxFocused: { borderColor: colors.primary },
+  boxFocused: { borderColor: colors.focusRing, borderWidth: 2, paddingHorizontal: spacing.smMd - 1 },
   boxError: { borderColor: colors.error },
-  input: { flex: 1, ...typography.body, color: colors.textPrimary, paddingVertical: spacing.smMd },
-  error: { ...typography.caption, color: colors.error, marginTop: spacing.xs },
+  input: { flex: 1, ...typography.body, color: colors.textPrimary, paddingVertical: spacing.smMd - 2 },
+  error: { ...typography.fieldError, color: colors.error, marginTop: spacing.xs },
 });
