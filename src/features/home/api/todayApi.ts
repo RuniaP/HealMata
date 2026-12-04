@@ -1,6 +1,7 @@
 import { apiClient } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
-import { MOCK_PROFILE_ID, occurrencesFor } from '../../medication/api/mockDb';
+import { healthRecordCount } from '../../health/api/mockDb';
+import { occurrencesFor } from '../../medication/api/mockDb';
 import type { TodayResponse } from '../types';
 
 export type TodayApi = { getToday: (profileId: string, date: string) => Promise<TodayResponse> };
@@ -34,7 +35,7 @@ export const todayApiMock: TodayApi = {
         report_status: o.status === 'CONFIRMED' ? 'CONFIRMED' : 'NOT_REPORTED',
         version: o.version,
       })),
-      health_record_count: profileId === MOCK_PROFILE_ID ? 2 : 0,
+      health_record_count: healthRecordCount(profileId),
       reminders_enabled: false,
     };
   },

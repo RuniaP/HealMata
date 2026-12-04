@@ -1,3 +1,5 @@
+> **Đã lỗi thời một phần (19/11/2026):** Flow 01 và lịch thuốc đã nối backend thật, xem `docs/backend-integration.md`. File này giữ các giả định cho phần backend CHƯA có (đăng ký, xác minh email, khôi phục bằng mã, /profiles, đăng xuất, Hôm nay).
+
 # Giả định API Auth (theo Backend Handoff v1.1, 11/11/2026)
 
 Backend Handoff mô tả đường dẫn của Flow 01 nhưng CHƯA khóa request/response. Toàn bộ giả định dưới đây nằm trong

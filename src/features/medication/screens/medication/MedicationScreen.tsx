@@ -3,14 +3,14 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Card, GradientButton, MenuRow, PrimaryButton, ScreenContainer, SectionHeading, StatusPill } from '../../../../components';
+import { Card, NoteText, GradientButton, MenuRow, PrimaryButton, ScreenContainer, SectionHeading, StatusPill } from '../../../../components';
 import { useFocusResource } from '../../../../hooks/useFocusResource';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList, MainTabParamList } from '../../../../types';
-import { useActiveProfile } from '../../../auth';
+import { useActiveProfile, useSubjectAccess } from '../../../auth';
 import { ProfileSwitchBar } from '../../../profile';
 import { medicationService } from '../../services';
-import { repeatLabel, scheduleTimeLabel, toMedicationErrorMessage } from '../../utils';
+import { repeatLabel, scheduleTimeLabel, toScheduleErrorMessage } from '../../utils';
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'Medication'>,
@@ -20,15 +20,20 @@ type Props = CompositeScreenProps<
 /** Thuốc của tôi (prototype HM-SCR-10): danh sách lịch đang quản lý, tạo lịch mới, lịch sử ghi nhận. */
 export function MedicationScreen({ navigation }: Props) {
   const profile = useActiveProfile();
+  const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
   const loader = useCallback(() => medicationService.listSchedules(profileId as string), [profileId]);
-  const { status, data, error, reload } = useFocusResource(loader, { enabled: !!profileId, mapError: toMedicationErrorMessage });
+  const { status, data, error, reload } = useFocusResource(loader, { enabled: !!profileId, mapError: (e) => toScheduleErrorMessage(e) });
   const schedules = data?.items ?? [];
 
   return (
     <ScreenContainer edges={['top']} title="Thuốc của tôi">
       <ProfileSwitchBar />
-      <GradientButton title="+ Tạo lịch thuốc" onPress={() => navigation.navigate('MedicationForm', {})} />
+      {access.canManageSchedule ? (
+        <GradientButton title="+ Tạo lịch thuốc" onPress={() => navigation.navigate('MedicationForm', {})} />
+      ) : (
+        <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText>
+      )}
       <SectionHeading title="Lịch đang quản lý" />
 
       {status === 'loading' && !data ? (
@@ -62,7 +67,9 @@ export function MedicationScreen({ navigation }: Props) {
         ))
       )}
 
-      <PrimaryButton title="Lịch sử ghi nhận" variant="secondary" onPress={() => navigation.navigate('DoseHistory')} style={styles.history} />
+      {access.canViewMedicine ? (
+        <PrimaryButton title="Lịch sử ghi nhận của lịch đang xem" variant="secondary" onPress={() => navigation.navigate('DoseHistory')} style={styles.history} />
+      ) : null}
     </ScreenContainer>
   );
 }

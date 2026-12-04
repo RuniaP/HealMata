@@ -6,12 +6,14 @@ import { images } from '../../../../assets';
 import { GradientBackground, PrimaryButton } from '../../../../components';
 import { colors, fontFamilies, safeArea, sizes, spacing, typography } from '../../../../theme';
 import type { AuthStackParamList } from '../../../../types';
+import { useDeletionRequestStore } from '../../../account/stores/deletionRequestStore';
 import { WELCOME_TEXT } from './welcomeTexts';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
 /** Welcome (Figma "Welcome screen 2"): Login → LoginScreen, "Register now!" → SignUpScreen. */
 export function WelcomeScreen({ navigation }: Props) {
+  const deletionRequest = useDeletionRequestStore((s) => s.request);
   return (
     <GradientBackground variant="welcome">
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -22,6 +24,14 @@ export function WelcomeScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.actions}>
+          {deletionRequest ? (
+            <Text style={[styles.footer, styles.banner]}>
+              Yêu cầu xóa tài khoản {deletionRequest.requestId} đã được tiếp nhận.{' '}
+              <Text accessibilityRole="link" style={styles.link} onPress={() => navigation.navigate('DeletionStatus')}>
+                Xem tiến độ
+              </Text>
+            </Text>
+          ) : null}
           <PrimaryButton
             title={WELCOME_TEXT.login}
             icon="person-circle-outline"
@@ -47,6 +57,7 @@ const styles = StyleSheet.create({
   title: { ...typography.hero, fontSize: 24, lineHeight: 31, color: colors.welcomeTitle, textAlign: 'center', marginBottom: spacing.smMd },
   subtitle: { ...typography.body, fontSize: 15, lineHeight: 23, color: colors.welcomeBody, textAlign: 'center' },
   actions: { paddingBottom: spacing.lg },
+  banner: { marginTop: 0, marginBottom: spacing.md },
   footer: { ...typography.label, color: colors.welcomeBody, textAlign: 'center', marginTop: spacing.md },
   link: { fontFamily: fontFamilies.bold, color: colors.welcomeTitle, textDecorationLine: 'underline' },
 });

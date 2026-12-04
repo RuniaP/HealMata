@@ -14,7 +14,7 @@ import {
   WEEKDAY_OPTIONS,
   emptyDraft,
   scheduleToDraft,
-  toMedicationErrorMessage,
+  toScheduleErrorMessage,
   validateEndDate,
   validateInstruction,
   validateMedicationName,
@@ -47,7 +47,7 @@ export function MedicationFormScreen({ navigation, route }: Props) {
         setDraft(scheduleToDraft(s));
         setVersion(s.version);
       })
-      .catch((e) => !cancelled && setLoadError(toMedicationErrorMessage(e)))
+      .catch((e) => !cancelled && setLoadError(toScheduleErrorMessage(e)))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -71,7 +71,7 @@ export function MedicationFormScreen({ navigation, route }: Props) {
   };
 
   return (
-    <ScreenContainer title={isEdit ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc'} onBack={() => navigation.goBack()}>
+    <ScreenContainer tab="Medication" title={isEdit ? 'Sửa lịch thuốc' : 'Tạo lịch thuốc'} onBack={() => navigation.goBack()}>
       <Card>
         {loading ? <ActivityIndicator color={colors.primary} /> : null}
         <AuthErrorState message={loadError} />

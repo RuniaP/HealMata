@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { setActorId, setActorName } from '../../../utils/actorContext';
 import { authService, profilePreferenceService, sessionService, type AuthFlowResult } from '../services';
 import type {
   AuthOutcome,
@@ -34,6 +35,8 @@ type AuthActions = {
   createProfile: (body: CreateProfileRequest, options?: { activate?: boolean }) => Promise<string | null>;
   /** Đổi hồ sơ đang xem (Flow 03). Dữ liệu của từng hồ sơ được tải riêng theo profileId. */
   setActiveProfile: (profileId: string) => void;
+  /** Cập nhật danh sách hồ sơ được chia sẻ (từ grant chiều đến). Hồ sơ đang xem mà không còn grant thì giữ lại với quyền đã mất (hiện "Quyền truy cập đã thay đổi"). */
+  setSharedProfiles: (list: AuthProfile[]) => void;
   logout: () => Promise<void>;
   setSessionExpired: () => Promise<void>;
   /** SESSION_EXPIRED → UNAUTHENTICATED khi user bấm "Đăng nhập lại". */
@@ -135,9 +138,25 @@ export const useAuthStore = create<AuthStore>((set, get) => {
 
     setActiveProfile: (profileId) => {
       const user = get().currentUser;
-      if (!user || user.activeProfileId === profileId || !user.profiles.some((p) => p.profileId === profileId)) return;
+      if (!user || user.activeProfileId === profileId) return;
+      const own = user.profiles.some((p) => p.profileId === profileId);
+      if (!own && !(user.sharedProfiles ?? []).some((p) => p.profileId === profileId)) return;
       set({ currentUser: { ...user, activeProfileId: profileId } });
-      void profilePreferenceService.setActiveProfileId(user.accountId, profileId);
+      // Chỉ nhớ hồ sơ của chính mình: hồ sơ được chia sẻ có thể bị thu hồi, không tự mở lại khi khởi động.
+      if (own) void profilePreferenceService.setActiveProfileId(user.accountId, profileId);
+    },
+
+    setSharedProfiles: (list) => {
+      const user = get().currentUser;
+      if (!user) return;
+      const active = user.activeProfileId;
+      const previous = (user.sharedProfiles ?? []).find((p) => p.profileId === active);
+      const next = [...list];
+      if (previous?.access && !list.some((p) => p.profileId === active)) {
+        const none = { schedule: false, medicine: false, health: false, write: false, edit: false };
+        next.push({ ...previous, access: { ...previous.access, scopes: none, active: false } });
+      }
+      set({ currentUser: { ...user, sharedProfiles: next } });
     },
 
     logout: async () => {
@@ -163,4 +182,10 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     clearAuthState: () => commit({ ...signedOut('UNAUTHENTICATED'), error: null }),
     clearError: () => set({ error: null }),
   };
+});
+
+// Tên người thao tác cho API giả lập (backend thật tự lấy người thao tác từ token).
+useAuthStore.subscribe((s) => {
+  setActorName(s.currentUser?.fullName);
+  setActorId(s.currentUser?.accountId);
 });

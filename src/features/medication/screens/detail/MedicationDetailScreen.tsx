@@ -1,3 +1,4 @@
+import { useReminderStore } from '../../../reminders/stores/reminderStore';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -8,18 +9,21 @@ import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { todayDateString } from '../../../../utils/dateTime';
 import { AuthErrorState } from '../../../auth/components';
-import { useActiveProfile } from '../../../auth';
+import { useActiveProfile, useSubjectAccess } from '../../../auth';
 import { medicationService } from '../../services';
-import { repeatLabel, scheduleTimeLabel, toMedicationErrorMessage } from '../../utils';
+import { isStaleScheduleError, repeatLabel, scheduleTimeLabel, toScheduleErrorMessage } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'MedicationDetail'>;
 
 /** Chi tiết lịch thuốc (prototype HM-SCR-28): sửa, dừng lịch, xem lần dùng hôm nay, lịch sử. */
 export function MedicationDetailScreen({ navigation, route }: Props) {
   const { scheduleId } = route.params;
-  const profileId = useActiveProfile()?.profileId ?? null;
+  const activeProfile = useActiveProfile();
+  const access = useSubjectAccess();
+  const profileId = activeProfile?.profileId ?? null;
+  const profileName = activeProfile?.displayName ?? '';
   const loader = useCallback(() => medicationService.getSchedule(profileId as string, scheduleId), [profileId, scheduleId]);
-  const { status, data: s, error, reload } = useFocusResource(loader, { enabled: !!profileId, mapError: toMedicationErrorMessage });
+  const { status, data: s, error, reload } = useFocusResource(loader, { enabled: !!profileId, mapError: (e) => toScheduleErrorMessage(e) });
 
   const [confirmStop, setConfirmStop] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -34,10 +38,12 @@ export function MedicationDetailScreen({ navigation, route }: Props) {
       await medicationService.stopSchedule(profileId, s.schedule_id, { expected_version: s.version }, stopKey.current);
       stopKey.current = createIdempotencyKey(); // ý định mới cho lần dừng sau (sau khi sửa lại lịch)
       setConfirmStop(false);
+      void useReminderStore.getState().refreshIfEnabled(); // lịch đã dừng → hủy lời nhắc của lịch này
       await reload();
     } catch (e) {
       setConfirmStop(false);
-      setActionError(toMedicationErrorMessage(e, true));
+      setActionError(toScheduleErrorMessage(e, true));
+      if (isStaleScheduleError(e)) void reload(); // đã đổi hoặc đã dừng ở nơi khác: tải lại bản mới nhất
     } finally {
       setStopping(false);
     }
@@ -51,16 +57,16 @@ export function MedicationDetailScreen({ navigation, route }: Props) {
       const history = await medicationService.getDoseHistory(profileId, today, today);
       const occ = history.items.find((i) => i.schedule_id === s.schedule_id);
       if (occ) navigation.navigate('DoseDetail', { occurrenceId: occ.occurrence_id });
-      else setActionError('Hôm nay lịch này không có lần dùng nào.');
+      else setActionError('Không có lần dùng trong ngày này. Xem lịch nguồn để kiểm tra ngày bắt đầu, ngày kết thúc và các thứ đã chọn.');
     } catch (e) {
-      setActionError(toMedicationErrorMessage(e));
+      setActionError(toScheduleErrorMessage(e));
     }
   };
 
   const active = s?.status === 'ACTIVE';
 
   return (
-    <ScreenContainer title="Chi tiết lịch thuốc" onBack={() => navigation.goBack()}>
+    <ScreenContainer tab="Medication" title="Chi tiết lịch thuốc" onBack={() => navigation.goBack()}>
       {status === 'loading' && !s ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !s ? (
         <Card>
@@ -83,11 +89,23 @@ export function MedicationDetailScreen({ navigation, route }: Props) {
               ]}
             />
             <AuthErrorState message={actionError} />
-            <PrimaryButton title="Sửa lịch" variant="secondary" onPress={() => navigation.navigate('MedicationForm', { scheduleId: s.schedule_id })} />
-            <PrimaryButton title="Dừng lịch trong app" variant="ghost" disabled={!active} onPress={() => setConfirmStop(true)} />
+            {access.canManageSchedule ? (
+              <>
+                {/* Backend: lịch đã dừng không sửa hoặc dừng tiếp được (409 RESOURCE_STATE_CONFLICT). */}
+                <PrimaryButton title="Sửa lịch" variant="secondary" disabled={!active} onPress={() => navigation.navigate('MedicationForm', { scheduleId: s.schedule_id })} />
+                {!active ? <NoteText>Lịch đã dừng nên không sửa được. Hãy tạo lịch mới nếu cần.</NoteText> : null}
+                <PrimaryButton title="Dừng lịch trong app" variant="ghost" disabled={!active} onPress={() => setConfirmStop(true)} />
+              </>
+            ) : (
+              <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText>
+            )}
           </Card>
-          <GradientButton title="Xem lần dùng hôm nay" onPress={openToday} />
-          <PrimaryButton title="Lịch sử ghi nhận" variant="ghost" onPress={() => navigation.navigate('DoseHistory')} />
+          {access.canViewMedicine ? (
+            <>
+              <GradientButton title="Xem lần dùng hôm nay" onPress={openToday} />
+              <PrimaryButton title="Lịch sử ghi nhận" variant="ghost" onPress={() => navigation.navigate('DoseHistory', { scheduleId: s.schedule_id })} />
+            </>
+          ) : null}
         </>
       ) : null}
 
@@ -95,7 +113,7 @@ export function MedicationDetailScreen({ navigation, route }: Props) {
         visible={confirmStop}
         title="Dừng lịch trong app?"
         onRequestClose={() => setConfirmStop(false)}
-        message={`Thuốc: ${s?.medication_name ?? ''}. Tác động: ngừng các lần dùng tương lai. Các ghi nhận trước đây vẫn được giữ. Đây là thao tác quản lý lịch trong app.`}
+        message={`Thuốc: ${s?.medication_name ?? ''}\nHồ sơ: ${profileName}\nTác động: ngừng các lần dùng tương lai\n\nCác ghi nhận trước đây vẫn được giữ. Đây là thao tác quản lý lịch trong app.`}
         actions={[
           { title: 'Xác nhận dừng', variant: 'danger', loading: stopping, onPress: onStop },
           { title: 'Giữ lịch hiện tại', variant: 'secondary', onPress: () => setConfirmStop(false) },

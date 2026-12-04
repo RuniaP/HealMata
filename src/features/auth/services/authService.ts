@@ -27,7 +27,12 @@ async function completeSession(res: SessionResponse, email: string): Promise<Aut
   if (res.next_step === 'VERIFY_EMAIL') return { status: 'VERIFY_EMAIL', email };
   const token = res.session?.token;
   if (!token) throw new Error('Response không có phiên đăng nhập');
-  await tokenStorageService.saveAccessToken(token);
+  const refreshToken = res.session?.refresh_token;
+  if (refreshToken) {
+    await tokenStorageService.saveTokenPair({ accessToken: token, refreshToken, expiresIn: res.session?.expires_in ?? 0 });
+  } else {
+    await tokenStorageService.saveAccessToken(token);
+  }
   try {
     return { status: 'AUTHENTICATED', user: await loadCurrentUser() };
   } catch (error) {

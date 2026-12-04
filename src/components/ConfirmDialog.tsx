@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadows, spacing, typography } from '../theme';
 import { PrimaryButton } from './PrimaryButton';
@@ -15,24 +15,27 @@ type Props = {
   visible: boolean;
   title: string;
   message?: string;
+  /** Nội dung thêm giữa lời nhắn và các nút (ví dụ ô nhập xác nhận). */
+  children?: React.ReactNode;
   actions: Action[];
   onRequestClose: () => void;
 };
 
 /** Hộp thoại xác nhận dạng bottom sheet (popup HM-POP của prototype). */
-export function ConfirmDialog({ visible, title, message, actions, onRequestClose }: Props) {
+export function ConfirmDialog({ visible, title, message, children, actions, onRequestClose }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
-      <View style={[styles.overlay, { paddingBottom: spacing.smMd + insets.bottom }]}>
+      <KeyboardAvoidingView style={[styles.overlay, { paddingBottom: spacing.smMd + insets.bottom }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.dialog}>
           <Text style={styles.title}>{title}</Text>
           {message ? <Text style={styles.message}>{message}</Text> : null}
+          {children}
           {actions.map((a) => (
             <PrimaryButton key={a.title} title={a.title} variant={a.variant} loading={a.loading} onPress={a.onPress} />
           ))}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

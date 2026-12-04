@@ -1,3 +1,4 @@
+import { useReminderStore } from '../../../reminders/stores/reminderStore';
 import React from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -17,8 +18,8 @@ import {
 } from '../../../../components';
 import { colors, sizes, spacing, typography } from '../../../../theme';
 import type { AppStackParamList, MainTabParamList } from '../../../../types';
-import { showComingSoon } from '../../../account/screens/comingSoon';
-import { useCurrentUser } from '../../../auth';
+import { useActiveProfile, useCurrentUser } from '../../../auth';
+import { SharedTodayScreen } from '../../../family/screens/sharedToday';
 import { ProfileSwitchBar } from '../../../profile';
 import { useTodaySummary } from '../../hooks';
 
@@ -27,8 +28,15 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<AppStackParamList>
 >;
 
+/** Hôm nay: hồ sơ của mình → HM-SCR-04; hồ sơ được chia sẻ → Hôm nay của người thân (HM-SCR-16). */
+export function TodayScreen(props: Props) {
+  const profile = useActiveProfile();
+  return profile?.access ? <SharedTodayScreen /> : <OwnTodayScreen {...props} />;
+}
+
 /** Hôm nay (prototype HM-SCR-04): lời chào, lịch thuốc hôm nay, theo dõi, cùng chăm sóc. */
-export function TodayScreen({ navigation }: Props) {
+function OwnTodayScreen({ navigation }: Props) {
+  const reminderOn = useReminderStore((s) => s.status?.enabled ?? false);
   const user = useCurrentUser();
   const { status, data, error, refresh } = useTodaySummary();
   const today = data ?? { doses: [], healthRecordCount: 0, remindersEnabled: false };
@@ -47,7 +55,7 @@ export function TodayScreen({ navigation }: Props) {
             <Text style={styles.heroSub}>Một chút quan tâm, mỗi ngày.</Text>
           </View>
         </View>
-        <GradientButton title="Ghi nhận sức khỏe" onPress={() => navigation.navigate('Health')} />
+        <GradientButton title="Ghi nhận sức khỏe" onPress={() => navigation.navigate('HealthRecordType')} />
       </Card>
 
       <SectionHeading title="Lịch hôm nay" actionLabel="Xem tất cả" onActionPress={goMedication} />
@@ -85,10 +93,10 @@ export function TodayScreen({ navigation }: Props) {
       <SectionHeading title="Theo dõi của bạn" />
       <View style={styles.stats}>
         <StatTile value={today.healthRecordCount} label="Ghi nhận sức khỏe" onPress={() => navigation.navigate('Health')} />
-        <StatTile icon="stats-chart-outline" label="Biểu đồ & báo cáo" onPress={showComingSoon} />
+        <StatTile icon="stats-chart-outline" label="Biểu đồ & báo cáo" onPress={() => navigation.navigate('ReportAnalysis')} />
         <StatTile
           icon="notifications-outline"
-          label={today.remindersEnabled ? 'Nhắc đã bật' : 'Cài đặt lời nhắc'}
+          label={today.remindersEnabled || reminderOn ? 'Nhắc đã bật' : 'Cài đặt lời nhắc'}
           onPress={() => navigation.navigate('Notification')}
         />
       </View>
@@ -96,8 +104,8 @@ export function TodayScreen({ navigation }: Props) {
       <SectionHeading title="Cùng chăm sóc" />
       <Card style={styles.list}>
         <MenuRow icon="people-outline" title="Gia đình và kết nối" subtitle="Chia sẻ trong phạm vi bạn chọn" onPress={() => navigation.navigate('Family')} />
-        <MenuRow icon="checkmark-circle-outline" title="Việc chăm sóc" subtitle="Nhận việc và bàn giao rõ ràng" onPress={showComingSoon} />
-        <MenuRow icon="videocam-outline" title="Tư vấn cùng bác sĩ" subtitle="Chọn người và khung giờ phù hợp" onPress={showComingSoon} isLast />
+        <MenuRow icon="checkmark-circle-outline" title="Việc chăm sóc" subtitle="Nhận việc và bàn giao rõ ràng" onPress={() => navigation.navigate('CareWorkList')} />
+        <MenuRow icon="videocam-outline" title="Tư vấn cùng bác sĩ" subtitle="Chọn người và khung giờ phù hợp" onPress={() => navigation.navigate('DoctorSearch')} isLast />
       </Card>
     </ScreenContainer>
   );

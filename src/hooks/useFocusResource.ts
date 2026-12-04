@@ -17,7 +17,8 @@ export function useFocusResource<T>(
   const ticket = useRef(0);
   const lastLoader = useRef(loader);
 
-  const reload = useCallback(async () => {
+  /** Tải lại và trả về dữ liệu mới (null nếu lỗi hoặc đã có lần tải mới hơn). */
+  const reload = useCallback(async (): Promise<T | null> => {
     const mine = ++ticket.current;
     // Loader đổi (ví dụ đổi hồ sơ): bỏ dữ liệu của hồ sơ cũ để không hiện nhầm.
     const changed = lastLoader.current !== loader;
@@ -25,9 +26,12 @@ export function useFocusResource<T>(
     setState((s) => ({ status: 'loading', data: changed ? null : s.data, error: null }));
     try {
       const data = await loader();
-      if (mine === ticket.current) setState({ status: 'ready', data, error: null });
+      if (mine !== ticket.current) return null;
+      setState({ status: 'ready', data, error: null });
+      return data;
     } catch (e) {
       if (mine === ticket.current) setState((s) => ({ status: 'error', data: s.data, error: mapError(e) }));
+      return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loader]);

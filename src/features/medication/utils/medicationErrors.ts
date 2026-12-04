@@ -23,3 +23,32 @@ export function toMedicationErrorMessage(error: unknown, isWrite = false): strin
   }
   return toAuthErrorMessage(error);
 }
+
+/**
+ * Thông báo lỗi cho LỊCH thuốc (tạo, sửa, dừng, xem), theo bảng mã lỗi của backend (API_HANDOFF_FRONTEND, Flow 02):
+ * VERSION_CONFLICT và RESOURCE_STATE_CONFLICT có lời riêng; VALIDATION_FAILED hiển thị nội dung chi tiết server trả về.
+ */
+export function toScheduleErrorMessage(error: unknown, isWrite = false): string {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case 'ACCESS_DENIED':
+        return 'Bạn không có quyền thao tác trên hồ sơ này.';
+      case 'RESOURCE_NOT_FOUND':
+        return 'Lịch thuốc hoặc hồ sơ không tồn tại.';
+      case 'VERSION_CONFLICT':
+        return 'Lịch thuốc đã được cập nhật ở nơi khác. Vui lòng tải lại dữ liệu mới nhất.';
+      case 'RESOURCE_STATE_CONFLICT':
+        return 'Lịch thuốc này đã dừng, không thể thao tác tiếp.';
+      case 'OPERATION_KEY_REUSED':
+        return 'Thao tác này đã được gửi trước đó với nội dung khác. Hãy bấm lưu lại để thử lần nữa.';
+      case 'VALIDATION_FAILED':
+        return error.serverMessage?.trim() || 'Thông tin lịch thuốc chưa hợp lệ. Hãy kiểm tra lại.';
+      case 'INTERNAL_ERROR':
+        return 'Hệ thống gián đoạn. Vui lòng thử lại sau giây lát.';
+    }
+  }
+  return toMedicationErrorMessage(error, isWrite);
+}
+
+/** Lỗi cho biết dữ liệu trên máy đã cũ so với server: cần tải lại bản mới nhất. */
+export const isStaleScheduleError = (error: unknown) => error instanceof ApiError && (error.code === 'VERSION_CONFLICT' || error.code === 'RESOURCE_STATE_CONFLICT');

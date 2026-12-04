@@ -19,6 +19,12 @@ export const AUTH_MESSAGES = {
   timeout: 'Máy chủ phản hồi quá lâu, vui lòng thử lại',
   validation: 'Thông tin chưa hợp lệ',
   notAllowed: 'Bạn không có quyền thực hiện thao tác này',
+  linkRequired: 'Email này đã có tài khoản HealMata. Hãy đăng nhập tài khoản đó để liên kết',
+  providerLinked: 'Tài khoản mạng xã hội này đã được liên kết với người dùng khác',
+  emailConflict: 'Email của tài khoản mạng xã hội không khớp với tài khoản đang đăng nhập',
+  invalidProviderToken: 'Phiên đăng nhập mạng xã hội không hợp lệ hoặc đã hết hạn',
+  emailMissing: 'Cần cấp quyền email để đăng nhập bằng mạng xã hội',
+  notSupported: 'Tính năng này chưa được máy chủ hỗ trợ',
 } as const;
 
 
@@ -28,6 +34,31 @@ export function mapAuthError(error: ApiError, context: AuthErrorContext = 'gener
   if (error.code === 'RATE_LIMITED' || error.httpStatus === 429) return AUTH_MESSAGES.tooManyAttempts;
 
   const code = error.code.toUpperCase();
+  // Mã lỗi riêng của backend Auth (API_HANDOFF_FRONTEND, mục 6).
+  switch (code) {
+    case 'ACCOUNT_LINK_REQUIRED':
+      return AUTH_MESSAGES.linkRequired;
+    case 'PROVIDER_ALREADY_LINKED':
+      return AUTH_MESSAGES.providerLinked;
+    case 'EMAIL_CONFLICT':
+      return AUTH_MESSAGES.emailConflict;
+    case 'INVALID_PROVIDER_TOKEN':
+      return AUTH_MESSAGES.invalidProviderToken;
+    case 'EMAIL_MISSING':
+      return AUTH_MESSAGES.emailMissing;
+    case 'INVALID_CREDENTIALS':
+      return AUTH_MESSAGES.invalidCredential;
+    case 'ACCOUNT_DISABLED':
+      return AUTH_MESSAGES.accountDisabled;
+    case 'SESSION_REVOKED':
+    case 'AUTH_UNAUTHORIZED':
+      return AUTH_MESSAGES.sessionExpired;
+    case 'AUTH_VALIDATION_ERROR':
+    case 'AUTH_BAD_REQUEST':
+      return AUTH_MESSAGES.validation;
+    case 'FEATURE_NOT_AVAILABLE':
+      return AUTH_MESSAGES.notSupported;
+  }
   if (code.includes('EXPIRED')) return context === 'general' || context === 'login' ? AUTH_MESSAGES.sessionExpired : AUTH_MESSAGES.expiredCode;
 
   switch (context) {

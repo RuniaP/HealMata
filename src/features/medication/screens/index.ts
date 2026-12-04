@@ -4,3 +4,4 @@ export * from './review';
 export * from './detail';
 export * from './dose';
 export * from './history';
+export * from './amend';

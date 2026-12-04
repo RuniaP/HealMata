@@ -14,6 +14,10 @@ export type SessionDto = {
   /** Token phiên (null khi chỉ đọc phiên hiện tại). Cơ chế giữ phiên chưa chốt, đang giả định Bearer token. */
   token: string | null;
   expires_at: string | null;
+  /** Backend thật cấp refresh token (xoay vòng mỗi lần làm mới). Mock không có. */
+  refresh_token?: string | null;
+  /** Thời hạn access token, tính bằng giây (backend thật: 900). */
+  expires_in?: number | null;
 };
 
 /** Trả về bởi login, registrations, email-verifications/confirm, provider/exchange, identities/link và GET /session. */

@@ -44,7 +44,12 @@ export type ScheduleWriteResponse = {
   effective_at: string | null;
 };
 
-export type DoseEventType = 'CONFIRM_TAKEN';
+/**
+ * Sự kiện ghi nhận lần dùng (Flow 03). Backend CHƯA có Flow 03, đây là giả định (xem docs/medication-api-assumptions.md):
+ * - CONFIRM_TAKEN: tự báo "Đã uống"; - AMEND_TAKEN: hiệu chỉnh thời điểm tự báo; - RETRACT_CONFIRMATION: bỏ xác nhận nhầm.
+ * Mọi hiệu chỉnh tạo MỘT SỰ KIỆN MỚI, bản gốc và dấu vết được giữ nguyên.
+ */
+export type DoseEventType = 'CONFIRM_TAKEN' | 'AMEND_TAKEN' | 'RETRACT_CONFIRMATION';
 
 export type DoseEventDto = {
   event_id: string;
@@ -53,6 +58,8 @@ export type DoseEventDto = {
   actor_name: string;
   created_at: string;
   version: number;
+  /** Lý do hiệu chỉnh (AMEND_TAKEN, RETRACT_CONFIRMATION). */
+  reason?: string | null;
 };
 
 export type DoseOccurrenceDto = {
@@ -71,7 +78,14 @@ export type DoseOccurrenceDto = {
   allowed_actions: string[];
 };
 
-export type DoseEventRequest = { type: DoseEventType; expected_version: number; reported_taken_at: string };
+export type DoseEventRequest = {
+  type: DoseEventType;
+  expected_version: number;
+  /** Bắt buộc với CONFIRM_TAKEN và AMEND_TAKEN; không gửi với RETRACT_CONFIRMATION. */
+  reported_taken_at?: string;
+  /** Bắt buộc với AMEND_TAKEN và RETRACT_CONFIRMATION. */
+  reason?: string;
+};
 export type DoseEventResponse = {
   operation_id: string;
   operation_status: string;

@@ -1,3 +1,4 @@
+import { getActorName } from '../../../utils/actorContext';
 import { ApiError } from '../../../services/apiClient';
 import type { DoseHistoryItem, ScheduleDto } from '../types';
 import type { MedicationApi } from './medicationApi';
@@ -66,11 +67,12 @@ export const medicationApiMock: MedicationApi = {
     return remembered(key, () => {
       const s = findSchedule(profileId, scheduleId);
       if (s.version !== body.expected_version) throw new ApiError('VERSION_CONFLICT', 409);
+      // Backend: lịch đã STOPPED không sửa được (409 RESOURCE_STATE_CONFLICT).
+      if (s.status === 'STOPPED') throw new ApiError('RESOURCE_STATE_CONFLICT', 409);
       if (body.medication_name !== undefined) s.medication_name = body.medication_name;
       if (body.instructions !== undefined) s.instructions = body.instructions;
       if (body.recurrence) s.recurrence = body.recurrence;
       s.version += 1;
-      s.status = 'ACTIVE';
       s.effective_at = new Date().toISOString();
       return { operation_id: key ?? nextId('op'), operation_status: 'SUCCEEDED', profile_id: profileId, schedule_id: scheduleId, version: s.version, status: s.status, effective_at: s.effective_at };
     });
@@ -105,17 +107,28 @@ export const medicationApiMock: MedicationApi = {
       const occ = parsed && occurrencesFor(profileId, parsed.date).find((o) => o.occurrence_id === occurrenceId);
       if (!occ) throw new ApiError('RESOURCE_NOT_FOUND', 404);
       if (occ.version !== body.expected_version) throw new ApiError('VERSION_CONFLICT', 409);
-      if (occ.status === 'CONFIRMED') throw new ApiError('RESOURCE_STATE_CONFLICT', 409);
+      // Ghi nhận mới chỉ khi chưa xác nhận; hiệu chỉnh và bỏ xác nhận nhầm chỉ khi đang xác nhận.
+      if (body.type === 'CONFIRM_TAKEN' ? occ.status === 'CONFIRMED' : occ.status !== 'CONFIRMED') throw new ApiError('RESOURCE_STATE_CONFLICT', 409);
+      if (body.type !== 'RETRACT_CONFIRMATION' && !body.reported_taken_at) throw new ApiError('VALIDATION_FAILED', 422, { fields: { reported_taken_at: 'REQUIRED' } });
+      if (body.type !== 'CONFIRM_TAKEN' && !body.reason?.trim()) throw new ApiError('VALIDATION_FAILED', 422, { fields: { reason: 'REQUIRED' } });
       const list = (mockState.events[occurrenceId] ??= []);
       list.push({
         event_id: nextId('evt'),
         type: body.type,
-        reported_taken_at: body.reported_taken_at,
-        actor_name: 'Bạn',
+        reported_taken_at: body.type === 'RETRACT_CONFIRMATION' ? null : (body.reported_taken_at ?? null),
+        actor_name: getActorName(),
         created_at: new Date().toISOString(),
         version: list.length + 1,
+        reason: body.reason?.trim() || null,
       });
-      return { operation_id: key ?? nextId('op'), operation_status: 'SUCCEEDED', profile_id: profileId, occurrence_id: occurrenceId, version: list.length + 1, status: 'CONFIRMED' as const };
+      return {
+        operation_id: key ?? nextId('op'),
+        operation_status: 'SUCCEEDED',
+        profile_id: profileId,
+        occurrence_id: occurrenceId,
+        version: list.length + 1,
+        status: body.type === 'RETRACT_CONFIRMATION' ? ('NOT_REPORTED' as const) : ('CONFIRMED' as const),
+      };
     });
   },
 

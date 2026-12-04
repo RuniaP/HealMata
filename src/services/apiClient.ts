@@ -1,7 +1,8 @@
-import { API_BASE_URL, API_TIMEOUT_MS } from '../constants';
+import { API_BASE_URL, API_COLD_START_TIMEOUT_MS, API_TIMEOUT_MS } from '../constants';
 
-// Theo Backend Handoff (mục 05): JSON, tiền tố /v1. Response thành công là JSON thuần (không bọc {success, data}).
-// Lỗi: HTTP status + envelope tối thiểu { code, request_id, fields? }.
+// Backend thật (API_HANDOFF_FRONTEND): response thành công bọc { success: true, data, message }, lỗi là
+// { success: false, error: { code, message } }. Client bóc `data` cho thành công; JSON thuần (mock, handoff cũ) vẫn dùng được.
+// Lỗi: HTTP status + envelope { code, request_id, fields? } (phẳng hoặc lồng trong `error`).
 
 /** Mã lỗi do FE tự sinh khi không có response từ backend. */
 export const CLIENT_ERROR = {
@@ -17,8 +18,14 @@ export class ApiError extends Error {
   requestId?: string;
   fields?: Record<string, string>;
   retryAfterSeconds?: number;
+  /** Thông điệp tiếng Anh do server trả (error.message). Chỉ để debug, không hiển thị trực tiếp cho người dùng. */
+  serverMessage?: string;
 
-  constructor(code: string, httpStatus?: number, extra?: Partial<Pick<ApiError, 'requestId' | 'fields' | 'retryAfterSeconds'>>) {
+  constructor(
+    code: string,
+    httpStatus?: number,
+    extra?: Partial<Pick<ApiError, 'requestId' | 'fields' | 'retryAfterSeconds' | 'serverMessage'>>,
+  ) {
     super(code); // message = code để không lộ thông tin khác
     this.name = 'ApiError';
     this.code = code;
@@ -40,6 +47,8 @@ export type RequestOptions = {
   idempotencyKey?: string;
   query?: Record<string, string | number | undefined>;
   timeoutMs?: number;
+  /** Không làm mới phiên khi gặp 401 và không báo hết phiên (dùng cho đăng xuất: phiên đã hết hạn thì cũng không sao). */
+  noRefresh?: boolean;
 };
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -54,8 +63,14 @@ export function createIdempotencyKey(): string {
   });
 }
 
-// Gọi khi API cần phiên trả 401 (hiện SessionExpiredPopup).
+// Gọi khi API cần phiên trả 401 mà không làm mới được phiên (hiện SessionExpiredPopup).
 let unauthorizedHandler: (() => void) | null = null;
+// Làm mới access token bằng refresh token (backend xoay vòng refresh token). Trả access token mới, hoặc null nếu hết phiên.
+let tokenRefresher: (() => Promise<string | null>) | null = null;
+// Sau khi có response đầu tiên thì server đã "thức", các request sau dùng timeout thường.
+let serverWarm = false;
+// Báo trạng thái kết nối: true khi nhận được response (kể cả lỗi HTTP), false khi mất mạng (không tính timeout vì chưa rõ nguyên nhân).
+let connectivityListener: ((online: boolean) => void) | null = null;
 
 function buildUrl(path: string, query?: RequestOptions['query']) {
   const qs = query
@@ -72,26 +87,32 @@ function parseError(status: number, json: unknown, retryAfter: string | null): A
   const body = isRecord(json) && isRecord(json.error) ? json.error : json;
   const code = isRecord(body) && typeof body.code === 'string' ? body.code : CLIENT_ERROR.unknown;
   const requestId = isRecord(body) && typeof body.request_id === 'string' ? body.request_id : undefined;
+  const serverMessage = isRecord(body) && typeof body.message === 'string' ? body.message : undefined;
   const fields =
     isRecord(body) && isRecord(body.fields)
       ? (Object.fromEntries(Object.entries(body.fields).filter(([, v]) => typeof v === 'string')) as Record<string, string>)
       : undefined;
   const seconds = retryAfter ? Number(retryAfter) : NaN;
-  return new ApiError(code, status, { requestId, fields, retryAfterSeconds: Number.isFinite(seconds) ? seconds : undefined });
+  return new ApiError(code, status, {
+    requestId,
+    fields,
+    serverMessage,
+    retryAfterSeconds: Number.isFinite(seconds) ? seconds : undefined,
+  });
 }
 
-async function request<T>(method: Method, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
-  const { requiresAuth = false, accessToken, idempotencyKey, query, timeoutMs = API_TIMEOUT_MS } = options;
+/** Một lần gọi mạng. Không xử lý 401 (do request() quyết định làm mới phiên hay báo hết phiên). */
+async function execute<T>(method: Method, path: string, body: unknown, options: RequestOptions): Promise<T> {
+  const { requiresAuth = false, accessToken, idempotencyKey, query } = options;
+  const timeoutMs = options.timeoutMs ?? (serverWarm ? API_TIMEOUT_MS : API_COLD_START_TIMEOUT_MS);
 
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  // X-Correlation-ID: để backend truy vết lỗi (khuyên dùng trong tài liệu backend).
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-ID': createIdempotencyKey() };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   if (requiresAuth) {
-    if (!accessToken) {
-      // Chưa có phiên mà gọi API cần phiên: không gọi mạng.
-      unauthorizedHandler?.();
-      throw new ApiError('AUTH_REQUIRED', 401);
-    }
+    // Chưa có phiên mà gọi API cần phiên: không gọi mạng.
+    if (!accessToken) throw new ApiError('AUTH_REQUIRED', 401);
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
@@ -117,7 +138,10 @@ async function request<T>(method: Method, path: string, body?: unknown, options:
     ok = response.ok;
     retryAfter = response.headers?.get?.('Retry-After') ?? null;
     text = await response.text();
+    serverWarm = true;
+    connectivityListener?.(true);
   } catch {
+    if (!timedOut) connectivityListener?.(false);
     // Không đưa lỗi gốc vào message (có thể chứa URL/headers). Chỉ phân biệt timeout và lỗi mạng.
     throw new ApiError(timedOut ? CLIENT_ERROR.timeout : CLIENT_ERROR.network);
   } finally {
@@ -134,11 +158,48 @@ async function request<T>(method: Method, path: string, body?: unknown, options:
   if (ok) {
     if (status === 204 || text === '') return undefined as T;
     if (json === null) throw new ApiError(CLIENT_ERROR.unknown, status);
+    // Envelope thành công của backend: { success: true, data, message }.
+    if (isRecord(json) && json.success === true && 'data' in json) return json.data as T;
     return json as T;
   }
 
-  if (requiresAuth && status === 401) unauthorizedHandler?.();
   throw parseError(status, json, retryAfter);
+}
+
+// Nhiều request cùng gặp 401 chỉ làm mới phiên một lần (refresh token xoay vòng: gửi lại token cũ sẽ bị coi là bị đánh cắp).
+let refreshing: Promise<string | null> | null = null;
+function refreshOnce(): Promise<string | null> {
+  if (!tokenRefresher) return Promise.resolve(null);
+  if (!refreshing) {
+    const run = tokenRefresher;
+    refreshing = run()
+      .catch(() => null)
+      .finally(() => {
+        refreshing = null;
+      });
+  }
+  return refreshing;
+}
+
+async function request<T>(method: Method, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
+  try {
+    return await execute<T>(method, path, body, options);
+  } catch (error) {
+    if (!(options.requiresAuth && !options.noRefresh && error instanceof ApiError && error.httpStatus === 401)) throw error;
+    // Access token hết hạn (900 giây): làm mới rồi gửi lại ĐÚNG request đó (cùng Idempotency-Key) một lần.
+    const fresh = await refreshOnce();
+    if (fresh) {
+      try {
+        return await execute<T>(method, path, body, { ...options, accessToken: fresh });
+      } catch (retryError) {
+        if (!(retryError instanceof ApiError && retryError.httpStatus === 401)) throw retryError;
+        unauthorizedHandler?.();
+        throw retryError;
+      }
+    }
+    unauthorizedHandler?.();
+    throw error;
+  }
 }
 
 // Không log URL, header, body hay token trong file này.
@@ -146,8 +207,14 @@ export const apiClient = {
   get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, body, options),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('PATCH', path, body, options),
-  delete: <T>(path: string, options?: RequestOptions) => request<T>('DELETE', path, undefined, options),
+  delete: <T>(path: string, options?: RequestOptions, body?: unknown) => request<T>('DELETE', path, body, options),
   setUnauthorizedHandler(handler: (() => void) | null) {
     unauthorizedHandler = handler;
+  },
+  setTokenRefresher(refresher: (() => Promise<string | null>) | null) {
+    tokenRefresher = refresher;
+  },
+  setConnectivityListener(listener: ((online: boolean) => void) | null) {
+    connectivityListener = listener;
   },
 };

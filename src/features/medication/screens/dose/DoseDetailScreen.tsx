@@ -8,7 +8,10 @@ import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { formatDateInZone, formatTimeInZone } from '../../../../utils/dateTime';
 import { AuthErrorState } from '../../../auth/components';
-import { useActiveProfile, useCurrentUser } from '../../../auth';
+import { useActiveProfile, useCurrentUser, useSubjectAccess } from '../../../auth';
+import { queuedWrite } from '../../../sync/services/queuedWrite';
+import { useSyncStore } from '../../../sync/stores/syncStore';
+import type { DoseConfirmPayload } from '../../../sync/types';
 import { medicationService } from '../../services';
 import { toMedicationErrorMessage } from '../../utils';
 
@@ -18,6 +21,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'DoseDetail'>;
 export function DoseDetailScreen({ navigation, route }: Props) {
   const { occurrenceId } = route.params;
   const profile = useActiveProfile();
+  const access = useSubjectAccess();
   const user = useCurrentUser();
   const profileId = profile?.profileId ?? null;
   const loader = useCallback(() => medicationService.getDoseOccurrence(profileId as string, occurrenceId), [profileId, occurrenceId]);
@@ -26,6 +30,8 @@ export function DoseDetailScreen({ navigation, route }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // Ghi nhận đã được lưu trên máy, chờ đồng bộ (offline hoặc lỗi mạng khi gửi).
+  const queued = useSyncStore((s) => s.ops.some((o) => o.kind === 'DOSE_CONFIRM' && o.status !== 'FAILED' && (o.payload as DoseConfirmPayload).occurrenceId === occurrenceId));
   const reportedAt = useRef(new Date().toISOString());
   const key = useRef(createIdempotencyKey()); // cùng ý định "Đã uống" của lần dùng này → cùng khóa khi gửi lại
 
@@ -42,12 +48,11 @@ export function DoseDetailScreen({ navigation, route }: Props) {
     if (!occ || !profileId || saving) return;
     setSaving(true);
     try {
-      await medicationService.reportDoseEvent(
-        profileId,
-        occ.occurrence_id,
-        { type: 'CONFIRM_TAKEN', expected_version: occ.version, reported_taken_at: reportedAt.current },
-        key.current,
-      );
+      const request = { type: 'CONFIRM_TAKEN' as const, expected_version: occ.version, reported_taken_at: reportedAt.current };
+      const send = () => medicationService.reportDoseEvent(profileId, occ.occurrence_id, request, key.current);
+      // Hồ sơ của mình: mất mạng thì lưu trên máy chờ đồng bộ (cùng Idempotency-Key). Hồ sơ được chia sẻ: gửi trực tiếp.
+      if (access.isShared) await send();
+      else await queuedWrite({ id: key.current, profileId, kind: 'DOSE_CONFIRM', dedupeKey: `dose:${occ.occurrence_id}`, payload: { occurrenceId: occ.occurrence_id, request } }, send);
       setConfirming(false);
       await reload();
     } catch (e) {
@@ -61,7 +66,7 @@ export function DoseDetailScreen({ navigation, route }: Props) {
   const tz = occ?.timezone ?? profile?.timezone ?? 'Asia/Ho_Chi_Minh';
 
   return (
-    <ScreenContainer title="Lần dùng thuốc" onBack={() => navigation.goBack()}>
+    <ScreenContainer tab="Medication" title="Lần dùng thuốc" onBack={() => navigation.goBack()}>
       {status === 'loading' && !occ ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !occ ? (
         <Card>
@@ -72,7 +77,10 @@ export function DoseDetailScreen({ navigation, route }: Props) {
       {occ ? (
         <>
           <Card>
-            <StatusPill label={confirmed ? 'Đã xác nhận · Tự báo' : 'Chưa xác nhận'} tone={confirmed ? 'success' : 'warn'} />
+            <StatusPill
+              label={queued && !confirmed ? 'Đã lưu trên máy · Chờ gửi' : confirmed ? 'Đã xác nhận · Tự báo' : 'Chưa xác nhận'}
+              tone={confirmed ? 'success' : 'warn'}
+            />
             <Text style={styles.name}>{occ.medication_name}</Text>
             <SummaryList
               rows={[
@@ -80,18 +88,27 @@ export function DoseDetailScreen({ navigation, route }: Props) {
                 ['Hướng dẫn', occ.instructions || '—'],
                 ['Hồ sơ', profile?.displayName ?? ''],
                 ['Người ghi', occ.current_event?.actor_name ?? user?.fullName ?? ''],
-                ['Lưu dữ liệu', confirmed ? 'Đã được hệ thống nhận' : 'Chưa có ghi nhận'],
+                ['Lưu dữ liệu', queued && !confirmed ? 'Trên máy · Chờ đồng bộ' : confirmed ? 'Đã được hệ thống nhận' : 'Chưa có ghi nhận'],
               ]}
             />
             <NoteText>Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.</NoteText>
             <AuthErrorState message={actionError} />
-            {confirmed ? (
-              <PrimaryButton title="Xem lịch sử / Hiệu chỉnh" variant="secondary" onPress={() => navigation.navigate('DoseHistory')} />
+            {queued && !confirmed ? (
+              <PrimaryButton title="Xem thao tác chờ gửi" onPress={() => navigation.navigate('Sync')} />
+            ) : confirmed ? (
+              <PrimaryButton
+                title="Xem lịch sử / Hiệu chỉnh"
+                variant="secondary"
+                onPress={() => navigation.navigate('DoseHistory', { scheduleId: occ.schedule_id, occurrenceId: occ.occurrence_id })}
+              />
             ) : (
-              <PrimaryButton title="Ghi nhận lần dùng" disabled={!canConfirm} onPress={openConfirm} />
+              <PrimaryButton title="Ghi nhận lần dùng" disabled={!canConfirm || !access.canConfirmDose} onPress={openConfirm} />
             )}
+            {!access.canConfirmDose && !confirmed ? <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText> : null}
           </Card>
-          <PrimaryButton title="Xem lịch nguồn" variant="ghost" onPress={() => navigation.navigate('MedicationDetail', { scheduleId: occ.schedule_id })} />
+          {access.canViewSchedule ? (
+            <PrimaryButton title="Xem lịch nguồn" variant="ghost" onPress={() => navigation.navigate('MedicationDetail', { scheduleId: occ.schedule_id })} />
+          ) : null}
         </>
       ) : null}
 

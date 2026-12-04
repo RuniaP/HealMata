@@ -1,13 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuthStore } from '../../auth';
-import { AUTH_USE_MOCK } from '../../auth/utils/demoConfig';
+import { shouldMock } from '../../auth/utils/demoConfig';
 import { toAuthErrorMessage } from '../../auth/utils/authErrorMapper';
 import { formatTimeInZone, todayDateString } from '../../../utils/dateTime';
 import { todayApi, todayApiMock } from '../api';
 import type { TodayResponse, TodaySummary } from '../types';
 
-const api = AUTH_USE_MOCK ? todayApiMock : todayApi;
+const api = shouldMock('today') ? todayApiMock : todayApi;
 
 const toSummary = (res: TodayResponse): TodaySummary => ({
   doses: res.occurrences.map((o) => ({

@@ -1,20 +1,26 @@
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Card, MenuRow, NoteText, PrimaryButton, ScreenContainer } from '../../../../components';
+import { Card, GradientButton, MenuRow, NoteText, PrimaryButton, ScreenContainer } from '../../../../components';
 import { useFocusResource } from '../../../../hooks/useFocusResource';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { addDays, formatDateInZone, formatTimeInZone, todayDateString } from '../../../../utils/dateTime';
-import { useActiveProfile } from '../../../auth';
+import { useActiveProfile, useSubjectAccess } from '../../../auth';
 import { medicationService } from '../../services';
-import { toMedicationErrorMessage } from '../../utils';
+import { doseEventLabel, toMedicationErrorMessage } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'DoseHistory'>;
 const RANGE_DAYS = 6;
 
-/** Lịch sử dùng thuốc (prototype HM-SCR-13): 7 ngày gần nhất và dấu vết cập nhật. Hiệu chỉnh (s13-edit) chưa làm. */
-export function DoseHistoryScreen({ navigation }: Props) {
+/**
+ * Lịch sử dùng thuốc (prototype HM-SCR-13): 7 ngày gần nhất, dấu vết cập nhật và nút "Hiệu chỉnh ghi nhận" (s13-edit).
+ * Có scheduleId thì chỉ xem lịch sử của lịch đó. Nút hiệu chỉnh nhắm vào lần dùng đã mở (occurrenceId) hoặc lần đã xác nhận gần nhất.
+ */
+export function DoseHistoryScreen({ navigation, route }: Props) {
+  const access = useSubjectAccess();
+  const scheduleId = route.params?.scheduleId;
+  const focusOccurrenceId = route.params?.occurrenceId;
   const profile = useActiveProfile();
   const profileId = profile?.profileId ?? null;
   const loader = useCallback(() => {
@@ -22,13 +28,14 @@ export function DoseHistoryScreen({ navigation }: Props) {
     return medicationService.getDoseHistory(profileId as string, addDays(to, -RANGE_DAYS), to);
   }, [profileId]);
   const { status, data, error, reload } = useFocusResource(loader, { enabled: !!profileId, mapError: toMedicationErrorMessage });
-  const items = data?.items ?? [];
+  const items = (data?.items ?? []).filter((i) => !scheduleId || i.schedule_id === scheduleId);
+  const amendTarget = items.find((i) => i.occurrence_id === focusOccurrenceId && i.status === 'CONFIRMED') ?? items.find((i) => i.status === 'CONFIRMED');
   const events = items
     .flatMap((i) => i.events.map((e) => ({ ...e, name: i.medication_name, tz: i.timezone })))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
-    <ScreenContainer title="Lịch sử dùng thuốc" onBack={() => navigation.goBack()}>
+    <ScreenContainer tab="Medication" title="Lịch sử dùng thuốc" onBack={() => navigation.goBack()}>
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
@@ -67,7 +74,7 @@ export function DoseHistoryScreen({ navigation }: Props) {
               events.map((e) => (
                 <View key={e.event_id} style={styles.event}>
                   <Text style={styles.eventTitle}>
-                    {e.type === 'CONFIRM_TAKEN' ? 'Xác nhận' : e.type} · {e.name} · {formatTimeInZone(e.created_at, e.tz)}
+                    {doseEventLabel(e)} · {e.name} · {formatTimeInZone(e.created_at, e.tz)}
                   </Text>
                   <Text style={styles.eventSub}>
                     {e.actor_name} · phiên bản {e.version}
@@ -76,6 +83,12 @@ export function DoseHistoryScreen({ navigation }: Props) {
               ))
             )}
           </Card>
+          {amendTarget && access.canAmendDose ? (
+            <GradientButton
+              title="Hiệu chỉnh ghi nhận"
+              onPress={() => navigation.navigate('DoseAmend', { occurrenceId: amendTarget.occurrence_id })}
+            />
+          ) : null}
         </>
       ) : null}
     </ScreenContainer>

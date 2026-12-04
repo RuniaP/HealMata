@@ -50,6 +50,18 @@ export const mockState = {
       version: 1,
       effective_at: `${addDays(today, -7)}T00:00:00Z`,
     },
+    {
+      // Hồ sơ người thân (Dì Hoa): hiện khi bạn được chia sẻ (Flow 05–06) để thử Hôm nay của người thân.
+      schedule_id: 'sch_test_0003',
+      profile_id: 'pr_hoa',
+      medication_name: 'Thuốc huyết áp',
+      instructions: 'Uống sau bữa sáng',
+      recurrence: { type: 'DAILY', local_times: ['07:30'], start_date: addDays(today, -7), end_date: null },
+      timezone: 'Asia/Ho_Chi_Minh',
+      status: 'ACTIVE',
+      version: 1,
+      effective_at: `${addDays(today, -7)}T00:00:00Z`,
+    },
   ] as (ScheduleDto & { stopped_on?: string })[],
   events: {} as Record<string, DoseEventDto[]>,
   idempotent: new Map<string, unknown>(),
@@ -66,6 +78,13 @@ export function occursOn(s: ScheduleDto & { stopped_on?: string }, date: string,
   return true;
 }
 
+/** Sự kiện đang có hiệu lực: sự kiện cuối cùng đặt trạng thái xác nhận; bỏ xác nhận nhầm thì không còn (bản gốc vẫn nằm trong dấu vết). */
+export function currentDoseEvent(events: DoseEventDto[]): DoseEventDto | null {
+  let current: DoseEventDto | null = null;
+  for (const e of events) current = e.type === 'RETRACT_CONFIRMATION' ? null : e;
+  return current;
+}
+
 /** Các lần dùng của một hồ sơ trong một ngày, kèm sự kiện ghi nhận. */
 export function occurrencesFor(profileId: string, date: string): DoseOccurrenceDto[] {
   const out: DoseOccurrenceDto[] = [];
@@ -76,7 +95,7 @@ export function occurrencesFor(profileId: string, date: string): DoseOccurrenceD
       const events = mockState.events[id] ?? [];
       // Lịch đã dừng: bỏ các lần dùng chưa ghi nhận từ ngày dừng, nhưng GIỮ lần đã có ghi nhận.
       if (stoppedOut && events.length === 0) continue;
-      const current = [...events].reverse().find((e) => e.type === 'CONFIRM_TAKEN') ?? null;
+      const current = currentDoseEvent(events);
       out.push({
         occurrence_id: id,
         profile_id: profileId,
@@ -90,7 +109,7 @@ export function occurrencesFor(profileId: string, date: string): DoseOccurrenceD
         version: events.length + 1,
         current_event: current,
         events,
-        allowed_actions: current ? [] : ['CONFIRM_TAKEN'],
+        allowed_actions: current ? ['AMEND_TAKEN', 'RETRACT_CONFIRMATION'] : ['CONFIRM_TAKEN'],
       });
     }
   }

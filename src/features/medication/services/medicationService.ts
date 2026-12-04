@@ -1,5 +1,10 @@
-import { AUTH_USE_MOCK } from '../../auth/utils/demoConfig';
-import { medicationApi, medicationApiMock } from '../api';
+import { shouldMock } from '../../auth/utils/demoConfig';
+import { medicationApi, medicationApiMock, scheduleApi, type MedicationApi } from '../api';
 
-/** Chọn API thật hoặc giả lập theo AUTH_USE_MOCK. */
-export const medicationService = AUTH_USE_MOCK ? medicationApiMock : medicationApi;
+// Lịch thuốc (Flow 02) dùng backend thật khi tắt mock; lần dùng, "Đã uống" và lịch sử backend chưa có nên vẫn chạy mock.
+export const medicationService: MedicationApi = shouldMock('schedules')
+  ? medicationApiMock
+  : {
+      ...(shouldMock('doses') ? medicationApiMock : medicationApi),
+      ...scheduleApi,
+    };

@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Card, MenuRow, NoteText, PrimaryButton, ScreenContainer, StatusPill } from '../../../../components';
 import { colors, sizes, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
-import { useAuthStore, useCurrentUser, useProfiles } from '../../../auth';
+import { useAuthStore, useCurrentUser, useProfiles, useSharedProfiles } from '../../../auth';
+import { syncSharedProfiles } from '../../../family/services/sharedProfileSync';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ProfileSelect'>;
 
@@ -13,7 +15,17 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ProfileSelect'>;
 export function ProfileSelectScreen({ navigation }: Props) {
   const user = useCurrentUser();
   const profiles = useProfiles();
+  const shared = useSharedProfiles();
   const setActiveProfile = useAuthStore((s) => s.setActiveProfile);
+  const [sharedError, setSharedError] = useState(false);
+
+  // Tải lại các hồ sơ được chia sẻ (quyền có thể đã đổi). Lỗi thì vẫn dùng được hồ sơ của mình.
+  useFocusEffect(
+    useCallback(() => {
+      setSharedError(false);
+      syncSharedProfiles().catch(() => setSharedError(true));
+    }, []),
+  );
 
   const select = (profileId: string) => {
     setActiveProfile(profileId);
@@ -39,6 +51,27 @@ export function ProfileSelectScreen({ navigation }: Props) {
           );
         })}
       </Card>
+      {shared.length > 0 ? (
+        <Card style={styles.card}>
+          <Text style={styles.heading}>Đang được chia sẻ cho bạn</Text>
+          {shared.map((p, i) => {
+            const active = p.profileId === user?.activeProfileId;
+            const lost = p.access?.active === false;
+            return (
+              <MenuRow
+                key={p.profileId}
+                icon="people-outline"
+                title={p.displayName}
+                subtitle={lost ? 'Quyền đã thay đổi' : `Hồ sơ được chia sẻ · Người thao tác: ${user?.fullName ?? ''}`}
+                onPress={() => select(p.profileId)}
+                trailing={active ? <StatusPill label="Đang xem" /> : <Ionicons name="chevron-forward" size={sizes.icon.md} color={colors.textSecondary} />}
+                isLast={i === shared.length - 1}
+              />
+            );
+          })}
+        </Card>
+      ) : null}
+      {sharedError ? <NoteText>Chưa tải được các hồ sơ được chia sẻ. Hồ sơ của bạn vẫn dùng được.</NoteText> : null}
       <PrimaryButton title="+ Tạo hồ sơ mới" variant="secondary" onPress={() => navigation.navigate('ProfileCreate')} />
       <NoteText>Dữ liệu mỗi hồ sơ có nguồn và quyền riêng. Đổi hồ sơ không chuyển bản nháp sang người khác.</NoteText>
     </ScreenContainer>

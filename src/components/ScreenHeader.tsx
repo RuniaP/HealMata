@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, safeArea, sizes, typography } from '../theme';
 
-type Props = { title?: string; onBack?: () => void };
+type Props = { title?: string; onBack?: () => void; right?: React.ReactNode };
 
-export function ScreenHeader({ title, onBack }: Props) {
+export function ScreenHeader({ title, onBack, right }: Props) {
   return (
     <View style={styles.row}>
       {onBack ? (
@@ -13,7 +13,8 @@ export function ScreenHeader({ title, onBack }: Props) {
           <Ionicons name="chevron-back" size={sizes.headerButton.icon} color={colors.primary} />
         </Pressable>
       ) : null}
-      {title ? <Text style={styles.title}>{title}</Text> : null}
+      {title ? <Text style={styles.title}>{title}</Text> : <View style={styles.spacer} />}
+      {right}
     </View>
   );
 }
@@ -28,4 +29,5 @@ const styles = StyleSheet.create({
   },
   back: { width: sizes.headerButton.size, height: sizes.headerButton.size, alignItems: 'center', justifyContent: 'center' },
   title: { ...typography.title, color: colors.textPrimary, flex: 1 },
+  spacer: { flex: 1 },
 });
