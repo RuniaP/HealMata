@@ -8,7 +8,6 @@ import { useFocusResource } from '../../../../hooks/useFocusResource';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList, MainTabParamList } from '../../../../types';
 import { useActiveProfile, useSubjectAccess } from '../../../auth';
-import { ProfileSwitchBar } from '../../../profile';
 import { medicationService } from '../../services';
 import { repeatLabel, scheduleTimeLabel, toScheduleErrorMessage } from '../../utils';
 
@@ -28,7 +27,6 @@ export function MedicationScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer edges={['top']} title="Thuốc của tôi">
-      <ProfileSwitchBar />
       {access.canManageSchedule ? (
         <GradientButton title="+ Tạo lịch thuốc" onPress={() => navigation.navigate('MedicationForm', {})} />
       ) : (

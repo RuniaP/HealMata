@@ -25,3 +25,4 @@ export * from './AppTabBar';
 export * from './StackTabBar';
 export * from './HelpHeaderButton';
 export * from './OfflineBanner';
+export * from './ProfileSwitchBar';

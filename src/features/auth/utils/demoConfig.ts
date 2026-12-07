@@ -3,7 +3,11 @@ export const AUTH_USE_MOCK: boolean = process.env.EXPO_PUBLIC_USE_MOCK_AUTH !== 
 
 // Backend thật hiện có những phần nào. Phần chưa có vẫn chạy bằng mock kể cả khi EXPO_PUBLIC_USE_MOCK_AUTH=false.
 // Khi backend bổ sung endpoint, đổi cờ tương ứng sang true (và chỉnh `*Api.ts` theo hợp đồng).
-export const BACKEND_HAS = {
+// Dùng TOÀN BỘ chức năng qua back-end tự dựng (thư mục healmata-backend): đặt EXPO_PUBLIC_BACKEND_FULL=true cùng EXPO_PUBLIC_USE_MOCK_AUTH=false
+// và EXPO_PUBLIC_API_BASE_URL trỏ về máy chạy back-end. Xem docs/backend-local.md. Không đặt thì giữ nguyên hành vi cũ (chỉ Flow 01–02 là thật).
+const BACKEND_FULL: boolean = process.env.EXPO_PUBLIC_BACKEND_FULL === 'true';
+
+const PARTIAL_BACKEND = {
   auth: true, // Flow 01: sign-in email/social, link, session/restore, recovery (chưa có: đăng ký, xác minh email, đổi mật khẩu bằng mã)
   schedules: true, // Flow 02: CRUD lịch thuốc (chưa có: today, lần dùng, ghi nhận Đã uống, lịch sử)
   today: false,
@@ -18,7 +22,11 @@ export const BACKEND_HAS = {
   account: false, // xóa tài khoản (Flow 10): chưa có hợp đồng, xem docs/account-api-assumptions.md
 } as const;
 
-export type BackendFeature = keyof typeof BACKEND_HAS;
+export type BackendFeature = keyof typeof PARTIAL_BACKEND;
+
+export const BACKEND_HAS: Record<BackendFeature, boolean> = BACKEND_FULL
+  ? (Object.fromEntries((Object.keys(PARTIAL_BACKEND) as BackendFeature[]).map((k) => [k, true])) as Record<BackendFeature, boolean>)
+  : PARTIAL_BACKEND;
 
 /** true nếu phần này phải dùng API giả lập (đang bật mock chung, hoặc backend chưa có phần đó). */
 export const shouldMock = (feature: BackendFeature): boolean => AUTH_USE_MOCK || !BACKEND_HAS[feature];

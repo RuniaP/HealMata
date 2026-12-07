@@ -8,7 +8,6 @@ import { Card, ConfirmDialog, MenuRow, PrimaryButton, ScreenContainer } from '..
 import { colors, sizes, spacing, typography } from '../../../../theme';
 import type { AppStackParamList, MainTabParamList } from '../../../../types';
 import { useAuthStore, useCurrentUser } from '../../../auth';
-import { ProfileSwitchBar } from '../../../profile';
 import { useConnectivityStore } from '../../../../services/connectivity';
 import { useSyncStore } from '../../../sync/stores/syncStore';
 
@@ -62,7 +61,6 @@ export function AccountScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer edges={['top']} title="Cá nhân">
-      <ProfileSwitchBar />
       <Card style={styles.hero}>
         <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
         <View style={styles.heroText}>
@@ -84,6 +82,9 @@ export function AccountScreen({ navigation }: Props) {
         setSyncNote(null);
         setConfirmLogout(true);
       }} />
+      {__DEV__ ? (
+        <PrimaryButton title="Test: giả lập API 401" variant="ghost" onPress={() => void setSessionExpired()} />
+      ) : null}
 
       <ConfirmDialog
         visible={confirmLogout}

@@ -7,7 +7,6 @@ import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { useActiveProfile, useSubjectAccess } from '../../../auth';
 import { AccessDeniedCard } from '../../../family/components';
-import { ProfileSwitchBar } from '../../../profile';
 import { careService } from '../../services/careService';
 import { CARE_STATUS_LABEL, isAttention, taskSubtitle } from '../../utils/careMeta';
 import { toCareErrorMessage } from '../../utils/careErrors';
@@ -32,7 +31,6 @@ export function CareWorkListScreen({ navigation }: Props) {
   const items = data?.items ?? [];
   return (
     <ScreenContainer tab="Today" title="Việc chăm sóc" onBack={() => navigation.goBack()}>
-      <ProfileSwitchBar />
       {!access.isShared ? <GradientButton title="+ Tạo việc chăm sóc" onPress={() => navigation.navigate('CareWorkCreate')} /> : null}
       <SectionHeading title="Việc đang theo dõi" />
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}

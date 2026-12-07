@@ -5,7 +5,6 @@ import { images } from '../../../../assets';
 import { Card, GradientButton, HelpHeaderButton, MenuRow, ScreenContainer } from '../../../../components';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
-import { ProfileSwitchBar } from '../../../profile';
 import { useCheckinSession } from '../../hooks';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'HealthRecordType'>;
@@ -15,7 +14,6 @@ export function HealthRecordTypeScreen({ navigation }: Props) {
   const { start } = useCheckinSession();
   return (
     <ScreenContainer tab="Health" title="Ghi nhận sức khỏe" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
 
       <Card style={styles.aiCard}>
         <View style={styles.hero}>

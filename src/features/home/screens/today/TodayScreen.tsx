@@ -43,7 +43,7 @@ function OwnTodayScreen({ navigation }: Props) {
   const goMedication = () => navigation.navigate('Medication');
 
   return (
-    <ScreenContainer edges={['top']}>
+    <ScreenContainer profileBar={false} edges={['top']}>
       <AppHeader onBellPress={() => navigation.navigate('Notification')} />
       <ProfileSwitchBar />
       <Card style={styles.hero}>

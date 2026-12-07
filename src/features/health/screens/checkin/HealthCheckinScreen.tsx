@@ -5,7 +5,6 @@ import { images } from '../../../../assets';
 import { Card, HelpHeaderButton, OptionList, PrimaryButton, ProgressBar, ScreenContainer, StatusPill } from '../../../../components';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
-import { ProfileSwitchBar } from '../../../profile';
 import { CheckinPendingCard, CheckinQueuedCard, CheckinSavedCard } from '../../components';
 import { useCheckinSave, useCheckinSession } from '../../hooks';
 import type { CheckinAnswers } from '../../types';
@@ -32,7 +31,6 @@ export function HealthCheckinScreen({ navigation }: Props) {
   const toHistory = () => navigation.navigate('MainTabs', { screen: 'Health' });
   const shell = (children: React.ReactNode) => (
     <ScreenContainer tab="Health" title="AI hỏi thăm sức khỏe" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       {children}
     </ScreenContainer>
   );
@@ -77,7 +75,6 @@ export function HealthCheckinScreen({ navigation }: Props) {
       onBack={() => (index > 0 ? previous() : navigation.goBack())}
       headerRight={<HelpHeaderButton />}
     >
-      <ProfileSwitchBar />
 
       <View style={styles.intro}>
         <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />

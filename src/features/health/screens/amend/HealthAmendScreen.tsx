@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, Card, HelpHeaderButton, NoteText, PrimaryButton, ScreenContainer, SummaryList } from '../../../../components';
-import { ProfileSwitchBar } from '../../../profile';
 import { createIdempotencyKey } from '../../../../services/apiClient';
 import { colors } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
@@ -78,7 +77,6 @@ export function HealthAmendScreen({ navigation, route }: Props) {
 
   return (
     <ScreenContainer tab="Health" title="Hiệu chỉnh số đo" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       {!record && !loadError ? <ActivityIndicator color={colors.primary} /> : null}
       <AuthErrorState message={loadError} />
       {record && meta ? (

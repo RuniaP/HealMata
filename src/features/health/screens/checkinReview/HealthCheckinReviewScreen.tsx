@@ -5,7 +5,6 @@ import type { AppStackParamList } from '../../../../types';
 import { AuthErrorState } from '../../../auth/components';
 import { useAuthForm } from '../../../auth/hooks';
 import { validateTime } from '../../../medication/utils/medicationValidators';
-import { ProfileSwitchBar } from '../../../profile';
 import { CheckinPendingCard, CheckinQueuedCard, CheckinSavedCard } from '../../components';
 import { useCheckinSave, useCheckinSession } from '../../hooks';
 import { answerSummaryRows } from '../../utils';
@@ -29,7 +28,6 @@ export function HealthCheckinReviewScreen({ navigation }: Props) {
   const toHistory = () => navigation.navigate('MainTabs', { screen: 'Health' });
   const shell = (children: React.ReactNode) => (
     <ScreenContainer tab="Health" title="Xem lại câu trả lời" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       {children}
     </ScreenContainer>
   );

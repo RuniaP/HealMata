@@ -9,7 +9,6 @@ import { useFocusResource } from '../../../../hooks/useFocusResource';
 import { colors, sizes, spacing, typography } from '../../../../theme';
 import type { AppStackParamList, MainTabParamList } from '../../../../types';
 import { useActiveProfile, useSubjectAccess } from '../../../auth';
-import { ProfileSwitchBar } from '../../../profile';
 import { familyService } from '../../services';
 import { invitationStatus, toFamilyErrorMessage } from '../../utils';
 
@@ -28,7 +27,6 @@ function SharedFamilyNotice({ navigation }: Props) {
   const access = useSubjectAccess();
   return (
     <ScreenContainer edges={['top']} title="Gia đình và kết nối">
-      <ProfileSwitchBar />
       <Card>
         <Text style={styles.title}>Hồ sơ được chia sẻ</Text>
         <NoteText>Mời người thân và quản lý chia sẻ do chủ hồ sơ{access.ownerName ? ` (${access.ownerName})` : ''} thực hiện. Quyền của bạn chỉ áp dụng cho hồ sơ này.</NoteText>
@@ -52,7 +50,6 @@ function OwnFamilyScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer edges={['top']} title="Gia đình và kết nối">
-      <ProfileSwitchBar />
       <Card>
         <View style={styles.hero}>
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />

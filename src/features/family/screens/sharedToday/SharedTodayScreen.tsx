@@ -8,7 +8,6 @@ import type { AppStackParamList } from '../../../../types';
 import { formatDateInZone } from '../../../../utils/dateTime';
 import { useActiveProfile, useCurrentUser, useSubjectAccess } from '../../../auth';
 import { useTodaySummary } from '../../../home/hooks/useTodaySummary';
-import { ProfileSwitchBar } from '../../../profile';
 import { AccessDeniedCard } from '../../components';
 import { syncSharedProfiles } from '../../services';
 
@@ -39,7 +38,6 @@ export function SharedTodayScreen() {
   if (!access.active) {
     return (
       <ScreenContainer edges={['top']} title="Hôm nay của người thân">
-        <ProfileSwitchBar />
         <AccessDeniedCard />
       </ScreenContainer>
     );
@@ -47,7 +45,6 @@ export function SharedTodayScreen() {
 
   return (
     <ScreenContainer edges={['top']} title={`Hôm nay của ${profile?.displayName ?? 'người thân'}`}>
-      <ProfileSwitchBar />
       <Card style={styles.hero}>
         <View style={styles.heroTop}>
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />

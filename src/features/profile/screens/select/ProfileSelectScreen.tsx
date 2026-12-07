@@ -33,7 +33,7 @@ export function ProfileSelectScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenContainer title="Chọn hồ sơ" onBack={() => navigation.goBack()}>
+    <ScreenContainer profileBar={false} title="Chọn hồ sơ" onBack={() => navigation.goBack()}>
       <Card style={styles.card}>
         <Text style={styles.heading}>Bạn đang xem ai?</Text>
         {profiles.map((p, i) => {

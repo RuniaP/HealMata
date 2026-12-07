@@ -9,7 +9,6 @@ import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList, MainTabParamList } from '../../../../types';
 import { addDays, formatDateInZone, formatTimeInZone, todayDateString } from '../../../../utils/dateTime';
 import { useActiveProfile, useSubjectAccess } from '../../../auth';
-import { ProfileSwitchBar } from '../../../profile';
 import { useCheckinSession } from '../../hooks';
 import { healthService } from '../../services';
 import type { HealthRecordDto } from '../../types';
@@ -50,7 +49,6 @@ export function HealthScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer edges={['top']} title="Lịch sử sức khỏe" headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       {access.canWriteHealth ? (
         <>
           <GradientButton title="Bắt đầu hỏi đáp" onPress={onStartCheckin} />

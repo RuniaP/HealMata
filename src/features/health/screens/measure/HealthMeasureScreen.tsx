@@ -5,7 +5,6 @@ import { AuthInput, Card, ChoiceChips, HelpHeaderButton, PrimaryButton, ScreenCo
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { useAuthForm } from '../../../auth/hooks';
-import { ProfileSwitchBar } from '../../../profile';
 import { validateTime } from '../../../medication/utils/medicationValidators';
 import type { HealthMetric, HealthSource } from '../../types';
 import { METRICS, SOURCES, metricMeta, validateMeasureValue } from '../../utils';
@@ -34,7 +33,6 @@ export function HealthMeasureScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer tab="Health" title="Nhập số đo" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       <Card>
         <Text style={styles.title}>Số đo bạn đã có</Text>
         <ChoiceChips

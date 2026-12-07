@@ -3,7 +3,6 @@ import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert } from 'react-native';
 import { Card, ChoiceChips, HelpHeaderButton, MenuRow, NoteText, PrimaryButton, ScreenContainer, StatusPill } from '../../../../components';
-import { ProfileSwitchBar } from '../../../profile';
 import { useFocusResource } from '../../../../hooks/useFocusResource';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
@@ -36,7 +35,6 @@ export function HealthChartScreen({ navigation }: Props) {
 
   return (
     <ScreenContainer tab="Health" title="Biểu đồ cơ bản" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       <ChoiceChips label="Chỉ số" options={METRICS.map((m) => ({ value: m.value, label: m.label }))} value={metric} onChange={setMetric} />
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (

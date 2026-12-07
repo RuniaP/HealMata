@@ -32,7 +32,7 @@ export function ProfileCreateScreen({ navigation }: Props) {
   };
 
   return (
-    <ScreenContainer title="Tạo hồ sơ mới" onBack={() => navigation.goBack()}>
+    <ScreenContainer profileBar={false} title="Tạo hồ sơ mới" onBack={() => navigation.goBack()}>
       <Card>
         <NoteText>Hồ sơ mới có lịch thuốc và dữ liệu riêng, tách biệt với các hồ sơ khác.</NoteText>
         <AuthInput label="Tên hiển thị" value={name} {...form.field('name', setName)} editable={!submitting} />

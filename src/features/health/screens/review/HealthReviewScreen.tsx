@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Card, HelpHeaderButton, NoteText, PrimaryButton, ScreenContainer, SummaryList } from '../../../../components';
-import { ProfileSwitchBar } from '../../../profile';
 import { createIdempotencyKey } from '../../../../services/apiClient';
 import type { AppStackParamList } from '../../../../types';
 import { todayDateString, zonedDateTimeToIso } from '../../../../utils/dateTime';
@@ -57,7 +56,6 @@ export function HealthReviewScreen({ navigation, route }: Props) {
 
   return (
     <ScreenContainer tab="Health" title="Xem lại dữ liệu" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       <Card>
         <NoteText>Chỉ lưu sau khi bạn xác nhận. Đây là thông tin bạn tự nhập.</NoteText>
         <SummaryList

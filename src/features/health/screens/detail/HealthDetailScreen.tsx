@@ -7,7 +7,6 @@ import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { formatDateInZone, formatTimeInZone } from '../../../../utils/dateTime';
 import { useActiveProfile, useSubjectAccess } from '../../../auth';
-import { ProfileSwitchBar } from '../../../profile';
 import { healthService } from '../../services';
 import { answerSummaryRows, recordTitle, recordValueText, sourceLabel, toHealthErrorMessage } from '../../utils';
 
@@ -28,7 +27,6 @@ export function HealthDetailScreen({ navigation, route }: Props) {
 
   return (
     <ScreenContainer tab="Health" title="Chi tiết và nguồn" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
-      <ProfileSwitchBar />
       {status === 'loading' && !r ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !r ? (
         <Card>
