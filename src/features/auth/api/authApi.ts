@@ -30,6 +30,9 @@ export const AUTH_ENDPOINTS = {
   sessionRestore: '/auth/session/restore',
   session: '/auth/session',
   recovery: '/auth/recovery',
+  registrations: '/auth/registrations',
+  emailVerifications: '/auth/email-verifications',
+  confirmEmailVerification: '/auth/email-verifications/confirm',
   // Chưa có trong tài liệu backend (giả định, xem docs/auth-api-assumptions.md):
   profiles: '/profiles',
 } as const;
@@ -53,7 +56,7 @@ export type AuthApi = {
 // ---- Hình dạng response của backend ----
 type BackendSession = {
   session: { access_token: string; refresh_token: string; token_type?: string; expires_in: number };
-  user: { id: string; email: string | null; account_status: string; first_setup_completed: boolean };
+  user: { id: string; email: string | null; account_status: string; first_setup_completed: boolean; full_name?: string | null };
 };
 type BackendRecovery = { delivery_channel?: string; resend_available_in_seconds?: number };
 
@@ -65,7 +68,7 @@ export function toSessionResponse(d: BackendSession): SessionResponse {
     account: {
       account_id: d.user.id,
       email: d.user.email,
-      display_name: null, // backend chưa trả tên; tên hiển thị lấy từ hồ sơ
+      display_name: d.user.full_name ?? null, // registration confirmation may include the name
       status: d.user.account_status === 'active' ? 'ACTIVE' : 'DISABLED',
       email_verified: true, // backend chưa có bước xác minh email; tài khoản đăng nhập được là đã dùng được
     },
@@ -80,6 +83,14 @@ export function toSessionResponse(d: BackendSession): SessionResponse {
 }
 
 // Phiên gần nhất lấy từ sign-in hoặc session/restore trong lần chạy này. Backend chưa có GET /session nên dùng cache này.
+// The registration challenge is kept only in memory; it is NOT a login token.
+let pendingRegistration: { email: string; id: string } | null = null;
+function registrationIdFor(email: string): string {
+  if (!pendingRegistration || pendingRegistration.email !== normalizeEmail(email)) {
+    throw new ApiError('REGISTRATION_EXPIRED', 400);
+  }
+  return pendingRegistration.id;
+}
 let cachedSession: SessionResponse | null = null;
 export const clearLiveSessionCache = () => {
   cachedSession = null;
@@ -174,10 +185,41 @@ export const authApi = {
 
   login,
 
-  // Backend chưa có: đăng ký, xác minh email, xác nhận khôi phục (mã + mật khẩu mới). App báo "chưa được hỗ trợ".
-  register: async (_body: RegistrationRequest): Promise<SessionResponse> => notAvailable(),
-  sendEmailVerification: async (_body: EmailVerificationRequest): Promise<AcceptedResponse> => notAvailable(),
-  confirmEmailVerification: async (_body: EmailVerificationConfirmRequest): Promise<SessionResponse> => notAvailable(),
+  // Local backend: an account is created only after a successful OTP confirmation.
+  register: async (body: RegistrationRequest): Promise<SessionResponse> => {
+    if (process.env.EXPO_PUBLIC_BACKEND_FULL !== 'true') return notAvailable();
+    const email = normalizeEmail(body.email);
+    const d = await apiClient.post<{ registration_id: string; email: string; next_step: 'VERIFY_EMAIL'; resend_after: number }>(
+      AUTH_ENDPOINTS.registrations,
+      { ...body, email },
+      { timeoutMs: 60000 },
+    );
+    if (!d.registration_id || d.next_step !== 'VERIFY_EMAIL') throw new ApiError('UNKNOWN_ERROR');
+    pendingRegistration = { email, id: d.registration_id };
+    return {
+      // AuthService only reads next_step on this response; no session is saved.
+      account: { account_id: d.registration_id, email, display_name: body.display_name, status: 'ACTIVE', email_verified: false },
+      session: null,
+      next_step: 'VERIFY_EMAIL',
+    };
+  },
+  sendEmailVerification: async (body: EmailVerificationRequest): Promise<AcceptedResponse> => {
+    if (process.env.EXPO_PUBLIC_BACKEND_FULL !== 'true') return notAvailable();
+    const email = normalizeEmail(body.email);
+    return apiClient.post<AcceptedResponse>(AUTH_ENDPOINTS.emailVerifications,
+      { email, registration_id: registrationIdFor(email) }, { timeoutMs: 60000 });
+  },
+  confirmEmailVerification: async (body: EmailVerificationConfirmRequest): Promise<SessionResponse> => {
+    if (process.env.EXPO_PUBLIC_BACKEND_FULL !== 'true') return notAvailable();
+    const email = normalizeEmail(body.email);
+    const d = await apiClient.post<BackendSession>(AUTH_ENDPOINTS.confirmEmailVerification, {
+      email, code: body.code.trim(), registration_id: registrationIdFor(email),
+      device_id: await deviceIdService.get(), platform: platform(),
+    });
+    pendingRegistration = null;
+    return remember(toSessionResponse(d)); // empty profile list triggers FirstSetup
+  },
+  // Recovery confirmation remains unchanged; not part of email registration.
   confirmRecovery: async (_body: RecoveryConfirmRequest): Promise<void> => notAvailable(),
 
   /** POST /auth/recovery: luôn trả thành công như nhau dù email có tồn tại hay không. */

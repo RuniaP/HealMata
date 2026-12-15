@@ -35,6 +35,7 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
   }, [clearError]);
 
   const onSubmit = async () => {
+    if (resending || isLoading) return;
     setResendError(null);
     if (!form.applyErrors({ code: validateCode(code) })) return;
     // Thành công: Root tự chuyển sang FirstSetup (chưa có hồ sơ) hoặc Home.
@@ -42,12 +43,13 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
   };
 
   const onResend = async () => {
-    if (countdown.isRunning || resending) return;
+    if (countdown.isRunning || resending || isLoading) return;
     setResendError(null);
     clearError();
     setResending(true);
     try {
       const res = await authService.sendEmailVerification(email);
+      setCode('');
       countdown.restart(res.resend_after ?? RESEND_AFTER_SECONDS);
     } catch (e) {
       setResendError(toAuthErrorMessage(e));
@@ -70,10 +72,10 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
         keyboardType="number-pad"
         maxLength={6}
         placeholder="6 chữ số"
-        editable={!isLoading}
+        editable={!isLoading && !resending}
       />
       <AuthErrorState message={error ?? resendError} />
-      <PrimaryButton title="Xác minh email" onPress={onSubmit} loading={isLoading} />
+      <PrimaryButton title="Xác minh email" onPress={onSubmit} loading={isLoading} disabled={resending} />
       <PrimaryButton
         title={countdown.isRunning ? `Gửi lại mã sau ${countdown.seconds}s` : 'Gửi lại mã'}
         variant="ghost"

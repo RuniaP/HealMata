@@ -4,6 +4,17 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "demo": {
+      "distribution": "internal",
+      "developmentClient": false,
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_USE_MOCK_AUTH": "true",
+        "EXPO_PUBLIC_BACKEND_FULL": "false"
+      }
+    },
     "development": {
       "developmentClient": true,
       "distribution": "internal"

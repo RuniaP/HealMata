@@ -36,6 +36,21 @@ export function mapAuthError(error: ApiError, context: AuthErrorContext = 'gener
   const code = error.code.toUpperCase();
   // Mã lỗi riêng của backend Auth (API_HANDOFF_FRONTEND, mục 6).
   switch (code) {
+    case 'EMAIL_ALREADY_EXISTS':
+      return AUTH_MESSAGES.emailExists;
+    case 'OTP_INVALID':
+      return AUTH_MESSAGES.invalidCode;
+    case 'OTP_EXPIRED':
+      return AUTH_MESSAGES.expiredCode + '. Vui lòng gửi lại mã.';
+    case 'OTP_ATTEMPTS_EXCEEDED':
+      return 'Bạn đã nhập sai 5 lần. Vui lòng gửi lại mã.';
+    case 'REGISTRATION_EXPIRED':
+      return 'Phiên đăng ký đã hết hạn. Vui lòng quay lại màn hình tạo tài khoản.';
+    case 'PASSWORD_TOO_LONG':
+      return 'Mật khẩu quá dài (tối đa 72 byte UTF-8).';
+    case 'EMAIL_SERVICE_UNAVAILABLE':
+    case 'EMAIL_DELIVERY_FAILED':
+      return 'Chưa thể gửi email xác minh. Vui lòng thử lại sau.';
     case 'ACCOUNT_LINK_REQUIRED':
       return AUTH_MESSAGES.linkRequired;
     case 'PROVIDER_ALREADY_LINKED':
