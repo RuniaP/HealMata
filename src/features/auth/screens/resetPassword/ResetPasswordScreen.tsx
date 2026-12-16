@@ -8,7 +8,7 @@ import { AuthErrorState } from '../../components';
 import { useAuthForm, useCountdown } from '../../hooks';
 import { authService } from '../../services';
 import { toAuthErrorMessage } from '../../utils';
-import { validateCode, validateConfirmPassword, validatePassword } from '../../validations';
+import { validateCode, validateConfirmPassword, validateNewPassword } from '../../validations';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'ResetPassword'>;
 const FIELDS = ['code', 'password', 'confirm'] as const;
@@ -32,7 +32,7 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
     setApiError(null);
     const valid = form.applyErrors({
       code: validateCode(code, OTP_LENGTH),
-      password: validatePassword(password),
+      password: validateNewPassword(password),
       confirm: validateConfirmPassword(password, confirm),
     });
     if (!valid) return;

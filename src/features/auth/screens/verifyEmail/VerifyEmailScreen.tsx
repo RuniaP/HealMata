@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, PrimaryButton, ScreenContainer } from '../../../../components';
@@ -39,7 +39,11 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
     setResendError(null);
     if (!form.applyErrors({ code: validateCode(code) })) return;
     // Thành công: Root tự chuyển sang FirstSetup (chưa có hồ sơ) hoặc Home.
-    await confirmEmail({ email, code: code.trim() });
+    const outcome = await confirmEmail({ email, code: code.trim() });
+    if (outcome === 'EMAIL_VERIFIED') {
+      Alert.alert('Xác minh thành công', 'Hãy đăng nhập bằng tài khoản vừa xác minh.');
+      navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+    }
   };
 
   const onResend = async () => {

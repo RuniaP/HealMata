@@ -8,7 +8,7 @@ import type { AuthStackParamList } from '../../../../types';
 import { AuthErrorState } from '../../components';
 import { useAuthForm } from '../../hooks';
 import { useAuthStore } from '../../stores';
-import { AUTH_USE_MOCK, DEMO_ACCOUNT } from '../../utils';
+import { AUTH_USE_MOCK, DEMO_ACCOUNT, GROUP_BACKEND } from '../../utils';
 import { normalizeEmail, validateEmail, validatePassword } from '../../validations';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
@@ -86,7 +86,7 @@ export function LoginScreen({ navigation }: Props) {
           icon="logo-google"
           variant="secondary"
           style={styles.provider}
-          disabled={isLoading}
+          disabled={isLoading || GROUP_BACKEND}
           onPress={() => navigation.navigate('LinkAccount', { provider: 'Google' })}
         />
         <PrimaryButton
@@ -94,10 +94,11 @@ export function LoginScreen({ navigation }: Props) {
           icon="logo-facebook"
           variant="secondary"
           style={styles.provider}
-          disabled={isLoading}
+          disabled={isLoading || GROUP_BACKEND}
           onPress={() => navigation.navigate('LinkAccount', { provider: 'Facebook' })}
         />
       </View>
+      {GROUP_BACKEND ? <Text style={styles.footer}>Đăng nhập mạng xã hội chưa được tích hợp.</Text> : null}
 
       <PrimaryButton
         title="Tạo tài khoản bằng email"

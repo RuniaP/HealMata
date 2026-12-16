@@ -98,7 +98,8 @@ const list = async () => (await api.listRecords(P, addDays(today, -6), today)).i
       const e = await fail(saveCheckinEntry(P, TZ, draft)); assert.ok(e.isClientError); // → giao diện chuyển 'pending'
       const rec = await saveCheckinEntry(P, TZ, draft); // "Kiểm tra kết quả": gửi lại cùng khóa
       assert.equal((await list()).filter((r) => r.kind === 'CHECKIN').length, before + 1);
-      assert.equal(rec.client_entry_id === undefined ? true : true, true); assert.equal(rec.answers?.feeling, 5); assert.equal(d.entryId, draft.entryId);
+      assert.equal(rec.answers?.feeling, 5);
+      assert.equal(d.entryId, draft.entryId);
       assert.equal(rec.measured_at.endsWith('+07:00') && rec.measured_at.includes('T21:10'), true);
     } finally { healthApiMock.createRecord = orig; }
   });

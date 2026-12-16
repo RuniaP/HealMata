@@ -28,7 +28,22 @@ const rig = () => {
   const svc = createSyncService({
     storage: createMemorySyncStorage(), isOffline: () => state.offline,
     now: () => new Date(Date.UTC(2026, 10, 20, 1, 0, state.clock++)),
-    senders: { DOSE_CONFIRM: async (o: QueuedOp) => { state.sent.push(o.id); return state.behaviour.get(o.id)?.(); }, HEALTH_RECORD: async (o: QueuedOp) => { state.sent.push(o.id); return state.behaviour.get(o.id)?.(); } },
+    senders: {
+      DOSE_CONFIRM: async (o: QueuedOp) => {
+        state.sent.push(o.id);
+        return state.behaviour.get(o.id)?.();
+      },
+
+      HEALTH_RECORD: async (o: QueuedOp) => {
+        state.sent.push(o.id);
+        return state.behaviour.get(o.id)?.();
+      },
+
+      CARE_COMPLETE: async (o: QueuedOp) => {
+        state.sent.push(o.id);
+        return state.behaviour.get(o.id)?.();
+      },
+    },
   });
   return { svc, state };
 };

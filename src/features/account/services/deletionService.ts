@@ -7,6 +7,8 @@ import { useDeletionRequestStore } from '../stores/deletionRequestStore';
 import { useExportStore } from '../stores/exportStore';
 import type { DeletionRequestDto } from '../types';
 import { accountService } from './accountService';
+import { GROUP_BACKEND } from '../../auth/utils/demoConfig';
+import { ApiError } from '../../../services/apiClient';
 
 /**
  * Gửi yêu cầu xóa tài khoản (prototype HM-SCR-21). Server tiếp nhận thì mới dọn phía máy này:
@@ -16,6 +18,7 @@ import { accountService } from './accountService';
  * Lỗi khi gửi (mất mạng, bị từ chối) thì ném ra và KHÔNG đổi gì ở máy. `key` là Idempotency-Key: gửi lại cùng khóa không tạo yêu cầu thứ hai.
  */
 export async function requestAccountDeletion(key: string): Promise<DeletionRequestDto> {
+  if (GROUP_BACKEND) throw new ApiError('FEATURE_NOT_AVAILABLE', 501);
   const user = useAuthStore.getState().currentUser;
   const dto = await accountService.requestDeletion({ confirmation: 'XOA' }, key);
   await useDeletionRequestStore.getState().remember(dto);

@@ -47,7 +47,14 @@ const measure = (date: string): HealthRecordDto => ({ ...checkin(date, '08:00', 
     assert.deepEqual([a.records, a.covered, a.sleepCount, a.headaches, a.fatigue], [4, 3, 3, 1, 1]);
     assert.equal(a.sleep, (7 + 8 + 5) / 3); assert.equal(fmt(a.sleep), '6,7');
     assert.deepEqual(a.categoryScores.map((x) => Math.round(x as number)), [Math.round(((3 - 1) * 25 + 100 + 0) / 3), Math.round((100 + 100 + 0) / 3), Math.round(((4 - 1) * 25 + 100 + 25) / 3), Math.round(((5 - 4) * 25 + 0 + 100) / 3)].map((_, i) => [Math.round((50 + 100 + 0) / 3), Math.round((100 + 100 + 0) / 3), Math.round((75 + 100 + 25) / 3), Math.round((25 + 0 + 100) / 3)][i]));
-    assert.equal(a.score, Math.round(a.categoryScores.reduce((s, v) => s + (v as number), 0) / 4));
+    assert.ok(a.categoryScores.every((v) => v !== null));
+
+    assert.equal(
+      a.score,
+      Math.round(
+        a.categoryScores.reduce<number>((s, v) => s + (v ?? 0), 0) / 4
+      )
+    );
     assert.equal(a.cooccurrence, 1); // chỉ ngày 18: có biểu hiện và căng thẳng 5 (ngày 16 lượt có biểu hiện căng thẳng 2)
   });
 

@@ -6,6 +6,7 @@ import { createIdempotencyKey } from '../../../../services/apiClient';
 import { colors, spacing, typography } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { useCurrentUser } from '../../../auth';
+import { GROUP_BACKEND } from '../../../auth/utils/demoConfig';
 import { AuthErrorState } from '../../../auth/components';
 import { useSyncStore } from '../../../sync/stores/syncStore';
 import { requestAccountDeletion } from '../../services/deletionService';
@@ -65,7 +66,8 @@ export function DeleteAccountScreen({ navigation }: Props) {
         />
         <AuthErrorState message={actionError} />
         <PrimaryButton title="Xuất dữ liệu trước" variant="secondary" onPress={() => navigation.navigate('ExportData')} />
-        <PrimaryButton title="Tiếp tục yêu cầu xóa" variant="danger" onPress={() => setAsking(true)} />
+        {GROUP_BACKEND ? <NoteText>Backend nhóm chưa hỗ trợ xóa tài khoản.</NoteText> : null}
+        <PrimaryButton title="Tiếp tục yêu cầu xóa" variant="danger" disabled={GROUP_BACKEND} onPress={() => setAsking(true)} />
       </Card>
 
       <ConfirmDialog

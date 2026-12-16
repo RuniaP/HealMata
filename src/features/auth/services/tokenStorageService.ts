@@ -1,15 +1,19 @@
 import * as SecureStore from 'expo-secure-store';
+import { GROUP_BACKEND } from '../utils/demoConfig';
+import { API_BASE_URL } from '../../../constants/api';
 import type { AuthToken } from '../types';
 
 // Token chỉ được lưu bằng Expo SecureStore (SEC-001). KHÔNG dùng AsyncStorage, KHÔNG log token (SEC-002).
+// Isolate group sessions by server URL; never send demo/Node/local tokens to another backend.
+const groupSuffix = GROUP_BACKEND ? '_GROUP_' + [...API_BASE_URL].map(c => c.codePointAt(0)!.toString(16)).join('_') : '';
 export const TOKEN_KEYS = {
-  accessToken: 'AUTH_ACCESS_TOKEN',
-  refreshToken: 'AUTH_REFRESH_TOKEN',
-  expiresIn: 'AUTH_EXPIRES_IN',
+  accessToken: 'AUTH_ACCESS_TOKEN' + groupSuffix,
+  refreshToken: 'AUTH_REFRESH_TOKEN' + groupSuffix,
+  expiresIn: 'AUTH_EXPIRES_IN' + groupSuffix,
 } as const;
 
 // Key của phiên bản trước (lưu cả token trong một JSON), xóa đi để không để sót token cũ.
-const LEGACY_KEYS = ['healmata.auth.token'] as const;
+const LEGACY_KEYS = GROUP_BACKEND ? [] : ['healmata.auth.token'];
 
 /** Lỗi khi ghi vào Secure Storage. Message không chứa giá trị token. */
 export class TokenStorageError extends Error {

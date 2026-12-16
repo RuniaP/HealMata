@@ -7,6 +7,7 @@ import type { AppStackParamList } from '../../../../types';
 import { AuthErrorState } from '../../../auth/components';
 import { useAuthForm } from '../../../auth/hooks';
 import { useActiveProfile } from '../../../auth';
+import { GROUP_BACKEND } from '../../../auth/utils/demoConfig';
 import { medicationService } from '../../services';
 import type { MedicationDraft } from '../../types';
 import {
@@ -84,8 +85,10 @@ export function MedicationFormScreen({ navigation, route }: Props) {
           multiline
           editable={!loading}
         />
-        <ChoiceChips label="Kiểu lặp" options={REPEAT_OPTIONS} value={draft.repeat} onChange={(v) => set('repeat', v)} disabled={loading} />
-        {draft.repeat === 'WEEKLY' ? (
+        <ChoiceChips label="Kiểu lặp" options={REPEAT_OPTIONS} value={draft.repeat} onChange={(v) => { set('repeat', v); if (GROUP_BACKEND && v === 'WEEKLY') set('weekdays', [1, 2, 3, 4, 5]); }} disabled={loading} />
+        {draft.repeat === 'WEEKLY' && GROUP_BACKEND ? (
+          <NoteText>Backend nhóm: lịch ngày trong tuần cố định từ thứ Hai đến thứ Sáu.</NoteText>
+        ) : draft.repeat === 'WEEKLY' ? (
           <ChoiceChips
             label="Chọn ngày trong tuần"
             options={WEEKDAY_OPTIONS}

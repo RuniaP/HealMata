@@ -1,6 +1,6 @@
 // Response theo Backend Handoff. Các trường của Flow 01 chưa được mô tả chi tiết trong handoff nên là GIẢ ĐỊNH, cần đối chiếu.
 /** Bước tiếp theo nếu server đặt gate (email chưa xác minh, chưa có hồ sơ). */
-export type NextStep = 'VERIFY_EMAIL' | 'SETUP_PROFILE';
+export type NextStep = 'VERIFY_EMAIL' | 'SETUP_PROFILE' | 'EMAIL_VERIFIED';
 
 export type AccountDto = {
   account_id: string;

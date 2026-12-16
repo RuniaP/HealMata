@@ -1,4 +1,6 @@
 import type { RecurrenceDto, RecurrenceType, ScheduleDto } from '../types';
+import { GROUP_BACKEND } from '../../auth/utils/demoConfig';
+import { ApiError } from '../../../services/apiClient';
 
 // Dịch giữa hợp đồng backend (API_HANDOFF_FRONTEND, Flow 02) và mô hình nội bộ của app.
 // Nội bộ:  type DAILY | WEEKLY | ONCE, weekdays 0 = Chủ nhật ... 6 = Thứ bảy.
@@ -37,14 +39,17 @@ export const weekdayFromBackend = (d: number) => (d === 7 ? 0 : d);
 export function recurrenceToBackend(r: RecurrenceDto): BackendRecurrence {
   const out: BackendRecurrence = { type: TYPE_TO_BACKEND[r.type], local_times: r.local_times, start_date: r.start_date };
   if (r.end_date) out.end_date = r.end_date;
-  if (r.type === 'WEEKLY') out.days_of_week = [...(r.weekdays ?? [])].map(weekdayToBackend).sort((a, b) => a - b);
+  if (r.type === 'WEEKLY') {
+    out.days_of_week = [...(r.weekdays ?? [])].map(weekdayToBackend).sort((a, b) => a - b);
+    if (GROUP_BACKEND && out.days_of_week.join(',') !== '1,2,3,4,5') throw new ApiError('VALIDATION_FAILED', 400, { serverMessage: 'Backend nhóm chỉ hỗ trợ lặp thứ Hai đến thứ Sáu.' });
+  }
   return out;
 }
 
 export function recurrenceFromBackend(b: BackendRecurrence): RecurrenceDto {
   const type = TYPE_FROM_BACKEND[b.type] ?? 'DAILY';
   const out: RecurrenceDto = { type, local_times: b.local_times ?? [], start_date: b.start_date, end_date: b.end_date ?? null };
-  if (type === 'WEEKLY') out.weekdays = (b.days_of_week ?? []).map(weekdayFromBackend);
+  if (type === 'WEEKLY') out.weekdays = GROUP_BACKEND ? [1, 2, 3, 4, 5] : (b.days_of_week ?? []).map(weekdayFromBackend);
   return out;
 }
 

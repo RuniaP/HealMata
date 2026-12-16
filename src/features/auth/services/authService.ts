@@ -10,20 +10,22 @@ import type {
   RegistrationRequest,
   SessionResponse,
 } from '../types';
-import { AUTH_USE_MOCK } from '../utils/demoConfig';
+import { AUTH_USE_MOCK, GROUP_BACKEND } from '../utils/demoConfig';
+import { groupAuthApi } from '../api/groupAuthApi';
 import { sessionService, loadCurrentUser } from './sessionService';
 import { tokenStorageService } from './tokenStorageService';
 
-const api = AUTH_USE_MOCK ? authApiMock : authApi;
+const api = AUTH_USE_MOCK ? authApiMock : GROUP_BACKEND ? groupAuthApi : authApi;
 
 /** Kết quả một luồng xác thực: đã có phiên (vào app) hoặc server yêu cầu xác minh email (gate). */
-export type AuthFlowResult = { status: 'AUTHENTICATED'; user: AuthUser } | { status: 'VERIFY_EMAIL'; email: string };
+export type AuthFlowResult = { status: 'AUTHENTICATED'; user: AuthUser } | { status: 'VERIFY_EMAIL'; email: string } | { status: 'EMAIL_VERIFIED'; email: string };
 
 /**
  * Xử lý response có phiên: nếu server đặt gate VERIFY_EMAIL thì chưa vào app.
  * Ngược lại lưu token vào Secure Storage rồi tải user. Nếu tải user lỗi thì xóa token (không để phiên nửa vời).
  */
 async function completeSession(res: SessionResponse, email: string): Promise<AuthFlowResult> {
+  if (res.next_step === 'EMAIL_VERIFIED') return { status: 'EMAIL_VERIFIED', email };
   if (res.next_step === 'VERIFY_EMAIL') return { status: 'VERIFY_EMAIL', email };
   const token = res.session?.token;
   if (!token) throw new Error('Response không có phiên đăng nhập');

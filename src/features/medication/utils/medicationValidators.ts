@@ -1,4 +1,5 @@
 import type { MedicationDraft } from '../types';
+import { GROUP_BACKEND } from '../../auth/utils/demoConfig';
 
 // Theo prototype (HM-SCR-11). Trả về message lỗi hoặc null nếu hợp lệ.
 const isRealDate = (v: string) => {
@@ -34,4 +35,6 @@ export const validateEndDate = (start: string, end: string) => {
 };
 
 export const validateWeekdays = (d: MedicationDraft) =>
-  d.repeat === 'WEEKLY' && d.weekdays.length === 0 ? 'Hãy chọn ít nhất một ngày trong tuần.' : null;
+  d.repeat !== 'WEEKLY' ? null : GROUP_BACKEND
+    ? (d.weekdays.slice().sort((a, b) => a - b).join(',') === '1,2,3,4,5' ? null : 'Backend nhóm chỉ hỗ trợ lặp thứ Hai đến thứ Sáu.')
+    : (d.weekdays.length === 0 ? 'Hãy chọn ít nhất một ngày trong tuần.' : null);

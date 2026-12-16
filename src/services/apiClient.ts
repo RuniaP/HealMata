@@ -1,4 +1,5 @@
 import { API_BASE_URL, API_COLD_START_TIMEOUT_MS, API_TIMEOUT_MS } from '../constants';
+import { GROUP_BACKEND } from '../features/auth/utils/demoConfig';
 
 // Backend thật (API_HANDOFF_FRONTEND): response thành công bọc { success: true, data, message }, lỗi là
 // { success: false, error: { code, message } }. Client bóc `data` cho thành công; JSON thuần (mock, handoff cũ) vẫn dùng được.
@@ -181,7 +182,17 @@ function refreshOnce(): Promise<string | null> {
   return refreshing;
 }
 
+function groupRouteAllowed(method: Method, path: string): boolean {
+  if (method === 'GET' && ['/auth/health', '/auth/session', '/profiles'].includes(path)) return true;
+  if (method === 'DELETE' && path === '/auth/session') return true;
+  if (method === 'POST' && ['/auth/sign-in/email', '/auth/session/restore', '/auth/registrations', '/auth/email-verifications', '/auth/email-verifications/confirm', '/auth/recovery', '/auth/recoveries/confirm', '/profiles'].includes(path)) return true;
+  if (/^\/profiles\/[^/]+\/medication-schedules$/.test(path)) return method === 'GET' || method === 'POST';
+  if (/^\/profiles\/[^/]+\/medication-schedules\/[^/]+$/.test(path)) return method === 'GET' || method === 'PATCH';
+  return method === 'POST' && /^\/profiles\/[^/]+\/medication-schedules\/[^/]+\/stop$/.test(path);
+}
+
 async function request<T>(method: Method, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
+  if (GROUP_BACKEND && !groupRouteAllowed(method, path)) throw new ApiError('FEATURE_NOT_AVAILABLE', 501);
   try {
     return await execute<T>(method, path, body, options);
   } catch (error) {

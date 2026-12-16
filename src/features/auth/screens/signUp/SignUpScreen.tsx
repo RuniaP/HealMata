@@ -11,7 +11,7 @@ import {
   validateConfirmPassword,
   validateEmail,
   validateName,
-  validatePassword,
+  validateNewPassword,
 } from '../../validations';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'SignUp'>;
@@ -40,7 +40,7 @@ export function SignUpScreen({ navigation }: Props) {
     const valid = form.applyErrors({
       name: validateName(name),
       email: validateEmail(email),
-      password: validatePassword(password),
+      password: validateNewPassword(password),
       confirm: validateConfirmPassword(password, confirm),
     });
     const termsOk = terms;

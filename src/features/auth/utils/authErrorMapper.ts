@@ -51,6 +51,14 @@ export function mapAuthError(error: ApiError, context: AuthErrorContext = 'gener
     case 'EMAIL_SERVICE_UNAVAILABLE':
     case 'EMAIL_DELIVERY_FAILED':
       return 'Chưa thể gửi email xác minh. Vui lòng thử lại sau.';
+    case 'REGISTRATION_CONFLICT':
+      return AUTH_MESSAGES.emailExists;
+    case 'EMAIL_VERIFICATION_REQUIRED':
+      return 'Vui lòng xác minh email trước khi đăng nhập.';
+    case 'OTP_INVALID_OR_EXPIRED':
+      return 'Mã xác nhận sai, đã hết hạn hoặc vượt quá số lần thử. Vui lòng kiểm tra hoặc gửi lại mã.';
+    case 'WEAK_PASSWORD':
+      return 'Mật khẩu cần 8–72 byte, có chữ hoa, chữ thường, số và ký tự đặc biệt.';
     case 'ACCOUNT_LINK_REQUIRED':
       return AUTH_MESSAGES.linkRequired;
     case 'PROVIDER_ALREADY_LINKED':

@@ -5,7 +5,9 @@ export const AUTH_USE_MOCK: boolean = process.env.EXPO_PUBLIC_USE_MOCK_AUTH !== 
 // Khi backend bổ sung endpoint, đổi cờ tương ứng sang true (và chỉnh `*Api.ts` theo hợp đồng).
 // Dùng TOÀN BỘ chức năng qua back-end tự dựng (thư mục healmata-backend): đặt EXPO_PUBLIC_BACKEND_FULL=true cùng EXPO_PUBLIC_USE_MOCK_AUTH=false
 // và EXPO_PUBLIC_API_BASE_URL trỏ về máy chạy back-end. Xem docs/backend-local.md. Không đặt thì giữ nguyên hành vi cũ (chỉ Flow 01–02 là thật).
-const BACKEND_FULL: boolean = process.env.EXPO_PUBLIC_BACKEND_FULL === 'true';
+// Group mode is explicit. Demo takes priority; legacy Node mode stays available.
+export const GROUP_BACKEND = !AUTH_USE_MOCK && process.env.EXPO_PUBLIC_BACKEND_GROUP === 'true';
+const BACKEND_FULL: boolean = !GROUP_BACKEND && process.env.EXPO_PUBLIC_BACKEND_FULL === 'true';
 
 const PARTIAL_BACKEND = {
   auth: true, // Flow 01: sign-in email/social, link, session/restore, recovery (chưa có: đăng ký, xác minh email, đổi mật khẩu bằng mã)

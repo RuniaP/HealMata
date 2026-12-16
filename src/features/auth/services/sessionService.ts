@@ -1,12 +1,13 @@
 import { ApiError, apiClient } from '../../../services/apiClient';
 import { authApi, authApiMock, refreshAccessToken } from '../api';
 import type { AuthUser } from '../types';
-import { AUTH_USE_MOCK } from '../utils/demoConfig';
+import { AUTH_USE_MOCK, GROUP_BACKEND } from '../utils/demoConfig';
+import { groupAuthApi } from '../api/groupAuthApi';
 import { buildUser } from '../utils/sessionMapper';
 import { profilePreferenceService } from './profilePreferenceService';
 import { tokenStorageService } from './tokenStorageService';
 
-const api = AUTH_USE_MOCK ? authApiMock : authApi;
+const api = AUTH_USE_MOCK ? authApiMock : GROUP_BACKEND ? groupAuthApi : authApi;
 
 // Backend thật: access token sống 900 giây, apiClient tự làm mới bằng refresh token khi gặp 401.
 if (!AUTH_USE_MOCK) apiClient.setTokenRefresher(refreshAccessToken);
@@ -34,7 +35,7 @@ export const sessionService = {
       return await loadCurrentUser();
     } catch (error) {
       // 401 (hết phiên hoặc SESSION_REVOKED): xóa token. Lỗi mạng/timeout/server: giữ token, lần mở sau thử lại.
-      if (error instanceof ApiError && error.httpStatus === 401) await tokenStorageService.clearTokens();
+      if (error instanceof ApiError && (error.httpStatus === 401 || (GROUP_BACKEND && error.httpStatus === 403))) await tokenStorageService.clearTokens();
       return null;
     }
   },

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { GROUP_BACKEND } from '../utils/demoConfig';
 import { setActorId, setActorName } from '../../../utils/actorContext';
 import { authService, profilePreferenceService, sessionService, type AuthFlowResult } from '../services';
 import type {
@@ -71,9 +72,9 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     commit({ authState: 'AUTHENTICATING', isLoading: true, error: null });
     try {
       const result = await run();
-      if (result.status === 'VERIFY_EMAIL') {
+      if (result.status === 'VERIFY_EMAIL' || result.status === 'EMAIL_VERIFIED') {
         commit({ ...signedOut('UNAUTHENTICATED'), error: null });
-        return 'VERIFY_EMAIL';
+        return result.status;
       }
       commit({ authState: 'AUTHENTICATED', currentUser: result.user, isLoading: false, error: null });
       return 'AUTHENTICATED';
@@ -147,6 +148,8 @@ export const useAuthStore = create<AuthStore>((set, get) => {
     },
 
     setSharedProfiles: (list) => {
+      // Mock grants cannot authorize access to a real Go profile.
+      if (GROUP_BACKEND) return;
       const user = get().currentUser;
       if (!user) return;
       const active = user.activeProfileId;

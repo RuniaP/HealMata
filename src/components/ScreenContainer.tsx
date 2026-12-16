@@ -1,5 +1,6 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { GROUP_BACKEND } from '../features/auth/utils/demoConfig';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { colors, safeArea, spacing } from '../theme';
 import type { MainTabParamList } from '../types';
@@ -46,12 +47,14 @@ export function ScreenContainer({
             contentContainerStyle={[styles.content, contentStyle]}
           >
             <OfflineBanner />
+            {GROUP_BACKEND ? <Text style={styles.integrationNote}>Kết nối nhóm: tài khoản, hồ sơ và lịch thuốc dùng dữ liệu thật; chức năng khác đang mô phỏng hoặc chưa khả dụng.</Text> : null}
             {profileBar ? <ProfileSwitchBar /> : null}
             {children}
           </ScrollView>
         ) : (
           <View style={[styles.content, styles.flex, contentStyle]}>
             <OfflineBanner />
+            {GROUP_BACKEND ? <Text style={styles.integrationNote}>Kết nối nhóm: tài khoản, hồ sơ và lịch thuốc dùng dữ liệu thật; chức năng khác đang mô phỏng hoặc chưa khả dụng.</Text> : null}
             {profileBar ? <ProfileSwitchBar /> : null}
             {children}
           </View>
@@ -65,6 +68,7 @@ export function ScreenContainer({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
+  integrationNote: { fontSize: 12, color: colors.textSecondary, marginBottom: spacing.sm },
   content: {
     flexGrow: 1,
     paddingHorizontal: safeArea.authContentPadding,
