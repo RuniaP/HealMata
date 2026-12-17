@@ -38,7 +38,7 @@ export function SyncScreen({ navigation }: Props) {
 
   const onSync = async () => {
     if (useConnectivityStore.getState().isOffline()) {
-      setNeedConnection(true); // popup "Cần kết nối để tiếp tục"
+      setNeedConnection(true);
       return;
     }
     await syncNow();

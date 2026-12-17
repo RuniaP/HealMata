@@ -11,7 +11,7 @@ import { PLUS_PRICE_VND, PLUS_STATUS_LABEL, formatVnd, hasOpenPlan } from '../..
 
 type Props = NativeStackScreenProps<AppStackParamList, 'Subscription'>;
 
-/** Family Plus (prototype HM-SCR-35): quyền lợi và giá. Các quyền cơ bản luôn có, Plus không cấp thêm quyền truy cập hồ sơ người thân. */
+/** Family Plus (prototype HM-SCR-35): quyền lợi và giá. */
 export function PlusOfferScreen({ navigation }: Props) {
   const { status, data: e, error, reload } = usePlusEntitlement();
   const open = e ? hasOpenPlan(e, todayDateString()) : false;

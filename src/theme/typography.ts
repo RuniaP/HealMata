@@ -1,5 +1,4 @@
-// Cỡ chữ theo prototype v1.2 (body 16, nút 16, nhãn 14). Chỉ dùng Lato Regular và Bold.
-// Font phải được load bằng useFonts trong src/app/App.tsx.
+// Cỡ chữ theo prototype v1.2 (body 16, nút 16, nhãn 14).
 export const fontFamilies = {
   regular: 'Lato_400Regular',
   bold: 'Lato_700Bold',

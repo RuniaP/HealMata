@@ -12,7 +12,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'DoctorProfile'>;
 
-/** Hồ sơ bác sĩ (prototype HM-SCR-50): chuyên khoa, hình thức tư vấn, phí. Chọn người và giờ ở bước sau. */
+/** Hồ sơ bác sĩ (prototype HM-SCR-50): chuyên khoa, hình thức tư vấn, phí. */
 export function DoctorProfileScreen({ navigation, route }: Props) {
   const { doctorId } = route.params;
   const loader = useCallback(() => bookingService.getDoctor(doctorId), [doctorId]);

@@ -1,7 +1,7 @@
 import { ApiError } from '../../../services/apiClient';
 import { toBookingErrorMessage } from '../../booking/utils/bookingErrors';
 
-/** Thông báo lỗi cho phản ánh, bổ sung và kháng nghị. Lỗi chung (mạng, hết phiên...) dùng lại thông báo của booking. */
+/** Thông báo lỗi cho phản ánh, bổ sung và kháng nghị. */
 export const toSupportErrorMessage = (error: unknown, isWrite = false): string => {
   if (error instanceof ApiError) {
     switch (error.code) {

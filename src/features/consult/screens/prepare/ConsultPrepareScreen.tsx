@@ -20,10 +20,7 @@ import {
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ConsultPrepare'>;
 
-/**
- * Chuẩn bị buổi tư vấn (prototype HM-SCR-59 + popup HM-POP-19 chia sẻ và thu hồi packet).
- * Packet là dữ liệu chia sẻ cho MỘT lịch, có phiên bản riêng; không tạo quyền dài hạn cho hồ sơ.
- */
+/** Chuẩn bị buổi tư vấn (prototype HM-SCR-59 + popup HM-POP-19 chia sẻ và thu hồi packet). */
 export function ConsultPrepareScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(async () => {

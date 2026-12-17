@@ -12,7 +12,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingDetail'>;
 
-/** Chi tiết lịch tư vấn (prototype HM-SCR-56). Đổi, hủy lịch và theo dõi hoàn tiền: Flow 15. Chuẩn bị, tham gia và tài liệu tư vấn: Flow 16. Phản ánh về lịch: Flow 17. */
+/** Chi tiết lịch tư vấn (prototype HM-SCR-56). */
 export function BookingDetailScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   // Tài liệu tư vấn chỉ để hiện trạng thái ở danh sách bên dưới; lỗi tải tài liệu không chặn chi tiết lịch.

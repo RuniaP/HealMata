@@ -33,8 +33,8 @@ const shared = (o: Parameters<typeof scopes>[0], active = true): AuthProfile => 
     assert.ok(!view.canManageSchedule && !view.canConfirmDose && !view.canWriteHealth && !view.canAmendDose && !view.canAmendHealth && !view.canWrite);
     // nhập hộ nhưng chỉ ở nhóm được cấp
     const w = accessFor(shared({ medicine: true, health: true, write: true }));
-    assert.ok(w.canConfirmDose && w.canWriteHealth && !w.canManageSchedule); // không có quyền lịch thuốc nên không quản lý được lịch
-    assert.ok(!w.canAmendDose && !w.canAmendHealth); // hiệu chỉnh cần thêm quyền edit
+    assert.ok(w.canConfirmDose && w.canWriteHealth && !w.canManageSchedule);
+    assert.ok(!w.canAmendDose && !w.canAmendHealth);
     const e = accessFor(shared({ schedule: true, medicine: true, health: true, write: true, edit: true }));
     assert.ok(e.canManageSchedule && e.canConfirmDose && e.canAmendDose && e.canWriteHealth && e.canAmendHealth);
     // có write nhưng không có nhóm dữ liệu: không ghi được
@@ -49,7 +49,6 @@ const shared = (o: Parameters<typeof scopes>[0], active = true): AuthProfile => 
     await s().login({ email: 'demo@healmata.com', password: 'Demo@1234' }); assert.equal(s().authState, 'AUTHENTICATED');
     const ownId = s().currentUser!.activeProfileId!;
     assert.deepEqual(await syncSharedProfiles(), []); // chưa có grant chiều đến
-    // nhận lời mời, chủ hồ sơ xác nhận → có grant chiều đến
     await familyApiMock.acceptInvitation('inv_hoa', 'f06-a1'); simulateOwnerConfirmed('inv_hoa');
     const list = await syncSharedProfiles();
     assert.equal(list.length, 1); assert.equal(list[0].profileId, 'pr_hoa'); assert.equal(list[0].displayName, 'Dì Hoa');
@@ -84,7 +83,6 @@ const shared = (o: Parameters<typeof scopes>[0], active = true): AuthProfile => 
     const occ = res.occurrences[0];
     const d = await medicationApiMock.getDoseOccurrence('pr_hoa', occ.occurrence_id);
     assert.deepEqual(d.allowed_actions, ['CONFIRM_TAKEN']);
-    // người thao tác là tài khoản đang đăng nhập (không phải chủ hồ sơ)
     const actor = s().currentUser!.fullName;
     await medicationApiMock.reportDoseEvent('pr_hoa', occ.occurrence_id, { type: 'CONFIRM_TAKEN', expected_version: d.version, reported_taken_at: `${today}T07:35:00+07:00` }, 'f06-c1');
     const after = await medicationApiMock.getDoseOccurrence('pr_hoa', occ.occurrence_id);

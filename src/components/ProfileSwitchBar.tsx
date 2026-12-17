@@ -8,11 +8,7 @@ import type { AppStackParamList } from '../types';
 import { useActiveProfile, useCurrentUser } from '../features/auth/stores/authSelectors';
 import { NoteText } from './NoteText';
 
-/**
- * Thanh "Đổi hồ sơ" (prototype): tên hồ sơ đang xem và người thao tác. ScreenContainer hiện thanh này MẶC ĐỊNH ở mọi màn
- * (như nút quay lại); màn không nên hiện thì truyền profileBar={false}. Chưa đăng nhập hoặc chưa có hồ sơ thì không hiện gì.
- * Khi đang xem hồ sơ không phải của chính mình thì hiện thêm dòng lưu ý.
- */
+/** Thanh "Đổi hồ sơ" (prototype): tên hồ sơ đang xem và người thao tác. */
 export function ProfileSwitchBar() {
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   const user = useCurrentUser();

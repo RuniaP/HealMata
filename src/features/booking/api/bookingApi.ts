@@ -2,10 +2,7 @@ import { apiClient, type RequestOptions } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
 import type { BookingDto, BookingPolicyDto, CancelRequest, DoctorDto, HoldDto, HoldRequest, PayRequest, PayResponse, RescheduleRequest, SlotDto } from '../types';
 
-/**
- * Chọn bác sĩ và đặt lịch. Backend CHƯA có hợp đồng này; đây là giả định (xem docs/booking-api-assumptions.md).
- * Giữ chỗ, báo giá, tạo lịch và tiền đều do server quyết định; lệnh ghi có Idempotency-Key.
- */
+/** Chọn bác sĩ và đặt lịch. */
 export type BookingApi = {
   listDoctors: (query?: string) => Promise<{ items: DoctorDto[] }>;
   getDoctor: (doctorId: string) => Promise<DoctorDto>;

@@ -1,7 +1,7 @@
 import type { ReportDto } from '../types';
 import { R, coverageLabel, cooccurrenceText, dailySymptomText, fatigueDaysText, fmt, overviewText, periodLabel, rangeLabel, sleepAverageText, sleepComparison, symptomDaysText } from './reportText';
 
-/** Bản văn bản của báo cáo để đưa ra ngoài app (khay chia sẻ). Cùng nội dung với màn hình, không kèm hình. */
+/** Bản văn bản của báo cáo để đưa ra ngoài app (khay chia sẻ). */
 export function buildReportText(report: ReportDto): string {
   const a = report.analysis;
   if (!a) return `${R.title} ${report.id}`;

@@ -58,7 +58,6 @@ const errBody = (code: string, message = 'msg') => ({ success: false, error: { c
     assert.equal(calls[1].url, BASE + '/auth/providers/link'); assert.equal(calls[1].headers.Authorization, 'Bearer ACC1');
     assert.deepEqual(JSON.parse(calls[1].body!), { provider: 'google', identity_token: 'IDTOK' });
     assert.equal(await t.getAccessToken(), null); // chưa lưu phiên (authService lưu sau khi thành công)
-    // 409 PROVIDER_ALREADY_LINKED: không để lại phiên, báo đúng lỗi
     calls = []; setFetch(async (url: string, init: any) => url.endsWith('/sign-in/email') ? reply(200, bsession())(url, init) : reply(409, errBody('PROVIDER_ALREADY_LINKED'))(url, init));
     const e = await fail(authApi.linkIdentity({ provider: 'google', provider_token: 'T', email: 'a@b.com', password: 'pw' }));
     assert.equal(e.code, 'PROVIDER_ALREADY_LINKED'); assert.equal(toAuthErrorMessage(e, 'link'), 'Tài khoản mạng xã hội này đã được liên kết với người dùng khác');
@@ -78,7 +77,6 @@ const errBody = (code: string, message = 'msg') => ({ success: false, error: { c
     assert.equal((await authApi.listProfiles()).items[0].profile_id, 'p1'); assert.equal(calls.at(-1)!.url, BASE + '/profiles'); assert.equal(calls.at(-1)!.headers.Authorization, 'Bearer ACC1');
     setFetch(reply(404, errBody('RESOURCE_NOT_FOUND')));
     assert.deepEqual((await authApi.listProfiles()).items.map((p) => [p.profile_id, p.display_name]), [['a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Test Patient Mai'], ['a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a99', 'Profile B']]);
-    // tài khoản khác: mã hồ sơ khác mã tài khoản trong CSDL nên không có hồ sơ nào để dùng
     setFetch(reply(200, bsession({ id: 'c1aebc99-9c0b-4ef8-bb6d-6bb9bd380b22' }))); await authApi.login({ email: 'new@example.com', password: 'x' });
     setFetch(reply(404, errBody('RESOURCE_NOT_FOUND'))); assert.deepEqual((await authApi.listProfiles()).items, []);
     assert.equal((await fail(authApi.createProfile({ display_name: 'B', timezone: 'Asia/Ho_Chi_Minh' }))).code, 'FEATURE_NOT_AVAILABLE');

@@ -17,7 +17,7 @@ import { defaultDueText, parseCareDue, validateCareDue, validateCareNote, valida
 type Props = NativeStackScreenProps<AppStackParamList, 'CareWorkCreate'>;
 const FIELDS = ['title', 'note', 'due', 'invitee'] as const;
 
-/** Tạo việc chăm sóc (prototype HM-SCR-41): một việc nhỏ, mời một người đang được chia sẻ nhận việc. Chỉ chủ hồ sơ. */
+/** Tạo việc chăm sóc (prototype HM-SCR-41): một việc nhỏ, mời một người đang được chia sẻ nhận việc. */
 export function CareWorkCreateScreen({ navigation }: Props) {
   const profile = useActiveProfile();
   const access = useSubjectAccess();

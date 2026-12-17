@@ -16,7 +16,7 @@ const nowTime = () => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-/** Nhập số đo (prototype HM-SCR-15 measure). Đơn vị tự khớp với chỉ số nên không thể chọn sai đơn vị. */
+/** Nhập số đo (prototype HM-SCR-15 measure). */
 export function HealthMeasureScreen({ navigation }: Props) {
   const [metric, setMetric] = useState<HealthMetric>('BLOOD_PRESSURE');
   const [value, setValue] = useState('');

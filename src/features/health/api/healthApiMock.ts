@@ -5,7 +5,7 @@ import type { HealthRecordDto } from '../types';
 import type { HealthApi } from './healthApi';
 import { healthMock, nextRecordId } from './mockDb';
 
-// API giả lập. Quy ước test: giá trị lý do sửa chứa "conflict" → 409 VERSION_CONFLICT; "network"/"timeout" → lỗi mạng/quá thời gian.
+// API giả lập.
 const wait = (ms = 350) => new Promise<void>((r) => setTimeout(r, ms));
 const remembered = <T>(key: string | undefined, make: () => T): T => {
   if (key && healthMock.idempotent.has(key)) return healthMock.idempotent.get(key) as T;

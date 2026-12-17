@@ -1,4 +1,4 @@
-// Giá trị tham khảo từ prototype (iPhone 16). Khi layout thật, dùng SafeAreaView / useSafeAreaInsets.
+// Giá trị tham khảo từ prototype (iPhone 16).
 export const safeArea = {
   top: 59,
   bottom: 24,

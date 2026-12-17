@@ -42,7 +42,7 @@ const setup = () => { bookingMock.reset(); bookingMock.now = () => T0; };
   await test('giữ chỗ 5 phút: báo giá, một chỗ mỗi lần, khung giờ đã có người giữ thì không còn, hết hạn thì nhả chỗ, cùng khóa không tạo hai giữ chỗ', async () => {
     setup();
     const slots0 = (await bookingApiMock.listSlots('dr_cindy', '2026-11-21')).items; assert.deepEqual(slots0.map((s) => [s.slot, s.available]), [['09:00', true], ['14:30', true], ['16:00', true]]);
-    assert.deepEqual((await bookingApiMock.listSlots('dr_laura', '2026-11-21')).items.map((s) => s.available), [false, true, true]); // 09:00 của BS. Laura luôn kín (để thử nhánh hết chỗ)
+    assert.deepEqual((await bookingApiMock.listSlots('dr_laura', '2026-11-21')).items.map((s) => s.available), [false, true, true]); // 09:00 của BS.
     assert.deepEqual((await bookingApiMock.listSlots('dr_cindy', '2026-11-20')).items.map((x) => x.available), [true, true, true]); // lúc 08:00 cả ba khung hôm nay còn
     bookingMock.now = () => new Date('2026-11-20T08:00:00Z').getTime(); assert.deepEqual((await bookingApiMock.listSlots('dr_cindy', '2026-11-20')).items.map((x) => x.available), [false, false, true]); // 15:00: khung đã qua không đặt được
     bookingMock.now = () => T0;
@@ -57,7 +57,6 @@ const setup = () => { bookingMock.reset(); bookingMock.now = () => T0; };
     assert.deepEqual([a.quote.doctor_name, a.quote.patient_name, a.quote.total_vnd, a.quote.timezone], ['BS. Cindy Hoa', 'Ngọc Mai', 240000, 'Asia/Ho_Chi_Minh']);
     assert.deepEqual(quoteRows(a.quote).map((r) => r[1]), ['BS. Cindy Hoa', 'Ngọc Mai', 'Ngọc Mai', '2026-11-21 · 09:00', 'Việt Nam · UTC+7', '240.000 đ', '240.000 đ']);
     assert.equal((await bookingApiMock.listSlots('dr_cindy', '2026-11-21')).items[0].available, false); // đang có người giữ
-    // người khác không giữ được cùng khung giờ; giữ khung giờ khác thì chỗ cũ được nhả
     await rejects(bookingApiMock.holdSlot(req({ patient_profile_id: 'p9' }), key()), 'SLOT_UNAVAILABLE');
     const b = await bookingApiMock.holdSlot(req({ slot: '14:30' }), key()); assert.equal((await bookingApiMock.getHold(a.hold_id)).status, 'EXPIRED'); assert.equal((await bookingApiMock.listSlots('dr_cindy', '2026-11-21')).items[0].available, true);
     // hết hạn sau 5 phút

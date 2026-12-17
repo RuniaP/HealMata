@@ -10,7 +10,6 @@ type Props = {
   subtitle?: string;
   onPress: () => void;
   isLast?: boolean;
-  /** Thay mũi tên bên phải (ví dụ dấu chọn hoặc nhãn trạng thái). */
   trailing?: React.ReactNode;
 };
 

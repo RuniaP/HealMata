@@ -13,11 +13,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingManage'>;
 
-/**
- * Điều kiện và ảnh hưởng tiền (prototype HM-SCR-57 + popup HM-POP-18 xác nhận hủy).
- * Điều kiện do server tính. Đổi giờ không làm mất lịch cũ cho đến khi lịch mới được chấp nhận.
- * Hủy lịch chỉ gửi yêu cầu hoàn; chưa có nghĩa tiền đã về.
- */
+/** Điều kiện và ảnh hưởng tiền (prototype HM-SCR-57 + popup HM-POP-18 xác nhận hủy). */
 export function BookingManageScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(async () => {

@@ -6,8 +6,6 @@ import { DEMO_ACCOUNT, DEMO_VERIFICATION_CODE } from '../utils/demoConfig';
 import type { AuthApi } from './authApi';
 
 // API giả lập có cùng hình dạng với Backend Handoff, dùng khi chưa có backend (AUTH_USE_MOCK = true).
-// Quy ước test: tài khoản demo (DEMO_ACCOUNT); mã xác minh/khôi phục DEMO_VERIFICATION_CODE;
-//   email chứa "locked" → 403, "ratelimit" → 429, "network" → lỗi mạng, "timeout" → quá thời gian, mật khẩu "wrongpass" → 401.
 export const MOCK_DELAY_MS = 400;
 const wait = (ms = MOCK_DELAY_MS) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -31,7 +29,6 @@ const seedDb = (): MockDb => ({
   profiles: {
     [DEMO_ID]: [
       { profile_id: 'pr_test_mai', display_name: DEMO_ACCOUNT.fullName, timezone: 'Asia/Ho_Chi_Minh' },
-      // Hồ sơ thứ hai để thử đổi qua lại (prototype: "Mẹ · Ngọc Mai"). Có lịch thuốc riêng trong medication mockDb.
       { profile_id: 'pr_test_lan', display_name: 'Mẹ · Bà Lan', timezone: 'Asia/Ho_Chi_Minh' },
     ],
   },
@@ -160,7 +157,6 @@ export const authApiMock: AuthApi = {
 
   async exchangeProvider() {
     await wait();
-    // Mô phỏng: email của provider trùng tài khoản đã có → phải xác thực lại để liên kết (s26).
     throw new ApiError('RESOURCE_STATE_CONFLICT', 409);
   },
 

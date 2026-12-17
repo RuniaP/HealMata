@@ -2,8 +2,6 @@ import { API_BASE_URL, API_COLD_START_TIMEOUT_MS, API_TIMEOUT_MS } from '../cons
 import { GROUP_BACKEND } from '../features/auth/utils/demoConfig';
 
 // Backend thật (API_HANDOFF_FRONTEND): response thành công bọc { success: true, data, message }, lỗi là
-// { success: false, error: { code, message } }. Client bóc `data` cho thành công; JSON thuần (mock, handoff cũ) vẫn dùng được.
-// Lỗi: HTTP status + envelope { code, request_id, fields? } (phẳng hoặc lồng trong `error`).
 
 /** Mã lỗi do FE tự sinh khi không có response từ backend. */
 export const CLIENT_ERROR = {
@@ -19,7 +17,7 @@ export class ApiError extends Error {
   requestId?: string;
   fields?: Record<string, string>;
   retryAfterSeconds?: number;
-  /** Thông điệp tiếng Anh do server trả (error.message). Chỉ để debug, không hiển thị trực tiếp cho người dùng. */
+  /** Thông điệp tiếng Anh do server trả (error.message). */
   serverMessage?: string;
 
   constructor(
@@ -41,7 +39,6 @@ export class ApiError extends Error {
 }
 
 export type RequestOptions = {
-  /** API cần phiên đăng nhập: gửi Authorization Bearer. */
   requiresAuth?: boolean;
   accessToken?: string | null;
   /** Idempotency-Key cho lệnh ghi (cũng là operation_id phía server). */
@@ -56,7 +53,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
-/** Tạo khóa idempotency (UUID v4). Không dùng cho mục đích bảo mật. */
+/** Tạo khóa idempotency (UUID v4). */
 export function createIdempotencyKey(): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = Math.floor(Math.random() * 16);
@@ -64,9 +61,8 @@ export function createIdempotencyKey(): string {
   });
 }
 
-// Gọi khi API cần phiên trả 401 mà không làm mới được phiên (hiện SessionExpiredPopup).
 let unauthorizedHandler: (() => void) | null = null;
-// Làm mới access token bằng refresh token (backend xoay vòng refresh token). Trả access token mới, hoặc null nếu hết phiên.
+// Làm mới access token bằng refresh token (backend xoay vòng refresh token).
 let tokenRefresher: (() => Promise<string | null>) | null = null;
 // Sau khi có response đầu tiên thì server đã "thức", các request sau dùng timeout thường.
 let serverWarm = false;
@@ -102,7 +98,7 @@ function parseError(status: number, json: unknown, retryAfter: string | null): A
   });
 }
 
-/** Một lần gọi mạng. Không xử lý 401 (do request() quyết định làm mới phiên hay báo hết phiên). */
+/** Một lần gọi mạng. */
 async function execute<T>(method: Method, path: string, body: unknown, options: RequestOptions): Promise<T> {
   const { requiresAuth = false, accessToken, idempotencyKey, query } = options;
   const timeoutMs = options.timeoutMs ?? (serverWarm ? API_TIMEOUT_MS : API_COLD_START_TIMEOUT_MS);
@@ -112,7 +108,6 @@ async function execute<T>(method: Method, path: string, body: unknown, options: 
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
   if (requiresAuth) {
-    // Chưa có phiên mà gọi API cần phiên: không gọi mạng.
     if (!accessToken) throw new ApiError('AUTH_REQUIRED', 401);
     headers.Authorization = `Bearer ${accessToken}`;
   }
@@ -143,7 +138,7 @@ async function execute<T>(method: Method, path: string, body: unknown, options: 
     connectivityListener?.(true);
   } catch {
     if (!timedOut) connectivityListener?.(false);
-    // Không đưa lỗi gốc vào message (có thể chứa URL/headers). Chỉ phân biệt timeout và lỗi mạng.
+    // Không đưa lỗi gốc vào message (có thể chứa URL/headers).
     throw new ApiError(timedOut ? CLIENT_ERROR.timeout : CLIENT_ERROR.network);
   } finally {
     clearTimeout(timer);
@@ -188,6 +183,8 @@ function groupRouteAllowed(method: Method, path: string): boolean {
   if (method === 'POST' && ['/auth/sign-in/email', '/auth/session/restore', '/auth/registrations', '/auth/email-verifications', '/auth/email-verifications/confirm', '/auth/recovery', '/auth/recoveries/confirm', '/profiles'].includes(path)) return true;
   if (/^\/profiles\/[^/]+\/medication-schedules$/.test(path)) return method === 'GET' || method === 'POST';
   if (/^\/profiles\/[^/]+\/medication-schedules\/[^/]+$/.test(path)) return method === 'GET' || method === 'PATCH';
+  if (method === 'GET' && /^\/profiles\/[^/]+\/(today|dose-history|dose-occurrences\/[^/]+)$/.test(path)) return true;
+  if (method === 'POST' && /^\/profiles\/[^/]+\/dose-occurrences\/[^/]+\/events$/.test(path)) return true;
   return method === 'POST' && /^\/profiles\/[^/]+\/medication-schedules\/[^/]+\/stop$/.test(path);
 }
 

@@ -15,10 +15,7 @@ import { DECISION_NOTE, NEED_CONNECTION_NOTE, STATUS_LABEL, caseSummaryRows, can
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SupportCaseDetail'>;
 
-/**
- * Theo dõi và bổ sung (prototype HM-SCR-65). Hiện đúng trạng thái và quyết định server trả về.
- * Quyết định biện pháp chưa chứng minh hoàn tiền hoặc hiệu chỉnh tài liệu đã hoàn tất.
- */
+/** Theo dõi và bổ sung (prototype HM-SCR-65). */
 export function SupportCaseDetailScreen({ navigation, route }: Props) {
   const { caseId } = route.params;
   const loader = useCallback(() => supportService.getCase(caseId), [caseId]);

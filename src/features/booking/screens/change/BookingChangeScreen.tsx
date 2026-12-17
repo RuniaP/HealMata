@@ -11,10 +11,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingChange'>;
 
-/**
- * Chọn lịch thay thế (prototype HM-SCR-51 · Change). Người được tư vấn và bác sĩ giữ nguyên; chọn lịch mới chưa làm mất lịch cũ.
- * Đổi người được tư vấn hoặc bác sĩ là đặt lịch mới.
- */
+/** Chọn lịch thay thế (prototype HM-SCR-51 · Change). */
 export function BookingChangeScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(async () => {

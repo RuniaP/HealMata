@@ -2,11 +2,7 @@ import { apiClient, type RequestOptions } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
 import type { DeleteAccountRequest, DeletionRequestDto } from '../types';
 
-/**
- * Xóa tài khoản. Backend CHƯA có hợp đồng này; đây là giả định (xem docs/account-api-assumptions.md):
- * - POST /account/deletion-requests (Bearer, Idempotency-Key) → 202 DeletionRequestDto: tiếp nhận yêu cầu, khóa phiên khi hợp lệ;
- * - GET  /account/deletion-requests/{id} (KHÔNG cần Bearer: mã yêu cầu là kênh theo dõi sau khi phiên bị khóa).
- */
+/** Xóa tài khoản. */
 export type AccountApi = {
   requestDeletion: (body: DeleteAccountRequest, key: string) => Promise<DeletionRequestDto>;
   getDeletion: (requestId: string) => Promise<DeletionRequestDto>;

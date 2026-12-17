@@ -7,7 +7,7 @@ type Option<T extends string | number> = { value: T; label: string };
 type Props<T extends string | number> = {
   label?: string;
   options: Option<T>[];
-  /** Chọn một: truyền `value`. Chọn nhiều: truyền `values`. */
+  /** Chọn một: truyền `value`. */
   value?: T;
   values?: T[];
   onChange: (next: T) => void;
@@ -15,7 +15,7 @@ type Props<T extends string | number> = {
   disabled?: boolean;
 };
 
-/** Nhóm lựa chọn dạng chip (kiểu lặp, ngày trong tuần, múi giờ...). `onChange` nhận giá trị vừa bấm. */
+/** Nhóm lựa chọn dạng chip (kiểu lặp, ngày trong tuần, múi giờ...). */
 export function ChoiceChips<T extends string | number>({ label, options, value, values, onChange, error, disabled }: Props<T>) {
   const isSelected = (v: T) => (values ? values.includes(v) : value === v);
   return (

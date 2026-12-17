@@ -14,7 +14,7 @@ import { toPlusErrorMessage } from '../../utils/plusErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'PlusCheckout'>;
 
-/** Xem lại gói đăng ký (prototype HM-SCR-35 · Checkout). Bản mẫu mô phỏng kết quả cửa hàng; không có giao dịch tiền thật. */
+/** Xem lại gói đăng ký (prototype HM-SCR-35 · Checkout). */
 export function PlusCheckoutScreen({ navigation }: Props) {
   const user = useCurrentUser();
   const [buying, setBuying] = useState(false);

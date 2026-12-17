@@ -10,10 +10,7 @@ import { useReminderStore } from '../../stores';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ReminderDevices'>;
 
-/**
- * Thiết bị nhận nhắc (prototype HM-SCR-37). Lời nhắc là thông báo cục bộ đặt riêng trên từng thiết bị,
- * nên app chỉ đặt và hủy được lời nhắc trên chính thiết bị này.
- */
+/** Thiết bị nhận nhắc (prototype HM-SCR-37). */
 export function ReminderDevicesScreen({ navigation }: Props) {
   const { status, busy, error, load, cancelLocal } = useReminderStore();
   const [confirm, setConfirm] = useState(false);

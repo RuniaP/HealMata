@@ -12,7 +12,6 @@ import { SCOPE_LABELS, SCOPE_ORDER, normalizeScopes, toFamilyErrorMessage, valid
 
 type Props = NativeStackScreenProps<AppStackParamList, 'FamilyGrantReduce'>;
 
-/** Giảm quyền chia sẻ (prototype HM-SCR-17 reduce): chỉ bỏ quyền đang có, muốn thêm quyền cần lời mời mới. */
 export function GrantReduceScreen({ navigation, route }: Props) {
   const { grantId } = route.params;
   const [grant, setGrant] = useState<AccessGrantDto | null>(null);

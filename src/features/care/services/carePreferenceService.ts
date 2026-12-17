@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { DEFAULT_CARE_REMINDERS } from '../utils/careMeta';
 import type { CareReminderPreference } from '../types';
 
-/** Tùy chọn nhắc phối hợp (HM-SCR-48) theo tài khoản, lưu trên máy này. Tách riêng với nhắc thuốc. */
+/** Tùy chọn nhắc phối hợp (HM-SCR-48) theo tài khoản, lưu trên máy này. */
 const key = (accountId: string) => `healmata.care.reminders.${accountId.replace(/[^A-Za-z0-9._-]/g, '_')}`;
 
 export const validateQuietFrom = (v: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? null : 'Giờ không hợp lệ (ví dụ 21:00)');

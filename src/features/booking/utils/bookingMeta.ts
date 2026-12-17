@@ -26,7 +26,7 @@ export const POLICY_NOTE = 'Chính sách mẫu để test: đổi lịch trướ
 export const BEFORE_BOOKING_NOTE = 'Bạn được xem phí, chính sách đổi hủy và phạm vi chia sẻ trước khi xác nhận. Tư vấn từ xa không thay thế xử trí cấp cứu.';
 export const ABOUT_DOCTOR_NOTE = 'Hỗ trợ trao đổi về các vấn đề sức khỏe thông thường và hướng dẫn chăm sóc phù hợp trong phạm vi chuyên môn.';
 
-/** Tìm theo tên hoặc chuyên khoa, không phân biệt hoa thường. Không tự chọn thay bác sĩ khi không có kết quả. */
+/** Tìm theo tên hoặc chuyên khoa, không phân biệt hoa thường. */
 export const matchesDoctor = (d: Pick<DoctorDto, 'name' | 'specialty'>, query: string) => {
   const q = query.trim().toLocaleLowerCase();
   return !q || `${d.name} ${d.specialty}`.toLocaleLowerCase().includes(q);
@@ -47,7 +47,7 @@ export const slotStartIso = (date: string, slot: string) => zonedDateTimeToIso(d
 const isRealDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
 
 export type SlotFormErrors = { patient?: string; date?: string; slot?: string; reason?: string; consent?: string };
-/** Kiểm tra biểu mẫu chọn người khám và khung giờ. Trả về lỗi theo ô hoặc null. */
+/** Kiểm tra biểu mẫu chọn người khám và khung giờ. */
 export function validateSlotForm(v: { patientProfileId: string; date: string; slot: string; reason: string; confirmed: boolean }, now = new Date()): SlotFormErrors | null {
   const e: SlotFormErrors = {};
   if (!v.patientProfileId) e.patient = 'Chọn người được tư vấn';
@@ -87,7 +87,6 @@ export const formatBookingDate = (date: string) => `${date.slice(8, 10)}/${date.
 /** Hạn đổi hoặc hủy, giờ Việt Nam: "HH:mm dd/MM/yyyy". */
 export const formatDeadline = (iso: string) => `${formatTimeInZone(iso, BOOKING_TZ)} ${formatDateInZone(iso, BOOKING_TZ)}`;
 
-/** Kiểm tra biểu mẫu chọn lịch thay thế: như đặt mới, và phải khác lịch hiện tại. Người được tư vấn giữ nguyên. */
 export function validateChangeForm(v: { date: string; slot: string; reason: string; confirmed: boolean }, current: { date: string; slot: string }, now = new Date()): SlotFormErrors | null {
   const e: SlotFormErrors = { ...validateSlotForm({ ...v, patientProfileId: 'keep' }, now) };
   if (!e.date && !e.slot && v.date.trim() === current.date && v.slot === current.slot) e.slot = 'Chọn khung giờ khác lịch hiện tại';

@@ -33,7 +33,7 @@ export function LoginScreen({ navigation }: Props) {
     if (!valid) return;
     const email_ = normalizeEmail(email);
     const outcome = await login({ email: email_, password });
-    // AUTHENTICATED: Root tự chuyển sang App. VERIFY_EMAIL: server yêu cầu xác minh email trước.
+    // AUTHENTICATED: Root tự chuyển sang App.
     if (outcome === 'VERIFY_EMAIL') navigation.navigate('VerifyEmail', { email: email_ });
   };
 

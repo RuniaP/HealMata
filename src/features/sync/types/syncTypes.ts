@@ -4,10 +4,7 @@ import type { CreateHealthRecordRequest } from '../../health/types';
 /** Thao tác được lưu trên máy khi offline (prototype Flow 09: Ghi nhận thuốc, Ghi nhận sức khỏe). */
 export type QueuedOpKind = 'DOSE_CONFIRM' | 'HEALTH_RECORD' | 'CARE_COMPLETE';
 
-/**
- * QUEUED: chờ gửi. CONFLICT: server báo dữ liệu đã đổi (không ghi đè tự động, cần xem lại).
- * FAILED: server từ chối (không còn quyền, dữ liệu không hợp lệ...), cần bỏ hoặc làm lại.
- */
+/** QUEUED: chờ gửi. */
 export type QueuedOpStatus = 'QUEUED' | 'CONFLICT' | 'FAILED';
 
 export type DoseConfirmPayload = { occurrenceId: string; request: DoseEventRequest };

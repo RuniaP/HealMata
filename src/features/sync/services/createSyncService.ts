@@ -9,7 +9,7 @@ export const MAX_SERVER_ERROR_ATTEMPTS = 5;
 
 export type SyncDeps = {
   storage: SyncStorage;
-  /** Gửi một thao tác lên server, dùng chính op.id làm Idempotency-Key. Ném ApiError nếu lỗi. */
+  /** Gửi một thao tác lên server, dùng chính op.id làm Idempotency-Key. */
   senders: Record<QueuedOpKind, (op: QueuedOp) => Promise<unknown>>;
   /** Đang biết là offline (mất mạng hoặc đang giả lập): không gọi server. */
   isOffline: () => boolean;
@@ -22,11 +22,7 @@ export class QueueFullError extends Error {
   }
 }
 
-/**
- * Hàng đợi thao tác offline và đồng bộ (prototype Flow 09).
- * - Offline hoặc lỗi mạng/timeout khi gửi: lưu thao tác trên máy (kèm Idempotency-Key cố định) thay vì mất dữ liệu.
- * - Đồng bộ lần lượt; xung đột (409) không ghi đè tự động; thao tác của tài khoản khác không bị đụng tới.
- */
+/** Hàng đợi thao tác offline và đồng bộ (prototype Flow 09). */
 export function createSyncService(deps: SyncDeps) {
   const { storage, senders } = deps;
   const now = () => (deps.now ? deps.now() : new Date());
@@ -43,9 +39,7 @@ export function createSyncService(deps: SyncDeps) {
     return entry;
   }
 
-  /**
-   * Gửi ngay nếu có mạng; offline hoặc lỗi mạng/timeout thì lưu vào hàng đợi. Lỗi khác (từ chối, xung đột, hợp lệ) ném lại cho màn hình xử lý.
-   */
+  /** Gửi ngay nếu có mạng; offline hoặc lỗi mạng/timeout thì lưu vào hàng đợi. */
   async function submit<T>(op: NewQueuedOp, send: () => Promise<T>): Promise<SubmitResult<T>> {
     if (deps.isOffline()) return { status: 'QUEUED', op: await enqueue(op) };
     try {
@@ -80,7 +74,6 @@ export function createSyncService(deps: SyncDeps) {
           break;
         }
         if (error.isClientError) {
-          // Mất mạng hoặc timeout: dừng, giữ nguyên để gửi lại (cùng khóa nên an toàn nếu server đã nhận).
           await mark(op, { attempts: op.attempts + 1, uncertain: op.uncertain || error.code === CLIENT_ERROR.timeout });
           report.offline = true;
           break;
@@ -109,7 +102,7 @@ export function createSyncService(deps: SyncDeps) {
     return report;
   }
 
-  /** Đồng bộ các thao tác chờ của MỘT tài khoản. Chạy đồng thời thì dùng chung một lần chạy. */
+  /** Đồng bộ các thao tác chờ của MỘT tài khoản. */
   function syncNow(accountId: string): Promise<SyncReport> {
     const running = syncing.get(accountId);
     if (running) return running;

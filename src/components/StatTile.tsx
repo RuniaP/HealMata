@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, sizes, spacing, typography } from '../theme';
 
 type Props = {
-  /** Số hiển thị lớn (ví dụ số lần ghi nhận). Bỏ qua nếu dùng icon. */
+  /** Số hiển thị lớn (ví dụ số lần ghi nhận). */
   value?: string | number;
   icon?: keyof typeof Ionicons.glyphMap;
   label: string;

@@ -33,7 +33,7 @@ export function AccountScreen({ navigation }: Props) {
     await logout(); // xóa token, user, lỗi; Root navigator tự chuyển về Welcome
   };
 
-  // HM-POP-08 "Đồng bộ trước": gửi các thao tác chờ rồi mới đăng xuất. Chưa gửi hết thì ở lại để người dùng quyết định.
+  // HM-POP-08 "Đồng bộ trước": gửi các thao tác chờ rồi mới đăng xuất.
   const onSyncFirst = async () => {
     setSyncNote(null);
     if (useConnectivityStore.getState().isOffline()) {
@@ -53,7 +53,7 @@ export function AccountScreen({ navigation }: Props) {
     );
   };
 
-  // "Đăng xuất và bỏ phần chưa gửi": bỏ thao tác của tài khoản này rồi đăng xuất. Bỏ trên máy không hoàn tác phía máy chủ.
+  // "Đăng xuất và bỏ phần chưa gửi": bỏ thao tác của tài khoản này rồi đăng xuất.
   const onDiscardAndLogout = async () => {
     await useSyncStore.getState().discardAll();
     await onLogout();

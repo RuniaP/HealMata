@@ -21,7 +21,6 @@ import { normalizeEmail } from '../validations/authValidators';
 import { HONOR_FIRST_SETUP_FLAG } from '../utils/demoConfig';
 
 // Backend thật: API_HANDOFF_FRONTEND (Flow 01), base URL https://healthmata-api.onrender.com/api/v1.
-// Lớp này dịch hợp đồng của backend sang hình dạng nội bộ (SessionResponse, ProfileDto...) để store, service và screen không phải đổi.
 export const AUTH_ENDPOINTS = {
   health: '/auth/health',
   signInEmail: '/auth/sign-in/email',
@@ -33,7 +32,6 @@ export const AUTH_ENDPOINTS = {
   registrations: '/auth/registrations',
   emailVerifications: '/auth/email-verifications',
   confirmEmailVerification: '/auth/email-verifications/confirm',
-  // Chưa có trong tài liệu backend (giả định, xem docs/auth-api-assumptions.md):
   profiles: '/profiles',
 } as const;
 
@@ -49,7 +47,7 @@ export type AuthApi = {
   linkIdentity: (body: IdentityLinkRequest) => Promise<SessionResponse>;
   listProfiles: () => Promise<ProfileListResponse>;
   createProfile: (body: CreateProfileRequest) => Promise<ProfileDto>;
-  /** DELETE /auth/session: thu hồi phiên (hoặc mọi phiên khi allDevices). Luôn phải dọn phiên local dù gọi này lỗi. */
+  /** DELETE /auth/session: thu hồi phiên (hoặc mọi phiên khi allDevices). */
   logout: (options?: { allDevices?: boolean }) => Promise<void>;
 };
 
@@ -82,8 +80,7 @@ export function toSessionResponse(d: BackendSession): SessionResponse {
   };
 }
 
-// Phiên gần nhất lấy từ sign-in hoặc session/restore trong lần chạy này. Backend chưa có GET /session nên dùng cache này.
-// The registration challenge is kept only in memory; it is NOT a login token.
+// Phiên gần nhất lấy từ sign-in hoặc session/restore trong lần chạy này.
 let pendingRegistration: { email: string; id: string } | null = null;
 function registrationIdFor(email: string): string {
   if (!pendingRegistration || pendingRegistration.email !== normalizeEmail(email)) {
@@ -106,10 +103,9 @@ const notAvailable = (): never => {
 };
 
 // Refresh token xoay vòng: gửi lại token cũ sẽ bị backend coi là bị đánh cắp và thu hồi mọi phiên (SESSION_REVOKED).
-// Vì vậy chỉ một lần làm mới chạy tại một thời điểm, và token mới phải được lưu NGAY khi nhận được.
 let refreshing: Promise<SessionResponse | null> | null = null;
 
-/** POST /auth/session/restore bằng refresh token đang lưu. Hết phiên hoặc bị thu hồi: xóa token và trả null. */
+/** POST /auth/session/restore bằng refresh token đang lưu. */
 export function refreshSession(): Promise<SessionResponse | null> {
   if (!refreshing) {
     refreshing = (async () => {
@@ -228,7 +224,7 @@ export const authApi = {
     return { accepted: true, resend_after: d?.resend_available_in_seconds };
   },
 
-  /** POST /auth/sign-in/social. 409 ACCOUNT_LINK_REQUIRED: email đã có tài khoản mật khẩu, phải liên kết. */
+  /** POST /auth/sign-in/social. */
   exchangeProvider: async (body: ProviderExchangeRequest) =>
     remember(
       toSessionResponse(
@@ -240,10 +236,7 @@ export const authApi = {
       ),
     ),
 
-  /**
-   * Liên kết (s26): đăng nhập tài khoản mật khẩu cũ, rồi POST /auth/providers/link bằng access token vừa nhận.
-   * Chỉ khi liên kết thành công mới trả phiên (service sẽ lưu token); lỗi thì không để lại phiên nào.
-   */
+  /** Liên kết (s26): đăng nhập tài khoản mật khẩu cũ, rồi POST /auth/providers/link bằng access token vừa nhận. */
   linkIdentity: async (body: IdentityLinkRequest) => {
     const res = await login({ email: body.email, password: body.password });
     try {
@@ -259,11 +252,7 @@ export const authApi = {
     return res;
   },
 
-  /**
-   * GET /profiles chưa có trong tài liệu backend. Trong CSDL, mã hồ sơ (profiles.id) KHÁC mã tài khoản nên không suy ra được từ tài khoản.
-   * Nếu server trả 404 thì chỉ dùng các hồ sơ seed đã được tài liệu liệt kê cho tài khoản mẫu; tài khoản khác không có hồ sơ nào
-   * (app đưa vào màn thiết lập, và tạo hồ sơ báo "chưa được máy chủ hỗ trợ" cho đến khi backend có /profiles).
-   */
+  /** GET /profiles chưa có trong tài liệu backend. */
   listProfiles: async (): Promise<ProfileListResponse> => {
     try {
       const r = await apiClient.get<ProfileListResponse | ProfileDto[]>(AUTH_ENDPOINTS.profiles, await withSession());
@@ -285,10 +274,7 @@ export const authApi = {
     }
   },
 
-  /**
-   * Đăng xuất: DELETE /auth/session kèm refresh token (Bearer là access token hiện tại). Không làm mới phiên khi 401 và chỉ chờ ngắn
-   * để không treo màn hình khi mất mạng. Bộ nhớ phiên của lần chạy này luôn bị xóa; authService luôn xóa token local dù gọi này lỗi.
-   */
+  /** Đăng xuất: DELETE /auth/session kèm refresh token (Bearer là access token hiện tại). */
   logout: async (options: { allDevices?: boolean } = {}): Promise<void> => {
     const [accessToken, refreshToken] = await Promise.all([tokenStorageService.getAccessToken(), tokenStorageService.getRefreshToken()]);
     clearLiveSessionCache();

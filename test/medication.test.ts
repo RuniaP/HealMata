@@ -144,7 +144,7 @@ const body = (name: string, over: any = {}) => ({ medication_name: name, instruc
   await test('quy tắc backend cho lịch: lịch đã dừng không sửa hoặc dừng tiếp được; thông báo lỗi theo bảng mã lỗi của backend', async () => {
     const created = await api.createSchedule(P, body('Thuốc test dừng'), 'stp-c'); const stopped = await api.stopSchedule(P, created.schedule_id, { expected_version: created.version }, 'stp-s');
     assert.equal(stopped.status, 'STOPPED');
-    await assert.rejects(api.updateSchedule(P, created.schedule_id, { expected_version: stopped.version, medication_name: 'Sửa' }, 'stp-u'), (e: any) => e.code === 'RESOURCE_STATE_CONFLICT'); // không được bật lại bằng cách sửa
+    await assert.rejects(api.updateSchedule(P, created.schedule_id, { expected_version: stopped.version, medication_name: 'Sửa' }, 'stp-u'), (e: any) => e.code === 'RESOURCE_STATE_CONFLICT');
     await assert.rejects(api.stopSchedule(P, created.schedule_id, { expected_version: stopped.version }, 'stp-s2'), (e: any) => e.code === 'RESOURCE_STATE_CONFLICT');
     assert.equal((await api.getSchedule(P, created.schedule_id)).status, 'STOPPED');
     const m = (code: string, extra: any = {}) => toScheduleErrorMessage(new ApiError(code, 409, extra), true);

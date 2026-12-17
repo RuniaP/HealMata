@@ -14,10 +14,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingSlot'>;
 
-/**
- * Người được tư vấn và giờ (prototype HM-SCR-51): người đặt và người trả tiền có thể khác người được tư vấn.
- * Giữ chỗ 5 phút khi tiếp tục; tiền và lịch chỉ được tạo ở các bước sau.
- */
+/** Người được tư vấn và giờ (prototype HM-SCR-51): người đặt và người trả tiền có thể khác người được tư vấn. */
 export function BookingSlotScreen({ navigation, route }: Props) {
   const { doctorId } = route.params;
   const user = useCurrentUser();

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Thời điểm hiện tại, cập nhật theo chu kỳ (đếm ngược giữ chỗ). Dừng khi `active` là false. */
+/** Thời điểm hiện tại, cập nhật theo chu kỳ (đếm ngược giữ chỗ). */
 export function useNow(active = true, intervalMs = 1000) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

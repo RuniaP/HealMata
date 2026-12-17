@@ -1,4 +1,4 @@
-// Chọn bác sĩ và đặt lịch (prototype Flow 14). Backend chưa có hợp đồng: xem docs/booking-api-assumptions.md.
+// Chọn bác sĩ và đặt lịch (prototype Flow 14).
 
 export type DoctorDto = {
   doctor_id: string;
@@ -72,14 +72,14 @@ export type HoldRequest = {
   confirmed_patient: boolean;
 };
 
-/** Kết quả cổng thanh toán. "confirmed": thanh toán thành công; "pending": đã trả nhưng chưa tạo được lịch. Chỉ bản giả lập dùng. */
+/** Kết quả cổng thanh toán. */
 export type SimulatedPayResult = 'confirmed' | 'pending';
 export type PayRequest = { simulated_result?: SimulatedPayResult };
 export type PayResponse = { payment_ref: string; hold: HoldDto; booking: BookingDto };
 
 export type BookingDraft = { patientProfileId: string; date: string; slot: string; reason: string; confirmed: boolean };
 
-/** Điều kiện đổi và hủy do server tính (Flow 15). App chỉ hiển thị, không tự suy ra tiền. */
+/** Điều kiện đổi và hủy do server tính (Flow 15). */
 export type BookingBlockedReason = 'NOT_CONFIRMED' | 'WINDOW_CLOSED';
 export type BookingPolicyDto = {
   booking_id: string;
@@ -89,7 +89,6 @@ export type BookingPolicyDto = {
   /** Hạn đổi hoặc hủy tự phục vụ (chính sách mẫu: 2 giờ trước lịch hẹn). */
   deadline_at: string;
   change_fee_vnd: number;
-  /** Số tiền dự kiến hoàn nếu hủy bây giờ; chưa phải tiền đã về. */
   refund_vnd: number;
   blocked_reason: BookingBlockedReason | null;
 };

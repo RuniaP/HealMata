@@ -2,10 +2,7 @@ import { apiClient, type RequestOptions } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
 import type { EntitlementDto, PurchaseRequest, RestoreRequest } from '../types';
 
-/**
- * Quyền lợi Family Plus. Backend CHƯA có hợp đồng này; đây là giả định (xem docs/plus-api-assumptions.md).
- * Server là nơi xác minh giao dịch cửa hàng; app không tự cấp quyền lợi.
- */
+/** Quyền lợi Family Plus. */
 export type PlusApi = {
   getEntitlement: () => Promise<EntitlementDto>;
   purchase: (body: PurchaseRequest, key: string) => Promise<EntitlementDto>;

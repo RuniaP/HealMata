@@ -41,7 +41,7 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
     try {
       await authService.confirmRecovery({ email, code: code.trim(), new_password: password });
       Alert.alert('Đã đổi mật khẩu', 'Hãy đăng nhập lại bằng mật khẩu mới.');
-      navigation.navigate('Login'); // NR-04: reset xong phải đăng nhập lại
+      navigation.navigate('Login');
     } catch (e) {
       const message = toAuthErrorMessage(e, 'recovery');
       // Mã sai/hết hạn hiện ngay cạnh ô nhập mã, các lỗi khác hiện thành khối thông báo.

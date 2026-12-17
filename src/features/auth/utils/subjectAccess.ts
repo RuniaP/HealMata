@@ -1,11 +1,6 @@
 import type { AuthProfile } from '../types';
 
-/**
- * Quyền của người dùng trên hồ sơ đang xem (prototype Flow 06, authorizeOperation).
- * Hồ sơ của chính mình: toàn quyền. Hồ sơ được chia sẻ: theo grant. Xem và ghi là hai phạm vi riêng:
- * - ghi nhận thuốc hộ cần quyền nhập hộ + ghi nhận thuốc; quản lý lịch cần nhập hộ + lịch thuốc;
- * - nhập số đo hộ cần nhập hộ + sức khỏe; hiệu chỉnh cần thêm quyền hiệu chỉnh.
- */
+/** Quyền của người dùng trên hồ sơ đang xem (prototype Flow 06, authorizeOperation). */
 export type SubjectAccess = {
   isShared: boolean;
   /** Grant còn hiệu lực (hồ sơ của mình luôn true). */

@@ -12,10 +12,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingRefund'>;
 
-/**
- * Theo dõi hoàn tiền (prototype HM-SCR-58). Chỉ hiện đúng trạng thái server trả về.
- * Hủy lịch hoặc "đã xác minh hoàn tiền" chưa có nghĩa là tiền đã ghi có vào tài khoản.
- */
+/** Theo dõi hoàn tiền (prototype HM-SCR-58). */
 export function BookingRefundScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(() => bookingService.getBooking(bookingId), [bookingId]);

@@ -1,5 +1,6 @@
+import { colors } from '../theme';
 import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
 import type { AuthStackParamList } from '../types';
 import { DeletionStatusScreen } from '../features/account/screens/deletionStatus';
 import { useDeletionRequestStore } from '../features/account/stores/deletionRequestStore';
@@ -14,19 +15,25 @@ import {
   useAuthStore,
 } from '../features/auth';
 
-const Stack = createNativeStackNavigator<AuthStackParamList>();
+const Stack = createStackNavigator<AuthStackParamList>();
 
-// Chưa đăng nhập / logout → Welcome. Hết phiên → vào thẳng Login (nút "Đăng nhập lại").
+// Chưa đăng nhập / logout → Welcome.
 export function AuthNavigator() {
   const sessionExpired = useAuthStore((s) => s.authState === 'SESSION_EXPIRED');
   // Vừa gửi yêu cầu xóa tài khoản: màn đầu tiên là màn theo dõi yêu cầu (phiên đã bị khóa).
   const justRequestedDeletion = useDeletionRequestStore.getState().justRequested;
   const [initialRoute] = React.useState<'Welcome' | 'Login' | 'DeletionStatus'>(justRequestedDeletion ? 'DeletionStatus' : sessionExpired ? 'Login' : 'Welcome');
   React.useEffect(() => {
-    void useDeletionRequestStore.getState().load(); // nhớ yêu cầu xóa đang theo dõi (kể cả sau khi mở lại app)
+    void useDeletionRequestStore.getState().load();
   }, []);
   return (
-    <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
+    <Stack.Navigator initialRouteName={initialRoute} screenOptions={{
+        headerShown: false,
+        ...TransitionPresets.SlideFromRightIOS,
+        gestureEnabled: true,
+        gestureResponseDistance: 400,
+        cardStyle: { backgroundColor: colors.background },
+      }}>
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="SignUp" component={SignUpScreen} />

@@ -13,10 +13,7 @@ import { doseEventLabel, toMedicationErrorMessage } from '../../utils';
 type Props = NativeStackScreenProps<AppStackParamList, 'DoseHistory'>;
 const RANGE_DAYS = 6;
 
-/**
- * Lịch sử dùng thuốc (prototype HM-SCR-13): 7 ngày gần nhất, dấu vết cập nhật và nút "Hiệu chỉnh ghi nhận" (s13-edit).
- * Có scheduleId thì chỉ xem lịch sử của lịch đó. Nút hiệu chỉnh nhắm vào lần dùng đã mở (occurrenceId) hoặc lần đã xác nhận gần nhất.
- */
+/** Lịch sử dùng thuốc (prototype HM-SCR-13): 7 ngày gần nhất, dấu vết cập nhật và nút "Hiệu chỉnh ghi nhận" (s13-edit). */
 export function DoseHistoryScreen({ navigation, route }: Props) {
   const access = useSubjectAccess();
   const scheduleId = route.params?.scheduleId;

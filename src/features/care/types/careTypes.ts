@@ -1,4 +1,4 @@
-// Việc chăm sóc và bàn giao (prototype Flow 11). Backend chưa có hợp đồng: xem docs/care-api-assumptions.md.
+// Việc chăm sóc và bàn giao (prototype Flow 11).
 
 export type CarePerson = { id: string; name: string };
 

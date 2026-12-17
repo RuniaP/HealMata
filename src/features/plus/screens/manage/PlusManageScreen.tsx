@@ -13,7 +13,7 @@ import { toPlusErrorMessage } from '../../utils/plusErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'PlusManage'>;
 
-/** Quản lý Family Plus (prototype HM-SCR-36): xác minh quyền lợi, tắt gia hạn, khôi phục. Quyền lợi chỉ do server xác minh. */
+/** Quản lý Family Plus (prototype HM-SCR-36): xác minh quyền lợi, tắt gia hạn, khôi phục. */
 export function PlusManageScreen({ navigation }: Props) {
   const { status, data: e, error, reload } = usePlusEntitlement();
   const [asking, setAsking] = useState(false);

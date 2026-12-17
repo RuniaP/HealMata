@@ -12,10 +12,7 @@ import { AFTER_NOTE, sessionRows } from '../../utils/consultMeta';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ConsultAfter'>;
 
-/**
- * Sau buổi tư vấn (prototype HM-SCR-62). Kết nối, xác nhận dịch vụ và tài liệu là ba lớp riêng:
- * kết thúc cuộc gọi chưa tự xác nhận dịch vụ, và tài liệu chỉ có khi bác sĩ công bố.
- */
+/** Sau buổi tư vấn (prototype HM-SCR-62). */
 export function ConsultAfterScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(async () => {

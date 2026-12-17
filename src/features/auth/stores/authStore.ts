@@ -16,7 +16,7 @@ import type {
 import { toAuthErrorMessage, type AuthErrorContext } from '../utils/authErrorMapper';
 import { profileFromDto } from '../utils/sessionMapper';
 
-// ASR-005/006: store KHÔNG lưu password hay mã xác minh. Chỉ nhận chúng làm tham số rồi chuyển cho service.
+// ASR-005/006: store KHÔNG lưu password hay mã xác minh.
 type AuthData = {
   authState: AuthStatus;
   currentUser: AuthUser | null;
@@ -27,16 +27,16 @@ type AuthData = {
 
 type AuthActions = {
   checkSession: () => Promise<void>;
-  /** Thành công: AUTHENTICATED. Server yêu cầu xác minh email: VERIFY_EMAIL. Lỗi: FAILED (state về UNAUTHENTICATED, `error` được set). */
+  /** Thành công: AUTHENTICATED. */
   login: (body: LoginRequest) => Promise<AuthOutcome>;
   register: (body: RegistrationRequest) => Promise<AuthOutcome>;
   confirmEmail: (body: EmailVerificationConfirmRequest) => Promise<AuthOutcome>;
   linkIdentity: (body: IdentityLinkRequest) => Promise<AuthOutcome>;
-  /** Tạo hồ sơ (lần đầu hoặc hồ sơ thêm). `activate`: chuyển sang hồ sơ vừa tạo. Trả về message lỗi hoặc null nếu thành công. */
+  /** Tạo hồ sơ (lần đầu hoặc hồ sơ thêm). */
   createProfile: (body: CreateProfileRequest, options?: { activate?: boolean }) => Promise<string | null>;
-  /** Đổi hồ sơ đang xem (Flow 03). Dữ liệu của từng hồ sơ được tải riêng theo profileId. */
+  /** Đổi hồ sơ đang xem (Flow 03). */
   setActiveProfile: (profileId: string) => void;
-  /** Cập nhật danh sách hồ sơ được chia sẻ (từ grant chiều đến). Hồ sơ đang xem mà không còn grant thì giữ lại với quyền đã mất (hiện "Quyền truy cập đã thay đổi"). */
+  /** Cập nhật danh sách hồ sơ được chia sẻ (từ grant chiều đến). */
   setSharedProfiles: (list: AuthProfile[]) => void;
   logout: () => Promise<void>;
   setSessionExpired: () => Promise<void>;
@@ -143,7 +143,6 @@ export const useAuthStore = create<AuthStore>((set, get) => {
       const own = user.profiles.some((p) => p.profileId === profileId);
       if (!own && !(user.sharedProfiles ?? []).some((p) => p.profileId === profileId)) return;
       set({ currentUser: { ...user, activeProfileId: profileId } });
-      // Chỉ nhớ hồ sơ của chính mình: hồ sơ được chia sẻ có thể bị thu hồi, không tự mở lại khi khởi động.
       if (own) void profilePreferenceService.setActiveProfileId(user.accountId, profileId);
     },
 

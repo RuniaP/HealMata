@@ -27,7 +27,7 @@ import {
 type Props = NativeStackScreenProps<AppStackParamList, 'MedicationForm'>;
 const FIELDS = ['name', 'instruction', 'time', 'startDate', 'endDate', 'weekdays'] as const;
 
-/** Tạo/sửa lịch thuốc (prototype HM-SCR-11). Có scheduleId thì là sửa lịch. */
+/** Tạo/sửa lịch thuốc (prototype HM-SCR-11). */
 export function MedicationFormScreen({ navigation, route }: Props) {
   const { scheduleId } = route.params;
   const isEdit = !!scheduleId;

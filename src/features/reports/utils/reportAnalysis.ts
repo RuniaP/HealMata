@@ -20,10 +20,7 @@ const inRange = (records: HealthRecordDto[], range: ReportRange, tz: string) =>
     .filter((x) => x.date >= range.from && x.date <= range.to)
     .sort((a, b) => a.r.measured_at.localeCompare(b.r.measured_at));
 
-/**
- * Tổng hợp theo ngày. Giá trị mỗi câu trong ngày là câu trả lời hợp lệ GẦN NHẤT; ngày không có dữ liệu vẫn để trống
- * (không bù bằng 0). Biểu hiện của ngày gộp từ mọi lượt trong ngày.
- */
+/** Tổng hợp theo ngày. */
 export function dailySummaries(records: HealthRecordDto[], range: ReportRange, tz: string): DailySummary[] {
   const byDate = new Map<string, DailySummary>();
   for (const { r, date } of inRange(records, range, tz)) {
@@ -41,7 +38,7 @@ export function dailySummaries(records: HealthRecordDto[], range: ReportRange, t
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Phân tích một kỳ từ các lượt hỏi đáp đã lưu. Điểm theo dõi là thang minh họa, không phải đánh giá y khoa. */
+/** Phân tích một kỳ từ các lượt hỏi đáp đã lưu. */
 export function analyzeRange(records: HealthRecordDto[], range: ReportRange, tz: string): ReportAnalysis {
   const rows = inRange(records, range, tz);
   const daily = dailySummaries(records, range, tz);

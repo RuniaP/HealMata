@@ -14,7 +14,6 @@ export function TermsModal({ visible, onClose }: Props) {
       <View style={[styles.overlay, { paddingBottom: spacing.smMd + insets.bottom }]}>
         <View style={styles.dialog}>
           <Text style={styles.title}>Điều khoản và quyền riêng tư</Text>
-          {/* TODO: thay bằng nội dung chính thức của công ty. Đây là nội dung giải thích bản mẫu. */}
           <Text style={styles.text}>
             Đây là nội dung giải thích cho bản mẫu, chưa phải chính sách dịch vụ chính thức.
           </Text>

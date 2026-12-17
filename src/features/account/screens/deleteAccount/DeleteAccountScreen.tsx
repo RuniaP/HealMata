@@ -14,10 +14,7 @@ import { validateDeleteConfirmation } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'DeleteAccount'>;
 
-/**
- * Xóa tài khoản (prototype HM-SCR-21): xem phạm vi và tác động, rồi nhập XOA để gửi yêu cầu.
- * Tiếp nhận yêu cầu chưa có nghĩa mọi kho đã xử lý xong: tiến độ được theo dõi riêng bằng mã yêu cầu.
- */
+/** Xóa tài khoản (prototype HM-SCR-21): xem phạm vi và tác động, rồi nhập XOA để gửi yêu cầu. */
 export function DeleteAccountScreen({ navigation }: Props) {
   const user = useCurrentUser();
   const pending = useSyncStore((s) => s.ops.length);

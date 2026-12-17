@@ -1,4 +1,4 @@
-/** Phiên đăng nhập lưu trong Secure Storage. refreshToken chỉ có khi backend cấp (handoff chưa chốt cơ chế phiên). */
+/** Phiên đăng nhập lưu trong Secure Storage. */
 export type AuthToken = {
   accessToken: string;
   refreshToken: string;

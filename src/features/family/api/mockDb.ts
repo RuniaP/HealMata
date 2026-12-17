@@ -1,6 +1,5 @@
 import type { AccessGrantDto, AccessScopes, InvitationDto } from '../types';
 
-// Cơ sở dữ liệu giả lập trong bộ nhớ cho Gia đình (mất khi khởi động lại app).
 let counter = 1;
 export const nextFamilyId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${(counter++).toString(36)}`;
 
@@ -21,7 +20,7 @@ export const familyMock = {
   idempotent: new Map<string, unknown>(),
   /** Móc cho các phần khác của bản giả lập (ví dụ việc chăm sóc) khi một quyền kết thúc. */
   onGrantEnded: undefined as ((g: AccessGrantDto) => void) | undefined,
-  /** Người nhận (mô phỏng) đã chấp nhận lời mời chiều đi, chờ chủ hồ sơ xác nhận. Chỉ dùng cho thử nghiệm. */
+  /** Người nhận (mô phỏng) đã chấp nhận lời mời chiều đi, chờ chủ hồ sơ xác nhận. */
 };
 
 export { scopes as buildScopes };

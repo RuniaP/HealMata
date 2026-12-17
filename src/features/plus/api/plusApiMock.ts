@@ -7,7 +7,7 @@ import type { PlusApi } from './plusApi';
 const empty = (): EntitlementDto => ({ status: 'INACTIVE', transaction_ref: null, verified: false, renew: false, expires_on: null, price_vnd: PLUS_PRICE_VND, period: 'MONTHLY' });
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
-/** Máy chủ giả lập: xác minh giao dịch cửa hàng, hủy gia hạn, khôi phục. Không có giao dịch tiền thật. */
+/** Máy chủ giả lập: xác minh giao dịch cửa hàng, hủy gia hạn, khôi phục. */
 export const plusMock = {
   state: empty(),
   seq: 1,

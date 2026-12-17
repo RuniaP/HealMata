@@ -1,8 +1,6 @@
 import { ApiError, CLIENT_ERROR } from '../../../services/apiClient';
 
 // Backend Handoff chỉ liệt kê mã lỗi chung (AUTH_REQUIRED, ACCESS_DENIED, VALIDATION_FAILED, RATE_LIMITED...),
-// chưa có mã riêng cho từng lỗi Auth, nên ngoài mã máy đọc còn map theo HTTP status và ngữ cảnh.
-// TODO: đối chiếu với workbook bản địa hóa và BA-ERR-001 khi backend chốt mã lỗi.
 export type AuthErrorContext = 'login' | 'register' | 'verifyEmail' | 'recovery' | 'link' | 'general';
 
 export const UNKNOWN_AUTH_ERROR = 'Đã xảy ra lỗi';
@@ -107,7 +105,7 @@ export function mapAuthError(error: ApiError, context: AuthErrorContext = 'gener
   return UNKNOWN_AUTH_ERROR;
 }
 
-/** Chuyển bất kỳ lỗi nào thành message hiển thị. Không lộ lỗi nội bộ ra UI. */
+/** Chuyển bất kỳ lỗi nào thành message hiển thị. */
 export function toAuthErrorMessage(error: unknown, context: AuthErrorContext = 'general'): string {
   return error instanceof ApiError ? mapAuthError(error, context) : UNKNOWN_AUTH_ERROR;
 }

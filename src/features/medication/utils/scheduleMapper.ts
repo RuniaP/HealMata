@@ -3,8 +3,6 @@ import { GROUP_BACKEND } from '../../auth/utils/demoConfig';
 import { ApiError } from '../../../services/apiClient';
 
 // Dịch giữa hợp đồng backend (API_HANDOFF_FRONTEND, Flow 02) và mô hình nội bộ của app.
-// Nội bộ:  type DAILY | WEEKLY | ONCE, weekdays 0 = Chủ nhật ... 6 = Thứ bảy.
-// Backend: type DAILY | WEEKDAYS | ONE_TIME, days_of_week 1 = Thứ 2 ... 7 = Chủ nhật.
 export type BackendRecurrenceType = 'DAILY' | 'WEEKDAYS' | 'ONE_TIME';
 
 export type BackendRecurrence = {

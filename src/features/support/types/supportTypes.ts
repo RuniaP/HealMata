@@ -1,9 +1,8 @@
-// Phản ánh, hỗ trợ và kháng nghị (prototype Flow 17). Backend CHƯA có hợp đồng này; xem docs/support-api-assumptions.md.
-// Tiếp nhận chưa là kết luận. Quyết định biện pháp chưa chứng minh hoàn tiền hoặc hiệu chỉnh tài liệu đã hoàn tất.
+// Phản ánh, hỗ trợ và kháng nghị (prototype Flow 17).
 
 export type CaseCategory = 'TECHNICAL' | 'PAYMENT' | 'CLINICAL' | 'PRIVACY';
 export type CaseStatus = 'RECEIVED' | 'IN_REVIEW' | 'DECIDED' | 'APPEALED';
-/** Biện pháp tiếp theo mà nhóm có thẩm quyền chọn. Chỉ là yêu cầu tới nhóm đó, không phải kết quả đã hoàn tất. */
+/** Biện pháp tiếp theo mà nhóm có thẩm quyền chọn. */
 export type CaseMeasure = 'NONE' | 'EXPLAIN' | 'REFUND_REVIEW' | 'AMEND_REVIEW' | 'HOLD';
 
 export type CaseEvent = { at: string; text: string };
@@ -18,7 +17,7 @@ export type CaseDto = {
   /** Bản này chỉ lưu tên tệp minh chứng, chưa tải tệp lên. */
   attachment_name: string | null;
   status: CaseStatus;
-  /** Tăng mỗi lần công bố quyết định. Kháng nghị gắn với phiên bản quyết định người dùng đã đọc. */
+  /** Tăng mỗi lần công bố quyết định. */
   version: number;
   measure: CaseMeasure;
   decision: string | null;

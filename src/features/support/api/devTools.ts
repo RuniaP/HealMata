@@ -18,7 +18,7 @@ export function simulateRoute(caseId: string): void {
 
 export const DEFAULT_DECISION = 'Đã kiểm tra bằng chứng của ca và thông tin kết quả phiên.';
 
-/** Công bố quyết định (tăng phiên bản). Biện pháp chỉ là yêu cầu tới nhóm có thẩm quyền, không phải hoàn tiền hay hiệu chỉnh đã xong. */
+/** Công bố quyết định (tăng phiên bản). */
 export function simulateDecide(caseId: string, measure: Exclude<CaseMeasure, 'NONE'>, decision = DEFAULT_DECISION): void {
   const c = findCase(caseId);
   if (c.status === 'DECIDED') return;

@@ -37,7 +37,6 @@ const session = async (extra: RequestOptions = {}): Promise<RequestOptions> => (
 const write = (key?: string) => session({ idempotencyKey: key ?? createIdempotencyKey() });
 const p = (id: string) => encodeURIComponent(id);
 
-// ĐƯỜNG DẪN LÀ GIẢ ĐỊNH: handoff chưa có hợp đồng API cho Flow 05–07. Cần đối chiếu khi backend chốt.
 export const familyApi: FamilyApi = {
   listOutgoingGrants: async (pid) => apiClient.get(`/profiles/${p(pid)}/access-grants`, await session()),
   listIncomingGrants: async () => apiClient.get('/access-grants/received', await session()),

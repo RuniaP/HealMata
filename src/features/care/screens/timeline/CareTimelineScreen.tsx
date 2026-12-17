@@ -12,7 +12,7 @@ import { toCareErrorMessage } from '../../utils/careErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareTimeline'>;
 
-/** Lịch sử phối hợp (prototype HM-SCR-47): các sự kiện của một việc, hoặc của mọi việc khi mở từ bảng gia đình. Mới nhất ở trên. */
+/** Lịch sử phối hợp (prototype HM-SCR-47): các sự kiện của một việc, hoặc của mọi việc khi mở từ bảng gia đình. */
 export function CareTimelineScreen({ navigation, route }: Props) {
   const taskId = route.params?.taskId;
   const profile = useActiveProfile();

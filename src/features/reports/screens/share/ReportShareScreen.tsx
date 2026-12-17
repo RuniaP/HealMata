@@ -11,7 +11,7 @@ import { R, periodLabel, rangeLabel } from '../../utils/reportText';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ReportShare'>;
 
-/** Xem lại trước khi chia sẻ (prototype HM-SCR-33 · share): tải bản báo cáo đầy đủ ra ngoài app. Bản tải ra do bạn tự quản lý. */
+/** Xem lại trước khi chia sẻ (prototype HM-SCR-33 · share): tải bản báo cáo đầy đủ ra ngoài app. */
 export function ReportShareScreen({ navigation, route }: Props) {
   const { reportId } = route.params;
   const { data: report, status, error } = useSavedReport(reportId);

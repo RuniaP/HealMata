@@ -14,7 +14,7 @@ import { DOCUMENT_PENDING_NOTE, documentFilename, documentPill, documentRows, do
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ConsultDocument'>;
 
-/** Tài liệu tư vấn (prototype HM-SCR-63). Chỉ xem được tài liệu đã được bác sĩ review và công bố; bản nháp không lộ ra. */
+/** Tài liệu tư vấn (prototype HM-SCR-63). */
 export function ConsultDocumentScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(() => consultService.getDocument(bookingId), [bookingId]);

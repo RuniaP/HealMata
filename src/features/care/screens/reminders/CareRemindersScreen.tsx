@@ -12,7 +12,7 @@ import { DEFAULT_CARE_REMINDERS } from '../../utils/careMeta';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareReminders'>;
 
-/** Nhắc phối hợp (prototype HM-SCR-48): loại thông báo về việc chăm sóc và giờ yên tĩnh. Lưu riêng, không đổi nhắc thuốc. */
+/** Nhắc phối hợp (prototype HM-SCR-48): loại thông báo về việc chăm sóc và giờ yên tĩnh. */
 export function CareRemindersScreen({ navigation }: Props) {
   const user = useCurrentUser();
   const accountId = user?.accountId ?? null;

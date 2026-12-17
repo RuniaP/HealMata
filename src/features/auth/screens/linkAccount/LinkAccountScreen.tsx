@@ -30,7 +30,6 @@ export function LinkAccountScreen({ navigation, route }: Props) {
   const onSubmit = async () => {
     if (!form.applyErrors({ email: validateEmail(email), password: validatePassword(password) })) return;
     // POST /auth/identities/link: xác thực lại tài khoản cùng email rồi liên kết (s26).
-    // TODO: lấy provider_token thật từ Google/Facebook SDK (hiện là giá trị tạm).
     await linkIdentity({
       provider: provider === 'Facebook' ? 'facebook' : 'google',
       provider_token: 'pending-provider-sdk',

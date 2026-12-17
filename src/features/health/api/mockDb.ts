@@ -1,7 +1,6 @@
 import { zonedDateTimeToIso } from '../../../utils/dateTime';
 import type { HealthRecordDto } from '../types';
 
-// Cơ sở dữ liệu giả lập trong bộ nhớ cho Sức khỏe (mất khi khởi động lại app).
 const MOCK_TZ = 'Asia/Ho_Chi_Minh';
 const MOCK_PROFILE_ID = 'pr_test_mai';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -44,7 +43,6 @@ function seed(): HealthRecordDto[] {
     answers: { feeling: 4, sleepHours: 7, sleepQuality: 4, activityMinutes: 30, stress: 2, symptom: 'none' },
     questionnaire_version: 'demo-1',
   });
-  // Hồ sơ người thân (Dì Hoa) để thử Hôm nay của người thân và nhập số đo hộ.
   for (const [off, v] of [[-2, '132 / 84'], [-1, '129 / 82'], [0, '127 / 80']] as const) {
     items.push(measurement(addDays(today, off), '08:00', 'BLOOD_PRESSURE', v, 'mmHg', 'SELF_ENTRY', 'pr_hoa', 'Dì Hoa'));
   }

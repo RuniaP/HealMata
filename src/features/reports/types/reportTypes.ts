@@ -1,5 +1,4 @@
-// Phân tích theo kỳ và báo cáo (prototype Flow 12). Phân tích chạy trên máy từ các lượt hỏi đáp đã lưu (không dùng mô hình AI thật);
-// backend chưa có hợp đồng báo cáo nên chưa có job phía server (xem docs/reports-notes.md).
+// Phân tích theo kỳ và báo cáo (prototype Flow 12).
 
 export type ReportStatus = 'PROCESSING' | 'READY' | 'FAILED';
 

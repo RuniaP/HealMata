@@ -7,12 +7,11 @@ import type { ReminderPreferenceStore } from './reminderPreferenceService';
 export type ReminderDeps = {
   port: NotificationPort;
   prefs: ReminderPreferenceStore;
-  /** Các lịch thuốc của một hồ sơ (chỉ cần lịch đang hiệu lực). */
   listSchedules: (profileId: string) => Promise<ScheduleDto[]>;
   now?: () => Date;
 };
 
-/** Dịch vụ nhắc thuốc: bật/tắt, xin quyền, lập và đặt lời nhắc. Dùng cổng thông báo để thay được khi kiểm thử. */
+/** Dịch vụ nhắc thuốc: bật/tắt, xin quyền, lập và đặt lời nhắc. */
 export function createReminderService(deps: ReminderDeps) {
   const { port, prefs } = deps;
   const now = () => (deps.now ? deps.now() : new Date());
@@ -71,7 +70,7 @@ export function createReminderService(deps: ReminderDeps) {
     return inflight;
   }
 
-  /** Bật: lưu lựa chọn. Có quyền thông báo thì đặt luôn lời nhắc; chưa có quyền thì trả về cần xin quyền. */
+  /** Bật: lưu lựa chọn. */
   async function enable(accountId: string, profileIds: string[]): Promise<{ needsPermission: boolean; plan: ReminderPlanResult | null }> {
     const pref = await prefs.load(accountId);
     await prefs.save(accountId, { enabled: true, plan: pref.plan });
@@ -79,7 +78,7 @@ export function createReminderService(deps: ReminderDeps) {
     return { needsPermission: false, plan: await update(accountId, profileIds) };
   }
 
-  /** Tắt: hủy mọi lời nhắc đã đặt trên thiết bị này. Xem và ghi nhận thuốc vẫn dùng bình thường. */
+  /** Tắt: hủy mọi lời nhắc đã đặt trên thiết bị này. */
   async function disable(accountId: string): Promise<void> {
     await prefs.save(accountId, { enabled: false, plan: null });
     await port.cancelAll();

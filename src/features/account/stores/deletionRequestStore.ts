@@ -17,7 +17,6 @@ type DeletionRequestState = {
   /** Ghi nhận yêu cầu mới (đã được server tiếp nhận). */
   remember: (dto: DeletionRequestDto) => Promise<void>;
   poll: () => Promise<void>;
-  /** Ẩn thông báo theo dõi (sau khi hoàn tất, hoặc người dùng không cần theo dõi nữa). */
   dismiss: () => Promise<void>;
 };
 

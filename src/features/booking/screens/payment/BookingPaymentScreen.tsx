@@ -14,10 +14,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingPayment'>;
 
-/**
- * Thanh toán (prototype HM-SCR-53). Cổng thanh toán được mô phỏng: không có tiền thật.
- * Đã nhận tiền chưa có nghĩa là đã có lịch; lịch chỉ được xác nhận khi server tạo xong.
- */
+/** Thanh toán (prototype HM-SCR-53). */
 export function BookingPaymentScreen({ navigation, route }: Props) {
   const { holdId } = route.params;
   const loader = useCallback(() => bookingService.getHold(holdId), [holdId]);

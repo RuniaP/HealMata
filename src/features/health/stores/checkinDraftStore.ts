@@ -2,11 +2,7 @@ import { create } from 'zustand';
 import { createIdempotencyKey } from '../../../services/apiClient';
 import type { CheckinAnswers } from '../types';
 
-/**
- * Nháp lượt AI hỏi thăm, tách riêng theo tài khoản + hồ sơ (prototype: aiCheckinDrafts).
- * Thoát giữa chừng rồi bấm "Bắt đầu hỏi đáp" thì tiếp tục đúng câu đang dở. Lưu xong thì lần bấm sau là lượt mới.
- * Hiện nháp nằm trong bộ nhớ (mất khi tắt app).
- */
+/** Nháp lượt AI hỏi thăm, tách riêng theo tài khoản + hồ sơ (prototype: aiCheckinDrafts). */
 /** queued: đã lưu trên máy, chờ đồng bộ (offline hoặc lỗi mạng khi gửi). */
 export type CheckinStatus = 'editing' | 'pending' | 'queued' | 'saved';
 

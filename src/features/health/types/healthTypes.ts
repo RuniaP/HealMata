@@ -1,10 +1,9 @@
-// Flow 04 (Sức khỏe) thuộc đợt sau của Backend Handoff, CHƯA có hợp đồng API. Toàn bộ DTO dưới đây là GIẢ ĐỊNH để dựng UI;
-// mô hình khái niệm theo handoff: HealthRecord, HealthRevision, CheckInSession, CheckInAnswer, QuestionBankVersion.
+// Flow 04 (Sức khỏe) thuộc đợt sau của Backend Handoff, CHƯA có hợp đồng API.
 export type HealthMetric = 'BLOOD_PRESSURE' | 'HEART_RATE' | 'WEIGHT' | 'TEMPERATURE';
 export type HealthSource = 'SELF_ENTRY' | 'EXTERNAL_DEVICE' | 'CAREGIVER_ENTRY' | 'SELF_REPORT';
 export type HealthKind = 'MEASUREMENT' | 'CHECKIN';
 
-/** Đáp án lưu theo MÃ ổn định (không phụ thuộc ngôn ngữ). null = đã bỏ qua. */
+/** Đáp án lưu theo MÃ ổn định (không phụ thuộc ngôn ngữ). */
 export type CheckinAnswers = Partial<Record<CheckinQuestionId, string | number | null>>;
 export type CheckinQuestionId = 'feeling' | 'sleepHours' | 'sleepQuality' | 'activityMinutes' | 'stress' | 'symptom' | 'severity';
 

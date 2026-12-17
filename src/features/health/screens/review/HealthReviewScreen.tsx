@@ -12,7 +12,7 @@ import { metricMeta, normalizeMeasureValue, sourceLabel, toHealthErrorMessage } 
 
 type Props = NativeStackScreenProps<AppStackParamList, 'HealthReview'>;
 
-/** Xem lại số đo trước khi lưu (prototype HM-SCR-15 review). Cùng một ý định dùng lại cùng Idempotency-Key khi bấm lại. */
+/** Xem lại số đo trước khi lưu (prototype HM-SCR-15 review). */
 export function HealthReviewScreen({ navigation, route }: Props) {
   const { draft } = route.params;
   const profile = useActiveProfile();

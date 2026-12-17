@@ -1,5 +1,6 @@
+import { colors } from '../theme';
 import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
 import type { AppStackParamList } from '../types';
 import { FirstSetupScreen, useAuthStore } from '../features/auth';
 import { DataAccountScreen, DeleteAccountScreen, ExportDataScreen, ExportStatusScreen, HelpScreen } from '../features/account';
@@ -73,16 +74,15 @@ import { ReminderDevicesScreen, ReminderPlanScreen, RemindersScreen, useReminder
 import { withAccess } from '../features/family/components/withAccess';
 import { MainTabNavigator } from './MainTabNavigator';
 
-const Stack = createNativeStackNavigator<AppStackParamList>();
+const Stack = createStackNavigator<AppStackParamList>();
 
-// Báo cáo cần quyền xem sức khỏe.
 const GuardedReportAnalysisScreen = withAccess(ReportAnalysisScreen, 'canViewHealth', 'Phân tích & báo cáo');
 const GuardedReportPreviewScreen = withAccess(ReportPreviewScreen, 'canViewHealth', 'Xem trước báo cáo');
 const GuardedReportPrepareScreen = withAccess(ReportPrepareScreen, 'canViewHealth', 'Tạo báo cáo');
 const GuardedReportListScreen = withAccess(ReportListScreen, 'canViewHealth', 'Báo cáo đã lưu');
 const GuardedReportDetailScreen = withAccess(ReportDetailScreen, 'canViewHealth', 'Báo cáo');
 const GuardedReportShareScreen = withAccess(ReportShareScreen, 'canViewHealth', 'Chia sẻ báo cáo');
-// Hồ sơ được chia sẻ: màn chỉ mở khi grant đủ quyền (xem và ghi là hai phạm vi riêng). Hồ sơ của mình luôn mở.
+// Hồ sơ được chia sẻ: màn chỉ mở khi grant đủ quyền (xem và ghi là hai phạm vi riêng).
 const GuardedMedicationFormScreen = withAccess(MedicationFormScreen, 'canManageSchedule', 'Lịch thuốc');
 const GuardedMedicationReviewScreen = withAccess(MedicationReviewScreen, 'canManageSchedule', 'Lịch thuốc');
 const GuardedMedicationDetailScreen = withAccess(MedicationDetailScreen, 'canViewSchedule', 'Chi tiết lịch');
@@ -107,7 +107,13 @@ export function AppNavigator() {
   return (
     <Stack.Navigator
       initialRouteName={firstSetupCompleted ? 'MainTabs' : 'FirstSetup'}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        ...TransitionPresets.SlideFromRightIOS,
+        gestureEnabled: true,
+        gestureResponseDistance: 400,
+        cardStyle: { backgroundColor: colors.background },
+      }}
     >
       <Stack.Screen name="FirstSetup" component={FirstSetupScreen} />
       <Stack.Screen name="MainTabs" component={MainTabNavigator} />

@@ -11,7 +11,7 @@ import { validateName } from '../../../auth/validations';
 type Props = NativeStackScreenProps<AppStackParamList, 'ProfileCreate'>;
 const FIELDS = ['name'] as const;
 
-/** Tạo thêm hồ sơ (POST /profiles). Dùng để quản lý người thân hoặc thử đổi qua lại giữa các hồ sơ. */
+/** Tạo thêm hồ sơ (POST /profiles). */
 export function ProfileCreateScreen({ navigation }: Props) {
   const createProfile = useAuthStore((s) => s.createProfile);
   const [name, setName] = useState('');

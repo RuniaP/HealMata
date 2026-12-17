@@ -8,7 +8,7 @@ export const rangeFor = (days: number, to: string): ReportRange => ({ from: addD
 
 const isRealDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
 
-/** Kỳ báo cáo hợp lệ: đúng số ngày của kỳ đã chọn và ngày kết thúc không sau hôm nay. Trả về lỗi theo ô, hoặc null. */
+/** Kỳ báo cáo hợp lệ: đúng số ngày của kỳ đã chọn và ngày kết thúc không sau hôm nay. */
 export function validateReportRange(days: number, from: string, to: string, today: string): { period?: string; from?: string; to?: string } | null {
   const f = from.trim();
   const t = to.trim();

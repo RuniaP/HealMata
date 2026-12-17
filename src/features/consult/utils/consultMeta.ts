@@ -38,7 +38,7 @@ export type PacketChecks = { MEDICINE: boolean; HEALTH: boolean; REPORT: boolean
 export const DEFAULT_PACKET_CHECKS: PacketChecks = { MEDICINE: true, HEALTH: true, REPORT: false };
 export const checksFromScope = (scope: PacketScope[]): PacketChecks => ({ MEDICINE: scope.includes('MEDICINE'), HEALTH: scope.includes('HEALTH'), REPORT: scope.includes('REPORT') });
 
-/** Gom ô chọn thành yêu cầu chia sẻ. Phải chọn ít nhất một nhóm; báo cáo chỉ lấy khi có báo cáo sẵn sàng. */
+/** Gom ô chọn thành yêu cầu chia sẻ. */
 export function buildPacketRequest(checks: PacketChecks, readyReportIds: string[]): { scope: PacketScope[]; report_ids: string[] } | { error: string } {
   const scope = PACKET_SCOPES.filter((s) => checks[s] && (s !== 'REPORT' || readyReportIds.length > 0));
   if (scope.length === 0) return { error: 'Hãy chọn ít nhất một nhóm dữ liệu để chia sẻ.' };
@@ -81,6 +81,6 @@ export const documentRows = (d: ConsultDocumentDto): [string, string][] => [
 export const documentFilename = (d: ConsultDocumentDto): string => `HealMata-tai-lieu-v${d.version}.txt`;
 export const documentText = (d: ConsultDocumentDto): string => `${d.title}\nPhiên bản ${d.version} · ${d.author_name} · Lịch ${d.booking_id}\n\n${d.body}\n`;
 
-/** Chủ hồ sơ của người được tư vấn mới được chia sẻ packet. Lịch cũ chưa có mã hồ sơ thì để server quyết định. */
+/** Chủ hồ sơ của người được tư vấn mới được chia sẻ packet. */
 export const ownsPatientProfile = (profiles: { profileId: string; access?: unknown }[], patientProfileId?: string): boolean =>
   !patientProfileId || profiles.some((p) => p.profileId === patientProfileId && !p.access);

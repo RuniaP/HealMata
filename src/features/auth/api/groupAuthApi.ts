@@ -4,7 +4,7 @@ import type { AcceptedResponse, ProfileDto, ProfileListResponse, SessionResponse
 import { normalizeEmail } from '../validations/authValidators';
 import { authApi, type AuthApi } from './authApi';
 
-// Adapter for HealMata_BE_group (Go/Gin). Never send Node registration_id to Go.
+// Adapter for HealMata_BE_group (Go/Gin).
 type RegistrationResult = { email: string; verification_required: boolean };
 type VerificationResult = { email: string; verified: boolean };
 type DeliveryResult = { resend_available_in_seconds?: number };
@@ -20,7 +20,7 @@ const withSession = async () => ({
   accessToken: await tokenStorageService.getAccessToken(),
 });
 const pending = (email: string, verified = false): SessionResponse => ({
-  // This is only a UI transition, not a real account or session. Never stored.
+  // This is only a UI transition, not a real account or session.
   account: { account_id: '', email, display_name: null, status: 'ACTIVE', email_verified: verified },
   session: null,
   next_step: verified ? 'EMAIL_VERIFIED' : 'VERIFY_EMAIL',
@@ -86,7 +86,7 @@ export const groupAuthApi: AuthApi = {
   async createProfile(body) {
     return apiClient.post<ProfileDto>('/profiles', body, await withSession());
   },
-  // Existing UI only has a placeholder provider token. Enable once real OAuth SDK is integrated.
+  // Existing UI only has a placeholder provider token.
   exchangeProvider: unsupported,
   linkIdentity: unsupported,
 };

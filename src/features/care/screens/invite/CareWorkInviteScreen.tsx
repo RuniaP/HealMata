@@ -12,7 +12,7 @@ import { can, formatDue } from '../../utils/careMeta';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareWorkInvite'>;
 
-/** Lời mời nhận việc (prototype HM-SCR-43): người được mời nhận hoặc từ chối. Chỉ đúng người được mời, còn đủ quyền. */
+/** Lời mời nhận việc (prototype HM-SCR-43): người được mời nhận hoặc từ chối. */
 export function CareWorkInviteScreen({ navigation, route }: Props) {
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, run, profileId } = useCareTask(taskId);

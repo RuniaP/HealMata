@@ -3,13 +3,11 @@ import type { BookingDto, BookingPolicyDto, DoctorDto, HoldDto, HoldRequest, Pay
 import { CHANGE_WINDOW_MS, HOLD_MS, SLOTS, defaultBookingDate, slotStartIso } from '../utils/bookingMeta';
 import type { BookingApi } from './bookingApi';
 
-// Hồ sơ bác sĩ minh họa (dữ liệu mẫu, không phải người thật).
 export const DOCTORS: DoctorDto[] = [
   { doctor_id: 'dr_cindy', name: 'BS. Cindy Hoa', specialty: 'Nội tổng quát', experience: '15 năm kinh nghiệm', rating: '4.9', price_vnd: 240000 },
   { doctor_id: 'dr_laura', name: 'BS. Laura Kim', specialty: 'Chăm sóc ban đầu', experience: '9 năm kinh nghiệm', rating: '4.8', price_vnd: 240000 },
   { doctor_id: 'dr_chris', name: 'BS. Chris Tan', specialty: 'Y học gia đình', experience: '12 năm kinh nghiệm', rating: '4.7', price_vnd: 240000 },
 ];
-/** Khung giờ luôn kín trong bản giả lập, để thử nhánh "không còn chỗ". */
 const ALWAYS_BUSY = new Set(['dr_laura|09:00']);
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -181,7 +179,6 @@ export const bookingApiMock: BookingApi = {
       b.version += 1;
       return clone(b);
     }),
-  // Hủy lịch đã xác nhận: lịch → CANCELLED kèm yêu cầu hoàn tiền (chưa phải tiền đã về). Hủy lại một lịch đã hủy trả lại yêu cầu cũ, không tạo hoàn thứ hai.
   cancel: async (id, body, key) =>
     remembered(key, () => {
       const b = findBooking(id);
@@ -195,7 +192,7 @@ export const bookingApiMock: BookingApi = {
       b.refund = newRefund(b);
       return clone(b);
     }),
-  // Mô phỏng: mỗi lần kiểm tra, yêu cầu hoàn tiến một bước (đã nhận → đang xử lý → đã xác minh). Server thật tự cập nhật theo bên thanh toán.
+  // Mô phỏng: mỗi lần kiểm tra, yêu cầu hoàn tiến một bước (đã nhận → đang xử lý → đã xác minh).
   checkRefund: async (id) => {
     const b = findBooking(id);
     if (!b.refund) throw new ApiError('RESOURCE_STATE_CONFLICT', 409);

@@ -5,10 +5,7 @@ import { syncService } from './syncService';
 import { useSyncStore } from '../stores/syncStore';
 import type { NewQueuedOp, SubmitResult } from '../types';
 
-/**
- * Ghi dữ liệu có hỗ trợ offline: gửi ngay nếu có mạng, mất mạng thì lưu trên máy chờ đồng bộ.
- * Dùng cho Ghi nhận thuốc và Ghi nhận sức khỏe của hồ sơ của chính mình. Lỗi do server từ chối được ném lại như thường.
- */
+/** Ghi dữ liệu có hỗ trợ offline: gửi ngay nếu có mạng, mất mạng thì lưu trên máy chờ đồng bộ. */
 export async function queuedWrite<T>(op: Omit<NewQueuedOp, 'accountId'>, send: () => Promise<T>): Promise<SubmitResult<T>> {
   const accountId = useAuthStore.getState().currentUser?.accountId;
   if (!accountId) return { status: 'SENT', result: await send() };

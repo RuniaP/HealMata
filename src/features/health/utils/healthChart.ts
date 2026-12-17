@@ -12,10 +12,7 @@ const parseValues = (metric: HealthMetric, value: string): number[] | null => {
   return Number.isFinite(n) ? [n] : null;
 };
 
-/**
- * Dữ liệu biểu đồ theo ngày (mặc định 7 ngày kết thúc ở endDate). Mỗi ngày lấy số đo MỚI NHẤT của chỉ số đó.
- * Ngày không có dữ liệu giữ nguyên là khoảng trống (values = null), không nội suy.
- */
+/** Dữ liệu biểu đồ theo ngày (mặc định 7 ngày kết thúc ở endDate). */
 export function buildWeekSeries(records: HealthRecordDto[], metric: HealthMetric, endDate: string, tz: string, days = 7): ChartDay[] {
   const out: ChartDay[] = [];
   for (let i = days - 1; i >= 0; i--) {

@@ -12,10 +12,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'DeletionStatus'>;
 
 const done = (v?: boolean) => (v ? 'Đã xử lý' : 'Đang chờ');
 
-/**
- * Theo dõi yêu cầu xóa (prototype HM-SCR-21 · s21-status). Hiện sau khi phiên đã bị khóa nên không cần đăng nhập:
- * mã yêu cầu là kênh theo dõi tối thiểu.
- */
+/** Theo dõi yêu cầu xóa (prototype HM-SCR-21 · s21-status). */
 export function DeletionStatusScreen({ navigation }: Props) {
   const { request, status, error, checking, load, poll, dismiss } = useDeletionRequestStore();
 

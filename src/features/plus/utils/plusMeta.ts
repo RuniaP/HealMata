@@ -26,7 +26,7 @@ export function addMonths(ymd: string, n = 1): string {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
 }
 
-/** Còn trong kỳ đã thanh toán (đã xác minh, chưa quá hạn). Hủy gia hạn không làm mất quyền lợi trong kỳ. */
+/** Còn trong kỳ đã thanh toán (đã xác minh, chưa quá hạn). */
 export const isEntitled = (e: Pick<EntitlementDto, 'verified' | 'expires_on' | 'status'>, today: string) =>
   e.verified && (e.status === 'ACTIVE' || e.status === 'CANCELLED') && !!e.expires_on && e.expires_on >= today;
 

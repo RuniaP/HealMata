@@ -3,8 +3,7 @@ import { GROUP_BACKEND } from '../utils/demoConfig';
 import { API_BASE_URL } from '../../../constants/api';
 import type { AuthToken } from '../types';
 
-// Token chỉ được lưu bằng Expo SecureStore (SEC-001). KHÔNG dùng AsyncStorage, KHÔNG log token (SEC-002).
-// Isolate group sessions by server URL; never send demo/Node/local tokens to another backend.
+// Token chỉ được lưu bằng Expo SecureStore (SEC-001).
 const groupSuffix = GROUP_BACKEND ? '_GROUP_' + [...API_BASE_URL].map(c => c.codePointAt(0)!.toString(16)).join('_') : '';
 export const TOKEN_KEYS = {
   accessToken: 'AUTH_ACCESS_TOKEN' + groupSuffix,
@@ -15,7 +14,7 @@ export const TOKEN_KEYS = {
 // Key của phiên bản trước (lưu cả token trong một JSON), xóa đi để không để sót token cũ.
 const LEGACY_KEYS = GROUP_BACKEND ? [] : ['healmata.auth.token'];
 
-/** Lỗi khi ghi vào Secure Storage. Message không chứa giá trị token. */
+/** Lỗi khi ghi vào Secure Storage. */
 export class TokenStorageError extends Error {
   constructor(message = 'Không thể lưu token vào Secure Storage') {
     super(message);
@@ -50,12 +49,7 @@ async function remove(key: string): Promise<void> {
   }
 }
 
-/**
- * Lưu, đọc, xóa Access Token, Refresh Token và Token Expiry.
- * Auth Store, Session Service và API Client đọc token qua service này.
- * - Nhóm save: lỗi SecureStore sẽ ném TokenStorageError để login/register không âm thầm thành công mà không lưu được phiên.
- * - Nhóm get và clear: lỗi SecureStore không làm crash app (get trả về null, clear vẫn chạy tiếp).
- */
+/** Lưu, đọc, xóa Access Token, Refresh Token và Token Expiry. */
 export const tokenStorageService = {
   async saveAccessToken(accessToken: string): Promise<void> {
     await write(TOKEN_KEYS.accessToken, accessToken);
@@ -83,7 +77,7 @@ export const tokenStorageService = {
     return Number.isFinite(value) ? value : null;
   },
 
-  /** Lưu cả cặp token. Nếu một bước lỗi thì xóa phần đã lưu để không để phiên nửa vời. */
+  /** Lưu cả cặp token. */
   async saveTokenPair(token: AuthToken): Promise<void> {
     try {
       await write(TOKEN_KEYS.accessToken, token.accessToken);
@@ -120,10 +114,7 @@ export const tokenStorageService = {
     ]);
   },
 
-  /**
-   * Xóa toàn bộ dữ liệu phiên đang lưu trong Secure Storage (SEC-003).
-   * Current User, Auth Error và Session State nằm trong Auth Store, store tự reset khi logout/hết phiên.
-   */
+  /** Xóa toàn bộ dữ liệu phiên đang lưu trong Secure Storage (SEC-003). */
   async clearSession(): Promise<void> {
     await tokenStorageService.clearTokens();
   },

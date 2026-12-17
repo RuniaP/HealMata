@@ -1,10 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import type { QueuedOp } from '../types';
 
-/**
- * Kho lưu thao tác chờ gửi, tách theo tài khoản. Mỗi thao tác một khóa riêng (kho bảo mật giới hạn kích thước mỗi giá trị)
- * cùng một khóa chỉ mục. Thao tác chứa dữ liệu sức khỏe nên dùng kho bảo mật, không dùng kho thường.
- */
+/** Kho lưu thao tác chờ gửi, tách theo tài khoản. */
 export type SyncStorage = {
   list: (accountId: string) => Promise<QueuedOp[]>;
   put: (op: QueuedOp) => Promise<void>;

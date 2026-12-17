@@ -1,10 +1,7 @@
 import { shouldMock } from '../../auth/utils/demoConfig';
 import { familyMock } from './mockDb';
 
-/**
- * Công cụ thử nghiệm cho bản giả lập: mô phỏng bên kia (người nhận chấp nhận lời mời, chủ hồ sơ xác nhận).
- * Chỉ khả dụng khi chạy dev và dùng API giả lập; khi nối backend thật thì bên kia thao tác trên máy của họ.
- */
+/** Công cụ thử nghiệm cho bản giả lập: mô phỏng bên kia (người nhận chấp nhận lời mời, chủ hồ sơ xác nhận). */
 export const canSimulateOtherSide = () => __DEV__ && shouldMock('family');
 
 export function simulateRecipientAccepted(invitationId: string): void {

@@ -4,10 +4,7 @@ import { toAuthErrorMessage } from '../features/auth/utils/authErrorMapper';
 
 type State<T> = { status: 'loading' | 'ready' | 'error'; data: T | null; error: string | null };
 
-/**
- * Tải dữ liệu mỗi khi màn hình được focus (quay lại từ màn khác thì dữ liệu tự làm mới).
- * `loader` phải được bọc useCallback. Phản hồi cũ (đã có lần tải mới hơn) bị bỏ.
- */
+/** Tải dữ liệu mỗi khi màn hình được focus (quay lại từ màn khác thì dữ liệu tự làm mới). */
 export function useFocusResource<T>(
   loader: () => Promise<T>,
   options: { enabled?: boolean; mapError?: (e: unknown) => string } = {},

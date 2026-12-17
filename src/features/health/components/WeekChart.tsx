@@ -8,7 +8,7 @@ type Props = { days: ChartDay[]; unit: string; seriesNames: string[] };
 const CHART_HEIGHT = 120;
 const SERIES_COLORS = [colors.primary, colors.ringArc];
 
-/** Biểu đồ cột đơn giản theo ngày. Ngày không có dữ liệu hiện "—", không vẽ cột (giữ ý nghĩa thiếu dữ liệu). */
+/** Biểu đồ cột đơn giản theo ngày. */
 export function WeekChart({ days, unit, seriesNames }: Props) {
   const all = days.flatMap((d) => d.values ?? []);
   const hi = all.length ? Math.max(...all) * 1.05 : 1;

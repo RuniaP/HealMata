@@ -2,7 +2,7 @@ import { apiClient, type RequestOptions } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
 import type { ConsultDocumentDto, PacketDto, RevokePacketRequest, SessionDto, SharePacketRequest } from '../types';
 
-/** Chuẩn bị, tham gia và tài liệu (Flow 16). Backend CHƯA có hợp đồng này; đây là giả định. Lệnh ghi có Idempotency-Key. */
+/** Chuẩn bị, tham gia và tài liệu (Flow 16). */
 export type ConsultApi = {
   getPacket: (bookingId: string) => Promise<PacketDto>;
   sharePacket: (bookingId: string, body: SharePacketRequest, key: string) => Promise<PacketDto>;

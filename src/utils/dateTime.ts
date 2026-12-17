@@ -1,6 +1,6 @@
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Giờ:phút của một thời điểm theo múi giờ cho trước. Nếu thiết bị không hỗ trợ Intl múi giờ thì dùng giờ máy. */
+/** Giờ:phút của một thời điểm theo múi giờ cho trước. */
 export function formatTimeInZone(iso: string, timeZone: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '--:--';
@@ -22,7 +22,7 @@ export function formatDateInZone(iso: string, timeZone: string): string {
   }
 }
 
-/** Ngày YYYY-MM-DD theo giờ máy. TODO: tính theo múi giờ của hồ sơ khi backend chốt chính sách múi giờ. */
+/** Ngày YYYY-MM-DD theo giờ máy. */
 export function todayDateString(now = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
@@ -35,7 +35,7 @@ export function addDays(date: string, days: number): string {
 
 const TZ_OFFSETS: Record<string, string> = { 'Asia/Ho_Chi_Minh': '+07:00', 'Asia/Singapore': '+08:00' };
 
-/** Offset dạng +07:00 của múi giờ (các múi giờ app hỗ trợ). Múi giờ lạ thì dùng offset của thiết bị. */
+/** Offset dạng +07:00 của múi giờ (các múi giờ app hỗ trợ). */
 export function tzOffsetString(timeZone: string, now = new Date()): string {
   if (TZ_OFFSETS[timeZone]) return TZ_OFFSETS[timeZone];
   const total = -now.getTimezoneOffset();

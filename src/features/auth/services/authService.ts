@@ -20,10 +20,7 @@ const api = AUTH_USE_MOCK ? authApiMock : GROUP_BACKEND ? groupAuthApi : authApi
 /** Kết quả một luồng xác thực: đã có phiên (vào app) hoặc server yêu cầu xác minh email (gate). */
 export type AuthFlowResult = { status: 'AUTHENTICATED'; user: AuthUser } | { status: 'VERIFY_EMAIL'; email: string } | { status: 'EMAIL_VERIFIED'; email: string };
 
-/**
- * Xử lý response có phiên: nếu server đặt gate VERIFY_EMAIL thì chưa vào app.
- * Ngược lại lưu token vào Secure Storage rồi tải user. Nếu tải user lỗi thì xóa token (không để phiên nửa vời).
- */
+/** Xử lý response có phiên: nếu server đặt gate VERIFY_EMAIL thì chưa vào app. */
 async function completeSession(res: SessionResponse, email: string): Promise<AuthFlowResult> {
   if (res.next_step === 'EMAIL_VERIFIED') return { status: 'EMAIL_VERIFIED', email };
   if (res.next_step === 'VERIFY_EMAIL') return { status: 'VERIFY_EMAIL', email };
@@ -62,7 +59,7 @@ export const authService = {
   /** Khôi phục: phản hồi chung, không cho biết email có tồn tại hay không. */
   requestRecovery: (email: string) => api.requestRecovery({ email }),
 
-  /** Xác nhận khôi phục bằng mã và mật khẩu mới trong một bước. Xong phải đăng nhập lại (NR-04). */
+  /** Xác nhận khôi phục bằng mã và mật khẩu mới trong một bước. */
   confirmRecovery: (body: RecoveryConfirmRequest) => api.confirmRecovery(body),
 
   /** Thiết lập hồ sơ lần đầu (s03). */
@@ -74,7 +71,6 @@ export const authService = {
       try {
         await api.logout();
       } catch {
-        // lỗi mạng khi đăng xuất không được chặn việc xóa phiên local
       }
     }
     await sessionService.clearSession();

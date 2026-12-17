@@ -1,13 +1,21 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuthStore } from '../../auth';
-import { shouldMock } from '../../auth/utils/demoConfig';
+import { GROUP_BACKEND, shouldMock } from '../../auth/utils/demoConfig';
 import { toAuthErrorMessage } from '../../auth/utils/authErrorMapper';
 import { formatTimeInZone, todayDateString } from '../../../utils/dateTime';
+import { getGroupToday } from '../../medication/api/groupDoseApi';
 import { todayApi, todayApiMock } from '../api';
 import type { TodayResponse, TodaySummary } from '../types';
 
-const api = shouldMock('today') ? todayApiMock : todayApi;
+const group: typeof todayApi = {
+  getToday: async (profileId, date) => {
+    const res = await getGroupToday(profileId, date);
+    const base = await todayApiMock.getToday(profileId, date); // số ghi nhận sức khỏe chưa nối API
+    return { ...base, date: res.date, timezone: res.timezone, occurrences: res.items };
+  },
+};
+const api = shouldMock('today') ? todayApiMock : GROUP_BACKEND ? group : todayApi;
 
 const toSummary = (res: TodayResponse): TodaySummary => ({
   doses: res.occurrences.map((o) => ({
@@ -24,7 +32,7 @@ const toSummary = (res: TodayResponse): TodaySummary => ({
 type State = { status: 'loading' | 'ready' | 'error'; data: TodaySummary | null; forProfile: string | null; error: string | null };
 const EMPTY: TodaySummary = { doses: [], healthRecordCount: 0, remindersEnabled: false };
 
-/** Dữ liệu màn Hôm nay của hồ sơ đang dùng (GET /profiles/{profileId}/today). Đổi hồ sơ thì bỏ dữ liệu của hồ sơ cũ. */
+/** Dữ liệu màn Hôm nay của hồ sơ đang dùng (GET /profiles/{profileId}/today). */
 export function useTodaySummary() {
   const profileId = useAuthStore((s) => s.currentUser?.activeProfileId ?? null);
   const [state, setState] = useState<State>({ status: 'loading', data: null, forProfile: null, error: null });

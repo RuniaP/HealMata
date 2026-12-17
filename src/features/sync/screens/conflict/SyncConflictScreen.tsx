@@ -11,10 +11,6 @@ import { OP_LABEL, shortOpId } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SyncConflict'>;
 
-/**
- * Cần xem lại dữ liệu (prototype HM-STA-05 / SCR-38). Không ghi đè tự động: bản trên máy không được chấp nhận,
- * người dùng tải lại bản hiện tại rồi tự tạo thay đổi có chủ ý.
- */
 export function SyncConflictScreen({ navigation }: Props) {
   const { ops, load, remove } = useSyncStore();
   useFocusEffect(
@@ -26,7 +22,7 @@ export function SyncConflictScreen({ navigation }: Props) {
 
   const onReload = async () => {
     if (!op) return;
-    await remove(op.id); // bản trên máy không được server chấp nhận nên bỏ; không chuyển nó sang dữ liệu khác
+    await remove(op.id);
     if (op.kind === 'DOSE_CONFIRM') navigation.navigate('DoseDetail', { occurrenceId: (op.payload as DoseConfirmPayload).occurrenceId });
     else if (op.kind === 'CARE_COMPLETE') navigation.navigate('CareWorkDetail', { taskId: (op.payload as CareCompletePayload).taskId });
     else navigation.navigate('MainTabs', { screen: 'Health' });

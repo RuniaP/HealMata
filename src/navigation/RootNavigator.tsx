@@ -12,7 +12,6 @@ export function RootNavigator() {
   const authState = useAuthStore((s) => s.authState);
 
   // Store chỉ đổi state, navigation lắng nghe state để điều hướng (ASR-007).
-  // AUTHENTICATING và SESSION_EXPIRED vẫn nằm trên Auth stack nên Login không bị unmount khi đang gọi API.
   const isChecking = !splashDone || authState === 'UNKNOWN' || authState === 'CHECKING_SESSION';
   const isAuthed = authState === 'AUTHENTICATED';
 

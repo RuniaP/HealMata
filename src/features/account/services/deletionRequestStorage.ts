@@ -3,7 +3,7 @@ import type { StoredDeletionRequest } from '../types';
 
 const KEY = 'healmata.deletion.request';
 
-/** Mã yêu cầu xóa lưu trên máy: kênh theo dõi tối thiểu sau khi phiên đăng nhập đã bị khóa. Không chứa dữ liệu sức khỏe. */
+/** Mã yêu cầu xóa lưu trên máy: kênh theo dõi tối thiểu sau khi phiên đăng nhập đã bị khóa. */
 export type DeletionRequestStorage = {
   load: () => Promise<StoredDeletionRequest | null>;
   save: (r: StoredDeletionRequest) => Promise<void>;

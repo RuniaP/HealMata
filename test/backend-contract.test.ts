@@ -4,14 +4,7 @@ import path from 'node:path';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 
-/**
- * KIEM TRA HOP DONG APP <-> BACK-END (can back-end dang chay va co du lieu seed).
- *   1) Chay back-end:   cd ../healmata-backend && npm start          (mac dinh http://localhost:3000/api/v1)
- *   2) Chay kiem tra:   npx tsx test/backend-contract.test.ts
- * Bien moi truong: HEALMATA_API (base URL), HEALMATA_SCHEMAS (thu muc schema sinh tu kieu DTO cua app).
- * Dung CHINH cac ham API that cua app (authApi, scheduleApi, healthApi, ...) va kiem moi phan hoi theo schema sinh tu kieu DTO.
- * Moi lan chay tu tao tai khoan moi (dang nhap mang xa hoi mo phong) nen khong phu thuoc du lieu cu. Chi dung voi database local.
- */
+/** KIEM TRA HOP DONG APP <-> BACK-END (can back-end dang chay va co du lieu seed). */
 const API = process.env.HEALMATA_API ?? 'http://localhost:3000/api/v1';
 process.env.EXPO_PUBLIC_API_BASE_URL = API;
 const SCHEMAS = process.env.HEALMATA_SCHEMAS ?? path.resolve('../healmata-backend/test/contract/schemas');
@@ -188,7 +181,6 @@ const OFF = 7 + Math.floor(Math.random() * 600); // ngay dat lich ngau nhien de 
     const red = await familyApi.reduceGrant(grant1.id, { expected_version: grant1.version, scopes: { ...scopes, write: false } }, uuid()); conforms('family', 'AccessGrantDto', red);
     eq([red.scopes.write, red.version], [false, grant1.version + 1], 'giam quyen'); grant1.version = red.version;
     await rejects(familyApi.reduceGrant(grant1.id, { expected_version: grant1.version, scopes: { ...scopes, edit: true } }, uuid()), 'ACCESS_DENIED'); // khong the them quyen
-    // nguoi thu hai
     const inv2 = await familyApi.createInvitation(P(), { recipient_name: 'Nguoi 2', recipient_email: G2.email, scopes }, uuid());
     await as(G2); await familyApi.acceptInvitation(inv2.invitation_id, uuid());
     await as(O); const g2 = await familyApi.confirmInvitation(inv2.invitation_id, uuid()); grant2 = { id: g2.grant_id, version: g2.version };

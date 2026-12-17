@@ -38,7 +38,7 @@ const measure = (date: string): HealthRecordDto => ({ ...checkin(date, '08:00', 
       checkin('2026-11-18', '09:00', { sleepHours: 8, feeling: 5, stress: 5, symptom: 'fatigue', sleepQuality: 5, activityMinutes: 60 }),
       checkin('2026-11-19', '09:00', { sleepHours: 5, feeling: 2, stress: 1, symptom: 'none', sleepQuality: 1, activityMinutes: 0 }),
       checkin('2026-11-10', '09:00', { sleepHours: 9, feeling: 5 }), // ngoài kỳ
-      measure('2026-11-17'), // số đo không phải hỏi đáp
+      measure('2026-11-17'),
     ];
     const d = dailySummaries(recs, range, TZ);
     assert.deepEqual(d.map((x) => x.date), ['2026-11-16', '2026-11-18', '2026-11-19']); // ngày 17 và 20 trống, không bù 0
@@ -91,7 +91,6 @@ const measure = (date: string): HealthRecordDto => ({ ...checkin(date, '08:00', 
     assert.equal((await svc.list('acc'))[0].status, 'PROCESSING'); await svc.settled();
     let saved = (await svc.get('acc', 'RPT-001'))!; assert.equal(saved.status, 'READY'); assert.deepEqual([saved.analysis?.records, saved.analysis?.covered, saved.medicine], [1, 1, { schedules: 2, events: 5 }]);
     assert.deepEqual(saved.sourceRecordIds, [records[0].record_id]); assert.equal(calls, 2); // kỳ này và kỳ trước
-    // sửa dữ liệu nguồn sau đó: bản đã lưu không đổi
     records = [...records, checkin('2026-11-18', '08:00', { sleepHours: 9 })]; saved = (await svc.get('acc', 'RPT-001'))!; assert.equal(saved.analysis?.records, 1);
     // không chọn thuốc: không có tóm tắt thuốc; lỗi khi lấy dữ liệu: báo lỗi, không treo
     await svc.create('acc', { ...input, scope: { ...input.scope, medicines: false } }); await svc.settled(); assert.equal((await svc.get('acc', 'RPT-002'))!.medicine, null);
@@ -101,7 +100,6 @@ const measure = (date: string): HealthRecordDto => ({ ...checkin(date, '08:00', 
     for (let i = 0; i < 12; i += 1) { clock = new Date(clock.getTime() + 1000); await svc.create('acc', input); }
     await svc.settled(); const all = await svc.list('acc'); assert.equal(all.length, MAX_SAVED_REPORTS); assert.equal(all[0].id, 'RPT-014');
     assert.ok(!all.some((x) => x.id === 'RPT-001')); // bản cũ nhất bị bỏ
-    // tách theo tài khoản; xóa hết báo cáo của một tài khoản không đụng tài khoản khác
     assert.equal((await svc.list('acc_khac')).length, 0);
     await svc.create('acc_khac', input); await svc.settled(); await svc.removeAll('acc'); assert.equal((await svc.list('acc')).length, 0); assert.equal((await svc.list('acc_khac')).length, 1);
   });

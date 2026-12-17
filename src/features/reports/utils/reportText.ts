@@ -1,6 +1,6 @@
 import type { ReportDto } from '../types';
 
-/** Lời văn của báo cáo (theo prototype). Tóm tắt theo dữ liệu; không chẩn đoán, không điểm sức khỏe, không lời khuyên điều trị. */
+/** Lời văn của báo cáo (theo prototype). */
 export const R = {
   mockLabel: 'Phân tích trên máy · Từ câu trả lời đã lưu',
   title: 'Báo cáo sức khỏe',
@@ -56,7 +56,6 @@ export const symptomDaysText = (n: number) => `Có ghi nhận đau đầu trong 
 export const fatigueDaysText = (n: number) => `Có ghi nhận mệt mỏi trong ${n} ngày có dữ liệu.`;
 export const cooccurrenceText = (n: number) => `Trong ${n} ngày, biểu hiện được ghi cùng mức căng thẳng tự báo 4 hoặc 5. Hai thông tin này cùng xuất hiện trong dữ liệu.`;
 
-/** So sánh giấc ngủ với kỳ liền trước có cùng độ dài (cần ít nhất 3 ngày có dữ liệu ở mỗi kỳ). */
 export function sleepComparison(report: Pick<ReportDto, 'analysis' | 'previous'>): string {
   const a = report.analysis;
   const p = report.previous;

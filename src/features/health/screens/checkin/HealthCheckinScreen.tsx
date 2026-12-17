@@ -12,11 +12,7 @@ import { staticQuestionSource } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'HealthCheckin'>;
 
-/**
- * AI hỏi thăm sức khỏe (prototype ai-health.js): từng câu một, có nhánh, bỏ qua và quay lại được.
- * Tiến độ nằm trong nháp theo hồ sơ nên thoát ra rồi vào lại vẫn đúng câu đang dở. Đáp án lưu theo mã ổn định.
- * Câu hỏi lấy từ `staticQuestionSource` (bản cơ bản, sau này thay bằng AI).
- */
+/** AI hỏi thăm sức khỏe (prototype ai-health.js): từng câu một, có nhánh, bỏ qua và quay lại được. */
 export function HealthCheckinScreen({ navigation }: Props) {
   const session = useCheckinSession();
   const { save, saving, error: saveError } = useCheckinSave();

@@ -1,4 +1,4 @@
-// Người thao tác hiện tại cho API giả lập (tài khoản đang đăng nhập). Backend thật tự lấy từ token.
+// Người thao tác hiện tại cho API giả lập (tài khoản đang đăng nhập).
 let actorName = 'Bạn';
 let actorId = 'acc_me';
 export const setActorName = (name?: string | null) => {

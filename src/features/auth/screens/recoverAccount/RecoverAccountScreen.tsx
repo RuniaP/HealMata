@@ -13,7 +13,7 @@ import { normalizeEmail, validateEmail } from '../../validations';
 type Props = NativeStackScreenProps<AuthStackParamList, 'RecoverAccount'>;
 const FIELDS = ['email'] as const;
 
-/** Tìm lại tài khoản (HM-SCR-25, handoff: POST /auth/recoveries). Phản hồi chung, không lộ email có tồn tại hay không. */
+/** Tìm lại tài khoản (HM-SCR-25, handoff: POST /auth/recoveries). */
 export function RecoverAccountScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);

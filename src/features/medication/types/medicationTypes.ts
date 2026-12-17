@@ -1,4 +1,4 @@
-// Backend Handoff mục 05 · Flow 02–03. Chỉ ví dụ tạo lịch và ghi nhận "Đã uống" được mô tả chi tiết; các trường còn lại là GIẢ ĐỊNH, cần đối chiếu.
+// Backend Handoff mục 05 · Flow 02–03.
 export type RecurrenceType = 'DAILY' | 'ONCE' | 'WEEKLY';
 
 export type RecurrenceDto = {
@@ -6,7 +6,7 @@ export type RecurrenceDto = {
   local_times: string[]; // "HH:mm" theo múi giờ hồ sơ
   start_date: string; // YYYY-MM-DD
   end_date?: string | null;
-  /** WEEKLY: 0 = Chủ nhật ... 6 = Thứ bảy (giả định). */
+  /** WEEKLY: 0 = Chủ nhật ... */
   weekdays?: number[];
 };
 
@@ -44,11 +44,7 @@ export type ScheduleWriteResponse = {
   effective_at: string | null;
 };
 
-/**
- * Sự kiện ghi nhận lần dùng (Flow 03). Backend CHƯA có Flow 03, đây là giả định (xem docs/medication-api-assumptions.md):
- * - CONFIRM_TAKEN: tự báo "Đã uống"; - AMEND_TAKEN: hiệu chỉnh thời điểm tự báo; - RETRACT_CONFIRMATION: bỏ xác nhận nhầm.
- * Mọi hiệu chỉnh tạo MỘT SỰ KIỆN MỚI, bản gốc và dấu vết được giữ nguyên.
- */
+/** Sự kiện ghi nhận lần dùng (Flow 03). */
 export type DoseEventType = 'CONFIRM_TAKEN' | 'AMEND_TAKEN' | 'RETRACT_CONFIRMATION';
 
 export type DoseEventDto = {

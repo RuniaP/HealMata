@@ -13,10 +13,7 @@ import { ATTACHMENT_NOTE, CATEGORY_OPTIONS, NEED_CONNECTION_NOTE, RECEIPT_NOTE, 
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SupportCreate'>;
 
-/**
- * Gửi phản ánh (prototype HM-SCR-64). Xem lại nội dung rồi mới gửi.
- * Tiếp nhận chưa là kết luận và chưa tự thay đổi tiền hay tài liệu. Cần có mạng: không xếp hàng chờ gửi sau.
- */
+/** Gửi phản ánh (prototype HM-SCR-64). */
 export function SupportCreateScreen({ navigation, route }: Props) {
   const [category, setCategory] = useState(route.params?.category ?? 'TECHNICAL');
   const [reference, setReference] = useState(route.params?.reference ?? '');

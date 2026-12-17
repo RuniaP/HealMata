@@ -1,9 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-/**
- * Kho báo cáo đã lưu, tách theo tài khoản. Mỗi báo cáo là một khối JSON được chia thành nhiều khóa nhỏ
- * (kho bảo mật giới hạn kích thước mỗi giá trị). Báo cáo chứa dữ liệu sức khỏe nên dùng kho bảo mật.
- */
+/** Kho báo cáo đã lưu, tách theo tài khoản. */
 export type ReportBlobStore = {
   list: (accountId: string) => Promise<string[]>;
   put: (accountId: string, id: string, json: string) => Promise<void>;

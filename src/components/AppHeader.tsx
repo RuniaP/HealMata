@@ -6,7 +6,7 @@ import { colors, sizes, spacing } from '../theme';
 
 type Props = { onBellPress?: () => void };
 
-/** Thanh đầu trang chủ (prototype): logo HealMata và chuông thông báo. Chọn ngôn ngữ sẽ làm khi có i18n. */
+/** Thanh đầu trang chủ (prototype): logo HealMata và chuông thông báo. */
 export function AppHeader({ onBellPress }: Props) {
   return (
     <View style={styles.row}>

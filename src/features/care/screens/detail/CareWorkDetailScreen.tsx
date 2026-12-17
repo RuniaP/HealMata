@@ -16,7 +16,7 @@ import { CARE_STATUS_LABEL, can, isAttention, taskInfoRows } from '../../utils/c
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareWorkDetail'>;
 
-/** Chi tiết việc chăm sóc (prototype HM-SCR-42): theo trạng thái và vai của người xem. Hoàn tất việc không tạo bản ghi thuốc hay sức khỏe. */
+/** Chi tiết việc chăm sóc (prototype HM-SCR-42): theo trạng thái và vai của người xem. */
 export function CareWorkDetailScreen({ navigation, route }: Props) {
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, run, profileId } = useCareTask(taskId);

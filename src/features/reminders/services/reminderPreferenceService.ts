@@ -1,7 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import type { ReminderPlanResult } from '../types';
 
-/** Tùy chọn nhắc thuốc theo tài khoản, lưu trên thiết bị này (không phải dữ liệu bí mật nhưng dùng chung kho cục bộ của app). */
 export type StoredReminderPreference = { enabled: boolean; plan: ReminderPlanResult | null };
 
 export type ReminderPreferenceStore = {

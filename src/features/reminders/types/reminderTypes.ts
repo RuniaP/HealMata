@@ -13,7 +13,7 @@ export type PlannedReminder = {
   time: string;
 };
 
-/** Dữ liệu đi kèm thông báo để mở đúng lần dùng. Không chứa tên thuốc hay thông tin sức khỏe. */
+/** Dữ liệu đi kèm thông báo để mở đúng lần dùng. */
 export type ReminderPayload = { profileId: string; scheduleId: string; occurrenceId: string };
 
 export type ReminderPlanResult = {
@@ -34,7 +34,6 @@ export type ReminderStatus = {
   plan: ReminderPlanResult | null;
   /** Số thông báo HealMata thực sự đang chờ trên thiết bị (hệ điều hành báo). */
   scheduledCount: number;
-  /** Cần cập nhật: đã bật nhưng chưa đặt, hoặc kế hoạch đã cũ. */
   stale: boolean;
 };
 

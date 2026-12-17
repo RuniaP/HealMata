@@ -17,10 +17,7 @@ import { CALL_NOTE, callStatusText } from '../../utils/consultMeta';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ConsultCall'>;
 
-/**
- * Buổi tư vấn (prototype HM-SCR-61, "Tham gia và nối lại"). Hình và tiếng được mô phỏng, chưa có dịch vụ gọi thật.
- * Nối lại là cùng phiên và cùng lịch. Kết thúc kỹ thuật chưa tự xác nhận dịch vụ hoàn tất.
- */
+/** Buổi tư vấn (prototype HM-SCR-61, "Tham gia và nối lại"). */
 export function ConsultCallScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(async () => {

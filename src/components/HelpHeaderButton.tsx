@@ -5,7 +5,6 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { colors, sizes } from '../theme';
 import type { AppStackParamList } from '../types';
 
-/** Nút trợ giúp (?) ở góc phải thanh tiêu đề, mở màn Trợ giúp. */
 export function HelpHeaderButton() {
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   return (

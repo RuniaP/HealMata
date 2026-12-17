@@ -1,10 +1,10 @@
-import { shouldMock } from '../../auth/utils/demoConfig';
+import { GROUP_BACKEND, shouldMock } from '../../auth/utils/demoConfig';
 import { medicationApi, medicationApiMock, scheduleApi, type MedicationApi } from '../api';
+import { groupDoseApi } from '../api/groupDoseApi';
 
-// Lịch thuốc (Flow 02) dùng backend thật khi tắt mock; lần dùng, "Đã uống" và lịch sử backend chưa có nên vẫn chạy mock.
 export const medicationService: MedicationApi = shouldMock('schedules')
   ? medicationApiMock
   : {
-      ...(shouldMock('doses') ? medicationApiMock : medicationApi),
+      ...(GROUP_BACKEND ? { ...medicationApi, ...groupDoseApi } : shouldMock('doses') ? medicationApiMock : medicationApi),
       ...scheduleApi,
     };

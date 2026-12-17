@@ -4,5 +4,5 @@ import { bookingApiMock } from '../api/bookingApiMock';
 
 export const bookingService = shouldMock('booking') ? bookingApiMock : bookingApi;
 
-/** Cổng thanh toán mô phỏng (prototype: "Cổng thanh toán được mô phỏng"). Chưa tích hợp cổng thật; chỉ hiện nút mô phỏng khi chạy mock. */
+/** Cổng thanh toán mô phỏng (prototype: "Cổng thanh toán được mô phỏng"). */
 export const canSimulatePayment = () => shouldMock('booking');

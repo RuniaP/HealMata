@@ -15,7 +15,6 @@ export const todayApi: TodayApi = {
     }),
 };
 
-// Dữ liệu giả lập tính từ cùng cơ sở dữ liệu mẫu với tab Thuốc, nên tạo lịch hoặc ghi nhận ở tab Thuốc sẽ hiện ở Hôm nay.
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export const todayApiMock: TodayApi = {

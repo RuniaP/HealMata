@@ -22,7 +22,6 @@ const session = async (extra: RequestOptions = {}): Promise<RequestOptions> => (
 });
 const write = (key?: string) => session({ idempotencyKey: key ?? createIdempotencyKey() });
 
-// ĐƯỜNG DẪN LÀ GIẢ ĐỊNH: handoff chưa có hợp đồng API cho Flow 04. Cần đối chiếu khi backend chốt.
 export const healthApi: HealthApi = {
   listRecords: async (p, from, to) => apiClient.get(base(p), await session({ query: { from, to } })),
   getRecord: async (p, id) => apiClient.get(`${base(p)}/${encodeURIComponent(id)}`, await session()),

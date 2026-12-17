@@ -1,20 +1,33 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, useRoute, type NavigationProp } from '@react-navigation/native';
+import type { AppStackParamList } from '../types';
+import { useCurrentUser } from '../features/auth/stores/authSelectors';
+import { HelpHeaderButton } from './HelpHeaderButton';
 import { colors, safeArea, sizes, typography } from '../theme';
 
 type Props = { title?: string; onBack?: () => void; right?: React.ReactNode };
 
 export function ScreenHeader({ title, onBack, right }: Props) {
+  const user = useCurrentUser();
+  const route = useRoute();
+  // Nút ?
+  const help = user && route.name !== 'Help' ? <HelpHeaderButton /> : null;
+  // Màn không tự khai báo onBack vẫn có nút quay lại: lùi một bước, không có lịch sử thì về Hôm nay.
+  const navigation = useNavigation<NavigationProp<AppStackParamList>>();
+  const canPop = navigation.canGoBack?.() ?? false;
+  const toHome = !!user && route.name !== 'Today' && (navigation.getState?.()?.routeNames as string[] | undefined)?.some((n) => n === 'Today' || n === 'MainTabs') === true;
+  const back = onBack ?? (canPop ? () => navigation.goBack() : toHome ? () => navigation.navigate('MainTabs', { screen: 'Today' }) : undefined);
   return (
     <View style={styles.row}>
-      {onBack ? (
-        <Pressable accessibilityLabel="Quay lại" onPress={onBack} style={styles.back} hitSlop={8}>
+      {back ? (
+        <Pressable accessibilityLabel="Quay lại" onPress={back} style={styles.back} hitSlop={8}>
           <Ionicons name="chevron-back" size={sizes.headerButton.icon} color={colors.primary} />
         </Pressable>
       ) : null}
       {title ? <Text style={styles.title}>{title}</Text> : <View style={styles.spacer} />}
-      {right}
+      {right ?? help}
     </View>
   );
 }

@@ -18,7 +18,7 @@ function series(daily: DailySummary[], from: string, days: number, pick: (d: Dai
   });
 }
 
-/** Nội dung báo cáo (prototype HM-SCR-33): dùng chung cho xem trước và báo cáo đã lưu. Tóm tắt theo dữ liệu, không chẩn đoán. */
+/** Nội dung báo cáo (prototype HM-SCR-33): dùng chung cho xem trước và báo cáo đã lưu. */
 export function ReportBody({ report, preview = false, footer }: Props) {
   const a = report.analysis;
   if (!a) return null;

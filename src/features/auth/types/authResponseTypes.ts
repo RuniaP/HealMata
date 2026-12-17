@@ -1,4 +1,4 @@
-// Response theo Backend Handoff. Các trường của Flow 01 chưa được mô tả chi tiết trong handoff nên là GIẢ ĐỊNH, cần đối chiếu.
+// Response theo Backend Handoff.
 /** Bước tiếp theo nếu server đặt gate (email chưa xác minh, chưa có hồ sơ). */
 export type NextStep = 'VERIFY_EMAIL' | 'SETUP_PROFILE' | 'EMAIL_VERIFIED';
 
@@ -11,10 +11,10 @@ export type AccountDto = {
 };
 
 export type SessionDto = {
-  /** Token phiên (null khi chỉ đọc phiên hiện tại). Cơ chế giữ phiên chưa chốt, đang giả định Bearer token. */
+  /** Token phiên (null khi chỉ đọc phiên hiện tại). */
   token: string | null;
   expires_at: string | null;
-  /** Backend thật cấp refresh token (xoay vòng mỗi lần làm mới). Mock không có. */
+  /** Backend thật cấp refresh token (xoay vòng mỗi lần làm mới). */
   refresh_token?: string | null;
   /** Thời hạn access token, tính bằng giây (backend thật: 900). */
   expires_in?: number | null;

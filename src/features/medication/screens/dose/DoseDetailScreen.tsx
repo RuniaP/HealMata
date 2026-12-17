@@ -50,7 +50,7 @@ export function DoseDetailScreen({ navigation, route }: Props) {
     try {
       const request = { type: 'CONFIRM_TAKEN' as const, expected_version: occ.version, reported_taken_at: reportedAt.current };
       const send = () => medicationService.reportDoseEvent(profileId, occ.occurrence_id, request, key.current);
-      // Hồ sơ của mình: mất mạng thì lưu trên máy chờ đồng bộ (cùng Idempotency-Key). Hồ sơ được chia sẻ: gửi trực tiếp.
+      // Hồ sơ của mình: mất mạng thì lưu trên máy chờ đồng bộ (cùng Idempotency-Key).
       if (access.isShared) await send();
       else await queuedWrite({ id: key.current, profileId, kind: 'DOSE_CONFIRM', dedupeKey: `dose:${occ.occurrence_id}`, payload: { occurrenceId: occ.occurrence_id, request } }, send);
       setConfirming(false);

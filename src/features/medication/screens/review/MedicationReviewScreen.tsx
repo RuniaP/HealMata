@@ -12,7 +12,7 @@ import { draftToCreateRequest, draftToRecurrence, isStaleScheduleError, repeatLa
 
 type Props = NativeStackScreenProps<AppStackParamList, 'MedicationReview'>;
 
-/** Xem lại lịch trước khi lưu (prototype HM-SCR-11 review). Gửi lệnh ghi với Idempotency-Key ổn định cho cùng một ý định. */
+/** Xem lại lịch trước khi lưu (prototype HM-SCR-11 review). */
 export function MedicationReviewScreen({ navigation, route }: Props) {
   const { mode, scheduleId, version, draft } = route.params;
   const profile = useActiveProfile();
@@ -20,7 +20,6 @@ export function MedicationReviewScreen({ navigation, route }: Props) {
   const key = useRef(createIdempotencyKey()); // giữ nguyên khi bấm lại sau lỗi mạng, để server không ghi trùng
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Lịch đã đổi hoặc đã dừng ở nơi khác (409): phải tải lại bản mới nhất, không lưu tiếp được.
   const [stale, setStale] = useState(false);
 
   const onSave = async () => {

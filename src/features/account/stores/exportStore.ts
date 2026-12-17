@@ -22,7 +22,6 @@ export type ExportStoreDeps = {
 };
 
 type ExportState = {
-  /** Chỉ giữ trong bộ nhớ (không ghi ra ổ đĩa): tệp xuất chứa dữ liệu sức khỏe. */
   job: ExportJob | null;
   start: (scope: ExportScope) => Promise<ExportJob | null>;
   retry: () => Promise<void>;
@@ -79,7 +78,6 @@ export function createExportStore(deps: ExportStoreDeps) {
       },
       download: async () => {
         const job = get().job;
-        // Tải xuống chỉ cho chủ hồ sơ còn đăng nhập (prototype: accessDenied khi không phải chủ hoặc đã xóa).
         if (!job || !deps.getContext()) return 'denied';
         if (job.status !== 'READY' || !job.snapshot) return 'error';
         try {

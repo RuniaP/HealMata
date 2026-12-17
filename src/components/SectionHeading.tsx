@@ -4,7 +4,6 @@ import { colors, spacing, typography } from '../theme';
 
 type Props = { title: string; actionLabel?: string; onActionPress?: () => void };
 
-/** Tiêu đề từng khối trong màn, có thể kèm liên kết bên phải ("Xem tất cả"). */
 export function SectionHeading({ title, actionLabel, onActionPress }: Props) {
   return (
     <View style={styles.row}>

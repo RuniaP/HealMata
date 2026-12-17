@@ -1,4 +1,4 @@
-// Backend Handoff mục 05: GET /v1/profiles/{profileId}/today?date=YYYY-MM-DD. Hình dạng response là GIẢ ĐỊNH, cần đối chiếu.
+// Backend Handoff mục 05: GET /v1/profiles/{profileId}/today?date=YYYY-MM-DD.
 export type TodayOccurrenceDto = {
   occurrence_id: string;
   schedule_id: string;

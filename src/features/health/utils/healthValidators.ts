@@ -1,6 +1,5 @@
 import type { HealthMetric } from '../types';
 
-// Theo prototype (HM-SCR-15 measure): huyết áp cần đủ hai thành phần, các chỉ số khác là số.
 export function validateMeasureValue(metric: HealthMetric, raw: string): string | null {
   const value = raw.trim();
   if (!value) return 'Vui lòng nhập giá trị';

@@ -10,7 +10,7 @@ type ReminderState = {
   error: string | null;
   /** Đọc trạng thái hiện tại (tùy chọn đã lưu, quyền thông báo, lời nhắc đang chờ trên thiết bị). */
   load: () => Promise<void>;
-  /** Bật hoặc tắt nhắc thuốc. Bật mà chưa có quyền thông báo thì trả về 'needsPermission' (màn hình hiện popup xin quyền). */
+  /** Bật hoặc tắt nhắc thuốc. */
   toggle: (enabled: boolean) => Promise<'ok' | 'needsPermission' | 'error'>;
   askPermission: () => Promise<PermissionState>;
   update: () => Promise<boolean>;

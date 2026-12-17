@@ -40,7 +40,6 @@ export function HealthCheckinReviewScreen({ navigation }: Props) {
   const onSave = () => {
     if (!form.applyErrors({ time: validateTime(time) })) return;
     session.patch({ time: time.trim() });
-    // patch là đồng bộ trong store nên bản nháp đã có giờ mới khi lưu
     void save();
   };
 

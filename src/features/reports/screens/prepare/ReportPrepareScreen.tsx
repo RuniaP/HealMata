@@ -15,7 +15,7 @@ import { R, periodLabel } from '../../utils/reportText';
 type Props = NativeStackScreenProps<AppStackParamList, 'ReportPrepare'>;
 const FIELDS = ['from', 'to', 'health'] as const;
 
-/** Tạo báo cáo (prototype HM-SCR-34): chọn kỳ, khoảng ngày và dữ liệu đưa vào. Dữ liệu sức khỏe là bắt buộc. */
+/** Tạo báo cáo (prototype HM-SCR-34): chọn kỳ, khoảng ngày và dữ liệu đưa vào. */
 export function ReportPrepareScreen({ navigation, route }: Props) {
   const profile = useActiveProfile();
   const { create, busy, error } = useReportStore();

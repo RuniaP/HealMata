@@ -6,10 +6,7 @@ import { careService } from '../services/careService';
 import type { CareTaskDto } from '../types';
 import { toCareErrorMessage } from '../utils/careErrors';
 
-/**
- * Một việc chăm sóc của hồ sơ đang xem: tải lại khi vào màn, và chạy một lệnh ghi (nhận, từ chối, hoàn tất, bàn giao...).
- * Mỗi lệnh dùng một Idempotency-Key theo (lệnh, phiên bản): bấm lại hoặc gửi lại sau lỗi mạng không tạo thêm một lần ghi.
- */
+/** Một việc chăm sóc của hồ sơ đang xem: tải lại khi vào màn, và chạy một lệnh ghi (nhận, từ chối, hoàn tất, bàn giao...). */
 export function useCareTask(taskId: string) {
   const profile = useActiveProfile();
   const profileId = profile?.profileId ?? null;

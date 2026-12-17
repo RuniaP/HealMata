@@ -7,7 +7,7 @@ const api = shouldMock('family') ? familyApiMock : familyApi;
 export const familyService = {
   api,
 
-  /** Tổng quan cho tab Gia đình: chiều đi (hồ sơ đang xem) và chiều đến (của tài khoản). Quyền A → B độc lập với B → A. */
+  /** Tổng quan cho tab Gia đình: chiều đi (hồ sơ đang xem) và chiều đến (của tài khoản). */
   async getOverview(profileId: string): Promise<FamilyOverview> {
     const [og, ig, oi, ii] = await Promise.all([
       api.listOutgoingGrants(profileId),

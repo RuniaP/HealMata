@@ -1,10 +1,7 @@
 import { ApiError } from '../../../services/apiClient';
 import { toAuthErrorMessage } from '../../auth/utils/authErrorMapper';
 
-/**
- * Thông báo lỗi cho Thuốc. Với lệnh ghi, lỗi mạng/timeout nghĩa là CHƯA RÕ server đã nhận hay chưa:
- * nhắc người dùng bấm lại (gửi lại cùng Idempotency-Key nên không bị ghi trùng).
- */
+/** Thông báo lỗi cho Thuốc. */
 export function toMedicationErrorMessage(error: unknown, isWrite = false): string {
   if (error instanceof ApiError) {
     if (isWrite && error.isClientError) return 'Chưa rõ thao tác đã được ghi nhận chưa. Bấm lại để gửi lại an toàn.';
@@ -24,10 +21,7 @@ export function toMedicationErrorMessage(error: unknown, isWrite = false): strin
   return toAuthErrorMessage(error);
 }
 
-/**
- * Thông báo lỗi cho LỊCH thuốc (tạo, sửa, dừng, xem), theo bảng mã lỗi của backend (API_HANDOFF_FRONTEND, Flow 02):
- * VERSION_CONFLICT và RESOURCE_STATE_CONFLICT có lời riêng; VALIDATION_FAILED hiển thị nội dung chi tiết server trả về.
- */
+/** Thông báo lỗi cho LỊCH thuốc (tạo, sửa, dừng, xem), theo bảng mã lỗi của backend (API_HANDOFF_FRONTEND, Flow 02): VERSION_CONFLICT và RESOURCE_STATE_CONFLICT có lời riêng; VALIDATION_FAILED hiển thị nội dung chi tiết server trả về. */
 export function toScheduleErrorMessage(error: unknown, isWrite = false): string {
   if (error instanceof ApiError) {
     switch (error.code) {
@@ -50,5 +44,4 @@ export function toScheduleErrorMessage(error: unknown, isWrite = false): string 
   return toMedicationErrorMessage(error, isWrite);
 }
 
-/** Lỗi cho biết dữ liệu trên máy đã cũ so với server: cần tải lại bản mới nhất. */
 export const isStaleScheduleError = (error: unknown) => error instanceof ApiError && (error.code === 'VERSION_CONFLICT' || error.code === 'RESOURCE_STATE_CONFLICT');

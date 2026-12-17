@@ -3,10 +3,7 @@ import type { TextInput } from 'react-native';
 
 type Errors<K extends string> = Partial<Record<K, string | null>>;
 
-/**
- * Prototype v1.2 (F11, R2-08): lỗi hiển thị bền vững cạnh trường, tự focus vào trường lỗi đầu tiên,
- * và tự biến mất khi người dùng nhập sửa. `fields` phải là mảng hằng khai báo ngoài component.
- */
+/** Prototype v1.2 (F11, R2-08): lỗi hiển thị bền vững cạnh trường, tự focus vào trường lỗi đầu tiên, và tự biến mất khi người dùng nhập sửa. */
 export function useAuthForm<K extends string>(fields: readonly K[]) {
   const [errors, setErrors] = useState<Errors<K>>({});
   const refs = useRef(
@@ -17,7 +14,7 @@ export function useAuthForm<K extends string>(fields: readonly K[]) {
     setErrors((prev) => (prev[key] ? { ...prev, [key]: null } : prev));
   }, []);
 
-  /** Set lỗi và focus trường lỗi đầu tiên. Trả về true nếu form hợp lệ. */
+  /** Set lỗi và focus trường lỗi đầu tiên. */
   const applyErrors = useCallback(
     (next: Errors<K>) => {
       setErrors(next);

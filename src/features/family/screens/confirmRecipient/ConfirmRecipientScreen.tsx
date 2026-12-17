@@ -13,7 +13,6 @@ import { dataScopeText, toFamilyErrorMessage } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'FamilyConfirmRecipient'>;
 
-/** Xác nhận người nhận (prototype HM-SCR-09): chủ hồ sơ đối chiếu đúng người trước khi kích hoạt quyền. */
 export function ConfirmRecipientScreen({ navigation, route }: Props) {
   const { invitationId } = route.params;
   const profile = useActiveProfile();

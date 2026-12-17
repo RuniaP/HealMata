@@ -36,13 +36,13 @@ const session = async (extra: RequestOptions = {}): Promise<RequestOptions> => (
   accessToken: await tokenStorageService.getAccessToken(),
   ...extra,
 });
-// Lệnh ghi luôn gửi Idempotency-Key (UUID v4). Cùng một ý định thì dùng lại cùng khóa.
+// Lệnh ghi luôn gửi Idempotency-Key (UUID v4).
 const write = (key?: string) => session({ idempotencyKey: key ?? createIdempotencyKey() });
 
 const PAGE_LIMIT = 100; // tối đa backend cho phép
 const MAX_PAGES = 10;
 
-/** Các API lịch thuốc của backend thật (Flow 02). Lần dùng, ghi nhận "Đã uống", lịch sử: backend chưa có nên không nằm ở đây. */
+/** Các API lịch thuốc của backend thật (Flow 02). */
 export type ScheduleApi = Pick<MedicationApi, 'listSchedules' | 'getSchedule' | 'createSchedule' | 'updateSchedule' | 'stopSchedule'>;
 
 export const scheduleApi: ScheduleApi = {
@@ -82,7 +82,6 @@ export const scheduleApi: ScheduleApi = {
     apiClient.post(`${base(p)}/medication-schedules/${encodeURIComponent(id)}/stop`, body, await write(key)),
 };
 
-// Giả định (backend chưa có, theo kiểu Flow 02): giữ để nối khi backend bổ sung.
 export const medicationApi: MedicationApi = {
   ...scheduleApi,
   getDoseOccurrence: async (p, id) => apiClient.get(`${base(p)}/dose-occurrences/${encodeURIComponent(id)}`, await session()),

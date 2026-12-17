@@ -13,10 +13,7 @@ import { syncSharedProfiles } from '../../services';
 
 const NOT_SHARED = 'Nhóm dữ liệu này không được chia sẻ.';
 
-/**
- * Hôm nay của người thân (prototype HM-SCR-16): xem dữ liệu được chia sẻ và nhập hộ trong phạm vi quyền.
- * Mở màn là tải lại quyền (grant có thể đã bị giảm hoặc thu hồi); mất quyền thì hiện "Quyền truy cập đã thay đổi".
- */
+/** Hôm nay của người thân (prototype HM-SCR-16): xem dữ liệu được chia sẻ và nhập hộ trong phạm vi quyền. */
 export function SharedTodayScreen() {
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   const user = useCurrentUser();
@@ -24,7 +21,7 @@ export function SharedTodayScreen() {
   const access = useSubjectAccess();
   const { status, data, error, refresh } = useTodaySummary();
 
-  // Làm mới quyền mỗi lần vào màn. Lỗi mạng giữ nguyên quyền đang có (không tự khóa), lỗi quyền thì danh sách grant không còn hồ sơ này.
+  // Làm mới quyền mỗi lần vào màn.
   useFocusEffect(
     useCallback(() => {
       void syncSharedProfiles().catch(() => undefined);

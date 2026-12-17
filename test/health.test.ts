@@ -105,7 +105,7 @@ const list = async () => (await api.listRecords(P, addDays(today, -6), today)).i
   });
   await test('hiệu chỉnh ghi lý do vào bản trước (hiện "Bản trước · Lý do")', async () => {
     const r = (await list()).find((x) => x.kind === 'MEASUREMENT' && x.metric === 'HEART_RATE')!;
-    const v0 = r.version; const val0 = r.value; // mock trả cùng đối tượng nên ghi lại giá trị gốc trước khi sửa
+    const v0 = r.version; const val0 = r.value;
     const upd = await api.amendRecord(P, r.record_id, { expected_version: v0, value: '75', measured_at: r.measured_at, reason: 'Đo lại bằng máy khác' }, 'hk-am-reason');
     const prev = upd.revisions[upd.revisions.length - 1]; assert.equal(prev.value, val0); assert.equal(prev.reason, 'Đo lại bằng máy khác'); assert.equal(upd.version, v0 + 1); assert.equal(upd.value, '75');
   });

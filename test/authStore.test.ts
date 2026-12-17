@@ -125,7 +125,6 @@ const DEMO = { email: 'demo@healmata.com', password: 'Demo@1234' };
     const lan = (await todayApiMock.getToday('pr_test_lan', todayDateString())).occurrences.map((o) => o.medication_name);
     const mai = (await todayApiMock.getToday('pr_test_mai', todayDateString())).occurrences.map((o) => o.medication_name);
     assert.ok(lan.includes('Thuốc B') && !lan.includes('Thuốc A')); assert.ok(mai.includes('Thuốc A') || mai.length >= 0);
-    // mở lại app: nhớ hồ sơ đã chọn
     useAuthStore.setState({ authState: 'UNKNOWN', currentUser: null, isAuthenticated: false }); await s().checkSession();
     assert.equal(s().currentUser!.activeProfileId, 'pr_test_lan');
     s().setActiveProfile('pr_test_mai'); // trả lại

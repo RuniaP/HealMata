@@ -1,7 +1,7 @@
 import { dateInZone, formatTimeInZone, zonedDateTimeToIso } from '../../../utils/dateTime';
 import type { DoseEventDto, DoseEventRequest, DoseOccurrenceDto } from '../types';
 
-// Hiệu chỉnh lần dùng (prototype HM-SCR-13 · s13-edit, popup HM-POP-03). Hiệu chỉnh tạo một sự kiện MỚI, bản gốc và dấu vết được giữ.
+// Hiệu chỉnh lần dùng (prototype HM-SCR-13 · s13-edit, popup HM-POP-03).
 export type AmendStatus = 'CONFIRMED' | 'RETRACTED';
 
 export const AMEND_STATUS_OPTIONS: { value: AmendStatus; label: string }[] = [
@@ -32,7 +32,6 @@ export const validateAmendReason = (v: string) => {
 export const reportedAtFor = (occ: Pick<DoseOccurrenceDto, 'scheduled_at'>, time: string, tz: string) =>
   zonedDateTimeToIso(dateInZone(occ.scheduled_at, tz), time.trim(), tz);
 
-/** Thời điểm tự báo không được ở tương lai. Trả về message lỗi hoặc null. */
 export const validateReportedNotFuture = (occ: Pick<DoseOccurrenceDto, 'scheduled_at'>, time: string, tz: string, now = Date.now()) =>
   new Date(reportedAtFor(occ, time, tz)).getTime() > now ? 'Thời điểm tự báo không được ở tương lai' : null;
 
@@ -51,7 +50,6 @@ export function buildAmendRequest(occ: DoseOccurrenceDto, draft: AmendDraft, tz:
   return { type: 'AMEND_TAKEN', expected_version: occ.version, reported_taken_at: reportedAtFor(occ, draft.time, tz), reason: draft.reason.trim() };
 }
 
-/** Khóa nội dung lệnh: đổi nội dung thì phải dùng Idempotency-Key mới (cùng khóa + nội dung khác bị OPERATION_KEY_REUSED). */
 export const amendSignature = (req: DoseEventRequest) => JSON.stringify([req.type, req.expected_version, req.reported_taken_at ?? null, req.reason ?? null]);
 
 /** Dòng \"Trước\" và \"Sau\" của popup HM-POP-03. */

@@ -1,20 +1,17 @@
 import type { PermissionState, PlannedReminder, ReminderPayload } from '../types';
 
-/**
- * Cổng tới thông báo của thiết bị. Lời nhắc là thông báo cục bộ đặt trên chính thiết bị này (không phụ thuộc backend).
- * Tách thành cổng để logic lập kế hoạch kiểm thử được mà không cần máy thật.
- */
+/** Cổng tới thông báo của thiết bị. */
 export interface NotificationPort {
   deviceName(): string;
   getPermission(): Promise<PermissionState>;
   /** Hiện hộp thoại xin quyền của hệ điều hành (chỉ hiện được nếu chưa bị từ chối hẳn). */
   requestPermission(): Promise<PermissionState>;
-  /** Thay toàn bộ lời nhắc HealMata đã đặt bằng danh sách mới. Trả về số lời nhắc đã đặt. */
+  /** Thay toàn bộ lời nhắc HealMata đã đặt bằng danh sách mới. */
   replaceAll(items: PlannedReminder[], content: { title: string; body: string }): Promise<number>;
   cancelAll(): Promise<void>;
   /** Số thông báo HealMata thực sự đang chờ trên thiết bị. */
   countScheduled(): Promise<number>;
-  /** Gọi handler khi người dùng mở một thông báo (kể cả thông báo đã mở app từ trạng thái tắt). Trả về hàm hủy đăng ký. */
+  /** Gọi handler khi người dùng mở một thông báo (kể cả thông báo đã mở app từ trạng thái tắt). */
   onOpen(handler: (payload: ReminderPayload) => void): () => void;
 }
 

@@ -12,7 +12,7 @@ import { answerSummaryRows, recordTitle, recordValueText, sourceLabel, toHealthE
 
 type Props = NativeStackScreenProps<AppStackParamList, 'HealthDetail'>;
 
-/** Chi tiết và nguồn (prototype HM-SCR-29). Số đo có thể hiệu chỉnh; lượt AI hỏi đáp hiện các câu trả lời. */
+/** Chi tiết và nguồn (prototype HM-SCR-29). */
 export function HealthDetailScreen({ navigation, route }: Props) {
   const { recordId } = route.params;
   const profile = useActiveProfile();

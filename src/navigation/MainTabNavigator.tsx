@@ -10,7 +10,6 @@ import { TodayScreen } from '../features/home';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-// Hồ sơ được chia sẻ: tab Thuốc cần quyền xem lịch thuốc, tab Sức khỏe cần quyền xem sức khỏe.
 const GuardedMedicationScreen = withAccess(MedicationScreen, 'canViewSchedule', 'Thuốc của tôi');
 const GuardedHealthScreen = withAccess(HealthScreen, 'canViewHealth', 'Lịch sử sức khỏe');
 
@@ -18,7 +17,7 @@ export function MainTabNavigator() {
   return (
     <Tab.Navigator
       initialRouteName="Today"
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, animation: 'none' }}
       tabBar={({ state, navigation }) => (
         <AppTabBar
           activeRoute={state.routeNames[state.index] as keyof MainTabParamList}

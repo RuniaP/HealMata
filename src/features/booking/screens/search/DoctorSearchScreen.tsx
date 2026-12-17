@@ -11,7 +11,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'DoctorSearch'>;
 
-/** Chọn bác sĩ (prototype HM-SCR-49): tìm theo tên hoặc chuyên khoa. Không có kết quả thì không tự chọn thay bác sĩ. */
+/** Chọn bác sĩ (prototype HM-SCR-49): tìm theo tên hoặc chuyên khoa. */
 export function DoctorSearchScreen({ navigation }: Props) {
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');

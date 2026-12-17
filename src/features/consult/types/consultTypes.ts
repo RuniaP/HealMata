@@ -1,9 +1,7 @@
-// Chuẩn bị, tham gia và tài liệu buổi tư vấn (prototype Flow 16). Backend CHƯA có hợp đồng này; xem docs/consult-api-assumptions.md.
-// Packet, quyền tham gia, kết nối, xác nhận dịch vụ và tài liệu là các lớp riêng. Phiên gọi hình được mô phỏng.
+// Chuẩn bị, tham gia và tài liệu buổi tư vấn (prototype Flow 16).
 
 export type PacketScope = 'MEDICINE' | 'HEALTH' | 'REPORT';
 
-/** Dữ liệu chia sẻ cho MỘT lịch tư vấn (không phải quyền dài hạn). Mỗi lần chia sẻ hoặc thu hồi tăng `version`. */
 export type PacketDto = {
   booking_id: string;
   shared: boolean;
@@ -23,7 +21,7 @@ export type SessionDto = {
   status: SessionStatus;
   joined_at: string | null;
   ended_at: string | null;
-  /** Bác sĩ đã xác nhận dịch vụ hoàn tất. Tách riêng với kết thúc kết nối và công bố tài liệu. */
+  /** Bác sĩ đã xác nhận dịch vụ hoàn tất. */
   service_confirmed: boolean;
 };
 

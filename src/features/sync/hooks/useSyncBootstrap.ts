@@ -6,10 +6,7 @@ import { useSyncStore } from '../stores/syncStore';
 
 const PROBE_INTERVAL_MS = 15000;
 
-/**
- * Chạy một lần trong app đã đăng nhập: nạp thao tác chờ của tài khoản, và tự đồng bộ khi
- * mở app, khi app quay lại từ nền, và khi có mạng trở lại (kiểm tra định kỳ khi đang offline).
- */
+/** Chạy một lần trong app đã đăng nhập: nạp thao tác chờ của tài khoản, và tự đồng bộ khi mở app, khi app quay lại từ nền, và khi có mạng trở lại (kiểm tra định kỳ khi đang offline). */
 export function useSyncBootstrap() {
   const accountId = useAuthStore((s) => s.currentUser?.accountId);
 

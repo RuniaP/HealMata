@@ -4,7 +4,7 @@ import { colors, spacing, typography } from '../../../theme';
 
 type Props = { title: string; values: (number | null)[]; max: number; firstLabel: string; lastLabel: string; unit?: string };
 
-/** Biểu đồ cột đơn giản theo ngày. Ngày không có dữ liệu để trống (không vẽ 0), giữ ý nghĩa "thiếu dữ liệu". */
+/** Biểu đồ cột đơn giản theo ngày. */
 export function ReportBarChart({ title, values, max, firstLabel, lastLabel, unit }: Props) {
   const filled = values.filter((v) => v !== null).length;
   return (

@@ -27,7 +27,7 @@ export const NEED_CONNECTION_NOTE = 'Thao tác này chưa được gửi. Bản 
 export type CaseForm = { category: CaseCategory; reference: string; description: string; attachment: string; consent: boolean };
 export type CaseFormErrors = Partial<Record<'description' | 'reference' | 'attachment' | 'consent', string>>;
 
-/** Kiểm tra biểu mẫu gửi phản ánh. Mô tả và xác nhận bắt buộc; mã tham chiếu và tên tệp là tùy chọn. */
+/** Kiểm tra biểu mẫu gửi phản ánh. */
 export function validateCaseForm(f: CaseForm): CaseFormErrors | null {
   const e: CaseFormErrors = {};
   if (!f.description.trim()) e.description = 'Vui lòng mô tả sự việc';
@@ -38,7 +38,7 @@ export function validateCaseForm(f: CaseForm): CaseFormErrors | null {
   return Object.keys(e).length ? e : null;
 }
 
-/** Bổ sung và kháng nghị dùng chung quy tắc: không rỗng, tối đa 2000 ký tự. Trả thông báo lỗi hoặc null. */
+/** Bổ sung và kháng nghị dùng chung quy tắc: không rỗng, tối đa 2000 ký tự. */
 export function validateFreeText(text: string, emptyMessage: string): string | null {
   if (!text.trim()) return emptyMessage;
   if (text.length > MAX_TEXT_LENGTH) return `Tối đa ${MAX_TEXT_LENGTH} ký tự`;

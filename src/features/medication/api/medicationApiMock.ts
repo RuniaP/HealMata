@@ -4,8 +4,7 @@ import type { DoseHistoryItem, ScheduleDto } from '../types';
 import type { MedicationApi } from './medicationApi';
 import { addDaysTo, dateString, mockState, nextId, occurrencesFor, parseOccurrenceId } from './mockDb';
 
-// API giả lập có cùng hình dạng với Backend Handoff. Quy ước test: tên thuốc chứa "network" → lỗi mạng,
-// "timeout" → quá thời gian, "conflict" → 409 VERSION_CONFLICT.
+// API giả lập có cùng hình dạng với Backend Handoff.
 const wait = (ms = 350) => new Promise<void>((r) => setTimeout(r, ms));
 
 function failForName(name: string | undefined) {

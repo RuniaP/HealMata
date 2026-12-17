@@ -4,7 +4,6 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 
 // Khung chung của màn hình: thanh hồ sơ ("Đổi hồ sơ") hiện MẶC ĐỊNH ở mọi màn, giống nút quay lại (prototype).
-// Kiểm tra cấu trúc nguồn + nạp module thật (bắt vòng phụ thuộc khi ScreenContainer dùng thanh hồ sơ).
 const out: string[] = [];
 const test = async (n: string, f: () => Promise<void> | void) => {
   try { await f(); out.push('PASS  ' + n); } catch (e) { out.push('FAIL  ' + n + ' -> ' + (e as Error).message); }

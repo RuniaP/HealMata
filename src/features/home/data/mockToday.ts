@@ -1,4 +1,4 @@
-// Dữ liệu mẫu của prototype cho màn Hôm nay. TODO: thay bằng API khi backend có endpoint lịch thuốc/sức khỏe.
+// Dữ liệu mẫu của prototype cho màn Hôm nay.
 export type TodayDose = {
   id: string;
   name: string;

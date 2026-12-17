@@ -6,7 +6,7 @@ import { reportService } from './services/reportService';
 import type { ReportDto } from './types';
 import { rangeFor } from './utils/reportPeriods';
 
-/** Phân tích (chưa lưu) của kỳ `days` ngày kết thúc hôm nay, cho hồ sơ đang xem. Tải lại mỗi khi vào màn hoặc đổi kỳ. */
+/** Phân tích (chưa lưu) của kỳ `days` ngày kết thúc hôm nay, cho hồ sơ đang xem. */
 export function useReportPreview(days: number) {
   const profile = useActiveProfile();
   const profileId = profile?.profileId ?? null;

@@ -159,7 +159,6 @@ const rig = () => {
 
   await test('tích hợp (mock): xung đột khi dữ liệu nguồn đã đổi; thao tác tài khoản khác không hiện; bỏ phần chưa gửi', async () => {
     const u = useAuthStore.getState().currentUser!; const P = u.activeProfileId!;
-    // hôm nay đã có ghi nhận ở bước trước nên dùng lần dùng của hôm qua
     const today = new Date(Date.now() + 7 * 3600 * 1000 - 86400000).toISOString().slice(0, 10);
     const occ = (await todayApiMock.getToday(P, today)).occurrences[0]; const d0 = await medicationApiMock.getDoseOccurrence(P, occ.occurrence_id);
     useConnectivityStore.getState().setSimulatedOffline(true);

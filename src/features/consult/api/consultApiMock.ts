@@ -69,7 +69,7 @@ const docOf = (id: string): ConsultDocumentDto => {
 
 export const consultApiMock: ConsultApi = {
   getPacket: async (id) => clone(packetOf(id)),
-  // Chia sẻ: chỉ lịch đã xác nhận và phiên chưa kết thúc. Mỗi lần chia sẻ tạo phiên bản mới thay phạm vi cũ.
+  // Chia sẻ: chỉ lịch đã xác nhận và phiên chưa kết thúc.
   sharePacket: async (id, body, key) =>
     remembered(key, () => {
       const b = bookingOf(id);
@@ -91,7 +91,6 @@ export const consultApiMock: ConsultApi = {
       return clone(p);
     }),
   getSession: async (id) => clone(sessionOf(id)),
-  // Tham gia cần lịch đã xác nhận. Tham gia lại phiên đang gián đoạn là nối lại cùng phiên.
   joinSession: async (id, key) =>
     remembered(key, () => {
       const b = bookingOf(id);

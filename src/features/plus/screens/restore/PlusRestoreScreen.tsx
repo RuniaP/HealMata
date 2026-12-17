@@ -13,10 +13,7 @@ import { toPlusErrorMessage } from '../../utils/plusErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'PlusRestore'>;
 
-/**
- * Khôi phục giao dịch (prototype HM-SCR-36 · Restore): chỉ khôi phục giao dịch gắn với tài khoản cửa hàng và tài khoản HealMata tương ứng.
- * Server kiểm tra giao dịch; app không tự cấp quyền lợi.
- */
+/** Khôi phục giao dịch (prototype HM-SCR-36 · Restore): chỉ khôi phục giao dịch gắn với tài khoản cửa hàng và tài khoản HealMata tương ứng. */
 export function PlusRestoreScreen({ navigation }: Props) {
   const simulate = canSimulateStore();
   const [receipt, setReceipt] = useState(simulate ? 'STORE-DEMO-001' : '');

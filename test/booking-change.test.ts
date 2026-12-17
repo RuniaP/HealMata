@@ -54,7 +54,6 @@ const change = (o: Partial<{ date: string; slot: string; reason: string; confirm
     assert.deepEqual(r, r2); assert.equal((await bookingApiMock.getBooking(b.booking_id)).version, 2); // gửi lại cùng khóa: không đổi lần hai
     const slots = (await bookingApiMock.listSlots('dr_cindy', '2026-11-21')).items; assert.deepEqual(slots.map((s) => s.available), [true, false, true]); // 09:00 nhả, 14:30 bị chiếm
     assert.equal((await bookingApiMock.listBookings()).items.length, 1); // vẫn một lịch
-    // đổi sang ngày khác
     const r3 = await bookingApiMock.reschedule(b.booking_id, change({ date: '2026-11-22', slot: '16:00', expected_version: 2 }), key()); assert.deepEqual([r3.date, r3.slot, r3.version], ['2026-11-22', '16:00', 3]);
   });
 

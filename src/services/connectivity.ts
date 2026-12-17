@@ -5,12 +5,11 @@ import { apiClient } from './apiClient';
 type ConnectivityState = {
   /** Kết nối theo kết quả gọi mạng gần nhất (mặc định coi là có mạng). */
   online: boolean;
-  /** Giả lập offline để thử trong bản mock (chỉ bật được khi chạy dev). */
   simulatedOffline: boolean;
   setOnline: (online: boolean) => void;
   setSimulatedOffline: (v: boolean) => void;
   isOffline: () => boolean;
-  /** Kiểm tra lại kết nối: gọi nhẹ tới server (backend thật), hoặc theo trạng thái giả lập (mock). Trả về có mạng hay không. */
+  /** Kiểm tra lại kết nối: gọi nhẹ tới server (backend thật), hoặc theo trạng thái giả lập (mock). */
   probe: () => Promise<boolean>;
 };
 

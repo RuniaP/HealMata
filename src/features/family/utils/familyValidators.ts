@@ -9,7 +9,6 @@ export const validateRecipientName = (v: string) => {
 
 export const validateShareScopes = (s: AccessScopes) => (hasAnyDataScope(s) ? null : 'Hãy chọn ít nhất một dữ liệu để chia sẻ.');
 
-/** Giảm quyền: phải bỏ ít nhất một quyền, và không bỏ hết (muốn dừng hoàn toàn thì dùng "Ngừng toàn bộ chia sẻ"). */
 export function validateReduce(current: AccessScopes, next: AccessScopes): string | null {
   const keys = Object.keys(current) as (keyof AccessScopes)[];
   if (keys.some((k) => next[k] && !current[k])) return 'Tăng quyền cần một lần đồng ý mới.';
@@ -18,6 +17,6 @@ export function validateReduce(current: AccessScopes, next: AccessScopes): strin
   return null;
 }
 
-/** Không mời chính tài khoản của mình (so sánh không phân biệt hoa thường). Trả về message lỗi hoặc null. */
+/** Không mời chính tài khoản của mình (so sánh không phân biệt hoa thường). */
 export const validateNotSelf = (recipientEmail: string, ownEmail: string | null | undefined) =>
   ownEmail && recipientEmail.trim().toLowerCase() === ownEmail.trim().toLowerCase() ? 'Bạn không thể mời chính mình.' : null;

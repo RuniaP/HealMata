@@ -11,7 +11,7 @@ import { syncSharedProfiles } from '../../../family/services/sharedProfileSync';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ProfileSelect'>;
 
-/** Chọn hồ sơ (prototype HM-SCR-05 "Bạn đang xem ai?"). Chọn xong quay về Hôm nay của hồ sơ đó. */
+/** Chọn hồ sơ (prototype HM-SCR-05 "Bạn đang xem ai?"). */
 export function ProfileSelectScreen({ navigation }: Props) {
   const user = useCurrentUser();
   const profiles = useProfiles();
@@ -19,7 +19,7 @@ export function ProfileSelectScreen({ navigation }: Props) {
   const setActiveProfile = useAuthStore((s) => s.setActiveProfile);
   const [sharedError, setSharedError] = useState(false);
 
-  // Tải lại các hồ sơ được chia sẻ (quyền có thể đã đổi). Lỗi thì vẫn dùng được hồ sơ của mình.
+  // Tải lại các hồ sơ được chia sẻ (quyền có thể đã đổi).
   useFocusEffect(
     useCallback(() => {
       setSharedError(false);

@@ -6,7 +6,7 @@ import type { CareTaskDto } from '../types';
 
 type Props = { status: 'loading' | 'ready' | 'error'; task: CareTaskDto | null; error: string | null; onRetry: () => void };
 
-/** Đang tải hoặc lỗi khi chưa có việc. Trả về null khi đã có dữ liệu (màn hình tự hiển thị). */
+/** Đang tải hoặc lỗi khi chưa có việc. */
 export function CareTaskState({ status, task, error, onRetry }: Props) {
   if (task) return null;
   if (status === 'error') {

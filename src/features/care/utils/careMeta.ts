@@ -9,7 +9,6 @@ export const CARE_STATUS_LABEL: Record<CareTaskStatus, string> = {
   CANCELLED: 'Đã hủy',
 };
 
-/** Trạng thái cần chú ý (màu cảnh báo): chờ nhận, cần phân công lại. */
 export const isAttention = (s: CareTaskStatus) => s === 'PENDING_ACCEPT' || s === 'NEEDS_REASSIGN';
 export const isTerminal = (s: CareTaskStatus) => s === 'COMPLETED' || s === 'CANCELLED';
 

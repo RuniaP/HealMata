@@ -9,10 +9,7 @@ import { useCheckinDraftStore } from '../stores';
 import { toHealthErrorMessage } from '../utils';
 import { useCheckinSession } from './useCheckinSession';
 
-/**
- * Lưu lượt hỏi đáp. Lỗi mạng/timeout nghĩa là CHƯA RÕ kết quả: nháp chuyển sang 'pending' và người dùng bấm "Kiểm tra kết quả"
- * (gửi lại cùng khóa nên không bị ghi trùng). Lỗi khác thì giữ nguyên nháp để sửa rồi lưu lại.
- */
+/** Lưu lượt hỏi đáp. */
 export function useCheckinSave() {
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   const profile = useActiveProfile();
@@ -34,7 +31,6 @@ export function useCheckinSave() {
         navigation.navigate('MainTabs', { screen: 'Health' });
         return;
       }
-      // Hồ sơ của mình: mất mạng thì lưu trên máy chờ đồng bộ (client_entry_id và Idempotency-Key là entryId nên không ghi trùng).
       const request = buildCheckinRequest(profile.timezone, draft);
       const r = await queuedWrite(
         { id: draft.entryId, profileId: profile.profileId, kind: 'HEALTH_RECORD', dedupeKey: `checkin:${draft.entryId}`, payload: { request } },

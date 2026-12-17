@@ -42,7 +42,6 @@ export function simulatePublishDocument(bookingId: string): void {
   if (d.status === 'PUBLISHED') return;
   Object.assign(d, { status: 'PUBLISHED', version: 1, title: 'Tóm tắt buổi tư vấn', body: SAMPLE_BODY, published_at: new Date(bookingMock.now()).toISOString() });
 }
-/** Hiệu chỉnh tài liệu đã công bố: bảo lưu phiên bản trước (cần lý do ở phía bác sĩ). */
 export function simulateAmendDocument(bookingId: string): void {
   const d = doc(bookingId);
   if (d.status !== 'PUBLISHED') return;

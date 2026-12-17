@@ -1,6 +1,5 @@
 import type { DoseEventDto, DoseOccurrenceDto, ScheduleDto } from '../types';
 
-// Cơ sở dữ liệu giả lập trong bộ nhớ cho Thuốc và Hôm nay (khớp nhau). Mất khi khởi động lại app.
 export const MOCK_PROFILE_ID = 'pr_test_mai';
 const TZ_OFFSET_HOURS: Record<string, number> = { 'Asia/Ho_Chi_Minh': 7, 'Asia/Singapore': 8 };
 export const pad = (n: number) => String(n).padStart(2, '0');
@@ -51,7 +50,6 @@ export const mockState = {
       effective_at: `${addDays(today, -7)}T00:00:00Z`,
     },
     {
-      // Hồ sơ người thân (Dì Hoa): hiện khi bạn được chia sẻ (Flow 05–06) để thử Hôm nay của người thân.
       schedule_id: 'sch_test_0003',
       profile_id: 'pr_hoa',
       medication_name: 'Thuốc huyết áp',

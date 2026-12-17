@@ -13,7 +13,7 @@ import { toCareErrorMessage } from '../../utils/careErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareWorkList'>;
 
-/** Việc chăm sóc (prototype HM-SCR-40): các việc đang theo dõi của hồ sơ đang xem. Chủ hồ sơ tạo việc và mời người nhận. */
+/** Việc chăm sóc (prototype HM-SCR-40): các việc đang theo dõi của hồ sơ đang xem. */
 export function CareWorkListScreen({ navigation }: Props) {
   const profile = useActiveProfile();
   const access = useSubjectAccess();

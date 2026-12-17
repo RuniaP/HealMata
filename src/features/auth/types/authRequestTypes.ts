@@ -1,4 +1,4 @@
-// Request body theo Backend Handoff (snake_case). Tên trường chi tiết là ĐỀ XUẤT, backend chưa khóa hợp đồng.
+// Request body theo Backend Handoff (snake_case).
 export type LoginRequest = { email: string; password: string };
 
 export type RegistrationRequest = {

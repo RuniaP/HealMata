@@ -12,7 +12,7 @@ import { dataScopeText, toFamilyErrorMessage } from '../../utils';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'FamilyInviteReview'>;
 
-/** Xem lại lời mời (prototype HM-SCR-07 review). Lời mời chưa active thì chưa mở dữ liệu. */
+/** Xem lại lời mời (prototype HM-SCR-07 review). */
 export function InviteReviewScreen({ navigation, route }: Props) {
   const { draft } = route.params;
   const profile = useActiveProfile();

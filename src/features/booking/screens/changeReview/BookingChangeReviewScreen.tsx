@@ -13,7 +13,7 @@ import { toBookingErrorMessage } from '../../utils/bookingErrors';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'BookingChangeReview'>;
 
-/** Xem lại thay đổi (prototype HM-SCR-52 · Change): lịch cũ → lịch mới. Lịch hiện hành chỉ đổi khi server chấp nhận. */
+/** Xem lại thay đổi (prototype HM-SCR-52 · Change): lịch cũ → lịch mới. */
 export function BookingChangeReviewScreen({ navigation, route }: Props) {
   const { bookingId, date, slot, reason } = route.params;
   const loader = useCallback(async () => {

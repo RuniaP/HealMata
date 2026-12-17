@@ -9,7 +9,6 @@ export const profileFromDto = (p: ProfileDto): AuthProfile => ({
 /** Dựng user của app từ GET /session và GET /profiles (hoặc response đăng nhập). */
 export function buildUser(session: SessionResponse, profiles: ProfileDto[], preferredProfileId?: string | null): AuthUser {
   const list = profiles.map(profileFromDto);
-  // Hồ sơ đầu tiên là hồ sơ của chính tài khoản; hồ sơ đang dùng là lựa chọn đã nhớ nếu còn hợp lệ.
   const active = list.find((p) => p.profileId === preferredProfileId) ?? list[0] ?? null;
   return {
     accountId: session.account.account_id,

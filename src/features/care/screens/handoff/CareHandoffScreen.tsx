@@ -15,7 +15,6 @@ import { validateCareNote, validateHandoffRecipient } from '../../utils/careVali
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareHandoff'>;
 
-/** Bàn giao việc (prototype HM-SCR-45): người hiện hành mời một người khác còn đủ quyền; người mới cần chấp nhận. */
 export function CareHandoffScreen({ navigation, route }: Props) {
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, setActionError, run, profileId } = useCareTask(taskId);

@@ -4,10 +4,7 @@ import type { CreateHealthRecordRequest, HealthRecordDto } from '../types';
 import type { CheckinDraft } from '../stores';
 import { QUESTIONNAIRE_VERSION } from '../utils/healthMeta';
 
-/**
- * Lưu một lượt AI hỏi thăm. Idempotency-Key và client_entry_id đều là entryId nên gửi lại sau khi "chưa rõ kết quả"
- * không tạo bản ghi thứ hai (prototype: _requestKey = entryId).
- */
+/** Lưu một lượt AI hỏi thăm. */
 export function buildCheckinRequest(timeZone: string, draft: CheckinDraft): CreateHealthRecordRequest {
   return {
     kind: 'CHECKIN',

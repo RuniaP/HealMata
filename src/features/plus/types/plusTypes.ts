@@ -1,4 +1,4 @@
-// Family Plus và khôi phục gói (prototype Flow 13). Backend chưa có hợp đồng: xem docs/plus-api-assumptions.md.
+// Family Plus và khôi phục gói (prototype Flow 13).
 
 export type PlusStatus = 'INACTIVE' | 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'REFUNDED';
 
@@ -19,7 +19,6 @@ export type EntitlementDto = {
 export type PurchaseRequest = { store_receipt: string };
 export type RestoreRequest = {
   store_receipt: string;
-  /** Chỉ bản giả lập: kết quả cửa hàng để thử. Backend thật bỏ qua. */
   simulated_store_result?: StoreResult;
 };
 export type StoreResult = 'found' | 'missing' | 'revoked';

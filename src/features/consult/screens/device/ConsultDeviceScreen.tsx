@@ -16,7 +16,7 @@ import { DEVICE_SIM_NOTE, NEED_CONFIRMED_NOTE, deviceRows } from '../../utils/co
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ConsultDevice'>;
 
-/** Kiểm tra thiết bị (prototype HM-SCR-60). Micro và camera chỉ là mô phỏng; tham gia cần lịch đã xác nhận và có mạng. */
+/** Kiểm tra thiết bị (prototype HM-SCR-60). */
 export function ConsultDeviceScreen({ navigation, route }: Props) {
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
@@ -37,7 +37,7 @@ export function ConsultDeviceScreen({ navigation, route }: Props) {
   const onJoin = async () => {
     if (!b || busy) return;
     if (b.status !== 'CONFIRMED') return setActionError(NEED_CONFIRMED_NOTE);
-    if (useConnectivityStore.getState().isOffline()) return setNeedConnection(true); // popup "Cần kết nối để tiếp tục"
+    if (useConnectivityStore.getState().isOffline()) return setNeedConnection(true);
     keyRef.current ??= createIdempotencyKey(); // lỗi mạng khi tham gia: bấm lại dùng cùng khóa
     setBusy(true);
     setActionError(null);

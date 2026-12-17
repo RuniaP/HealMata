@@ -29,7 +29,7 @@ import {
 type Props = NativeStackScreenProps<AppStackParamList, 'DoseAmend'>;
 const FIELDS = ['time', 'reason'] as const;
 
-/** Hiệu chỉnh lần dùng (prototype HM-SCR-13 · s13-edit). Xem lại bằng popup HM-POP-03 rồi lưu thành một sự kiện mới. */
+/** Hiệu chỉnh lần dùng (prototype HM-SCR-13 · s13-edit). */
 export function DoseAmendScreen({ navigation, route }: Props) {
   const { occurrenceId } = route.params;
   const profile = useActiveProfile();

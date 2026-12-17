@@ -71,7 +71,7 @@ export type AppStackParamList = {
   ConsultCall: { bookingId: string };
   ConsultAfter: { bookingId: string };
   ConsultDocument: { bookingId: string };
-  /** Phản ánh, hỗ trợ và kháng nghị (Flow 17). `reference` và `category` điền sẵn biểu mẫu từ nơi gọi. */
+  /** Phản ánh, hỗ trợ và kháng nghị (Flow 17). */
   SupportCreate: { reference?: string; category?: 'TECHNICAL' | 'PAYMENT' | 'CLINICAL' | 'PRIVACY' } | undefined;
   SupportCases: undefined;
   SupportCaseDetail: { caseId: string };

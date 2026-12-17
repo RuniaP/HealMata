@@ -1,5 +1,4 @@
-// Flow 05–07 (Gia đình và Quyền) thuộc Đợt 2 của Backend Handoff, CHƯA có hợp đồng API. Toàn bộ DTO là GIẢ ĐỊNH theo mô hình khái niệm
-// của handoff: Invitation, Connection, AccessGrant, AccessGrantRevision, Revocation, AuditEvent. Quyền A → B độc lập với B → A.
+// Flow 05–07 (Gia đình và Quyền) thuộc Đợt 2 của Backend Handoff, CHƯA có hợp đồng API.
 export type ScopeKey = 'schedule' | 'medicine' | 'health' | 'write' | 'edit';
 export type AccessScopes = Record<ScopeKey, boolean>;
 export type Direction = 'OUTGOING' | 'INCOMING';

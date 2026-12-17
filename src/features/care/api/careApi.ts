@@ -10,10 +10,7 @@ import type {
   ReassignRequest,
 } from '../types';
 
-/**
- * Việc chăm sóc và bàn giao. Backend CHƯA có hợp đồng này; đây là giả định (xem docs/care-api-assumptions.md).
- * Lệnh ghi cần Bearer, Idempotency-Key và expected_version (OCC), giống Flow 02.
- */
+/** Việc chăm sóc và bàn giao. */
 export type CareApi = {
   listTasks: (profileId: string) => Promise<CareTaskListResponse>;
   getTask: (profileId: string, taskId: string) => Promise<CareTaskDto>;

@@ -98,7 +98,7 @@ const book = async (o: Partial<HoldRequest> = {}, result: 'confirmed' | 'pending
     assert.deepEqual([l.status, l.ended_at, l.service_confirmed], ['ENDED', '2026-11-20T01:10:00.000Z', false]); assert.deepEqual(l2.status, 'ENDED'); // rời hai lần không lỗi
     await rejects(consultApiMock.joinSession(id, key()), 'RESOURCE_STATE_CONFLICT');
     await rejects(consultApiMock.reconnectSession(id), 'RESOURCE_STATE_CONFLICT');
-    setup(); const pend = await book({ slot: '14:30' }, 'pending'); await rejects(consultApiMock.joinSession(pend.booking_id, key()), 'RESOURCE_STATE_CONFLICT'); // cần lịch đã xác nhận
+    setup(); const pend = await book({ slot: '14:30' }, 'pending'); await rejects(consultApiMock.joinSession(pend.booking_id, key()), 'RESOURCE_STATE_CONFLICT');
     await rejects(consultApiMock.getSession('HM-0000-000'), 'RESOURCE_NOT_FOUND');
   });
 
@@ -135,7 +135,7 @@ const book = async (o: Partial<HoldRequest> = {}, result: 'confirmed' | 'pending
     const pub = { booking_id: 'x', status: 'PUBLISHED' as const, version: 1, title: 't', body: 'b', author_name: 'a', published_at: null, previous_versions: 0 };
     assert.deepEqual(sessionRows({ ...s, status: 'ENDED' }, { ...pub, status: 'NOT_PUBLISHED' }), [['Kết nối', 'Đã kết thúc'], ['Dịch vụ', 'Đang chờ xác nhận'], ['Tài liệu', 'Chưa công bố']]);
     assert.deepEqual(sessionRows({ ...s, status: 'ENDED', service_confirmed: true }, pub), [['Kết nối', 'Đã kết thúc'], ['Dịch vụ', 'Đã xác nhận hoàn tất'], ['Tài liệu', 'Đã công bố']]);
-    assert.equal(ownsPatientProfile([{ profileId: 'p1' }], 'p1'), true); assert.equal(ownsPatientProfile([{ profileId: 'p1', access: { grantId: 'g' } }], 'p1'), false); // hồ sơ được chia sẻ cho mình không phải hồ sơ của mình
+    assert.equal(ownsPatientProfile([{ profileId: 'p1' }], 'p1'), true); assert.equal(ownsPatientProfile([{ profileId: 'p1', access: { grantId: 'g' } }], 'p1'), false);
     assert.equal(ownsPatientProfile([{ profileId: 'p1' }], 'p9'), false); assert.equal(ownsPatientProfile([], undefined), true);
     assert.match(toConsultErrorMessage(new ApiError('VERSION_CONFLICT', 409)), /cập nhật ở nơi khác/); assert.match(toConsultErrorMessage(new ApiError('VALIDATION_FAILED', 422)), /ít nhất một nhóm/);
     assert.match(toConsultErrorMessage(new ApiError('ACCESS_DENIED', 403)), /chủ hồ sơ/); assert.match(toConsultErrorMessage(new ApiError('SLOT_UNAVAILABLE', 409)), /khung giờ/i);

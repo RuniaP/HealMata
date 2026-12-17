@@ -9,7 +9,7 @@ const isRealDate = (v: string) => {
 /** Tối đa 366 ngày mỗi lần xuất để tệp và thời gian tạo không quá lớn. */
 export const MAX_EXPORT_DAYS = 366;
 
-/** Khoảng ngày xuất hợp lệ: đúng định dạng, đến ngày không trước từ ngày, tối đa MAX_EXPORT_DAYS. Trả về lỗi theo từng ô, hoặc null. */
+/** Khoảng ngày xuất hợp lệ: đúng định dạng, đến ngày không trước từ ngày, tối đa MAX_EXPORT_DAYS. */
 export function validateExportRange(from: string, to: string): { from?: string; to?: string } | null {
   const f = from.trim();
   const t = to.trim();

@@ -43,7 +43,7 @@ const sc = (o: Record<string, boolean> = {}) => ({ schedule: true, medicine: tru
     const cands = (await careApiMock.listCandidates(P)).items; assert.deepEqual(cands, [{ id: 'grant:gr_minh', name: 'Minh' }]);
     const body = { title: 'Gọi hỏi thăm mẹ', note: 'Hỏi mẹ cần gì', due_at: '2026-11-21T09:00:00+07:00', invitee_id: 'grant:gr_minh' };
     await rejects(careApiMock.createTask(P, { ...body, title: ' ' }, key()), 'VALIDATION_FAILED');
-    await rejects(careApiMock.createTask(P, { ...body, invitee_id: 'grant:khong_co' }, key()), 'ACCESS_DENIED'); // không phải người được chia sẻ
+    await rejects(careApiMock.createTask(P, { ...body, invitee_id: 'grant:khong_co' }, key()), 'ACCESS_DENIED');
     await rejects(careApiMock.createTask(H, { ...body, invitee_id: '@me' }, key()), 'ACCESS_DENIED'); // hồ sơ được chia sẻ cho mình: không tạo được
     const a = await careApiMock.createTask(P, body, 'c-1'); const b = await careApiMock.createTask(P, body, 'c-1');
     assert.equal(a.task_id, b.task_id); assert.equal((await careApiMock.listTasks(P)).items.length, 1);
@@ -59,7 +59,6 @@ const sc = (o: Record<string, boolean> = {}) => ({ schedule: true, medicine: tru
     // người không liên quan hoặc chủ hồ sơ không nhận hộ được
     await rejects(careApiMock.acceptTask(P, t0.task_id, { expected_version: 1 }, key()), 'ACCESS_DENIED');
     await rejects(careApiMock.completeTask(P, t0.task_id, { expected_version: 1 }, key()), 'ACCESS_DENIED');
-    // Minh từ chối rồi nhận lại không được; chỉ mời lại bằng phân công lại
     simulateCare.inviteeAccepts(P, t0.task_id);
     let t = await careApiMock.getTask(P, t0.task_id); assert.deepEqual([t.status, t.version, t.assignee?.name], ['ACCEPTED', 2, 'Minh']);
     assert.deepEqual(t.allowed_actions, ['CANCEL']); assert.equal(t.history.at(-1)!.text, 'Minh nhận việc');
@@ -109,7 +108,7 @@ const sc = (o: Record<string, boolean> = {}) => ({ schedule: true, medicine: tru
     let t = await careApiMock.getTask(H, 'task_hoa_1'); assert.deepEqual([t.my_role, t.allowed_actions, t.owner.name, t.invited?.name], ['INVITEE', ['ACCEPT', 'DECLINE'], 'Dì Hoa', 'Mai']);
     assert.deepEqual((await careApiMock.listCandidates(H)).items.map((c) => c.name), ['Mai', 'Chị Lan']);
     t = await careApiMock.acceptTask(H, 'task_hoa_1', { expected_version: 1 }, 'a-1'); assert.deepEqual([t.status, t.my_role, t.allowed_actions], ['ACCEPTED', 'ASSIGNEE', ['COMPLETE', 'REQUEST_HANDOFF']]);
-    await rejects(careApiMock.cancelTask(H, 'task_hoa_1', { expected_version: t.version }, key()), 'ACCESS_DENIED'); // không phải chủ hồ sơ
+    await rejects(careApiMock.cancelTask(H, 'task_hoa_1', { expected_version: t.version }, key()), 'ACCESS_DENIED');
     t = await careApiMock.requestHandoff(H, 'task_hoa_1', { expected_version: t.version, recipient_id: 'grant:gr_lan_hoa', note: 'Nhờ chị Lan' }, key());
     assert.equal(t.handoff?.recipient.name, 'Chị Lan'); assert.deepEqual(t.allowed_actions, ['COMPLETE']); // đã có yêu cầu chờ: không gửi thêm
     simulateCare.recipientAcceptsHandoff(H, 'task_hoa_1'); t = await careApiMock.getTask(H, 'task_hoa_1');

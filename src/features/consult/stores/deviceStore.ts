@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-/** Micro và camera trong phiên mô phỏng (chỉ trên máy; ứng dụng không thu âm hoặc thu hình). Dùng chung giữa Kiểm tra thiết bị và Buổi tư vấn. */
+/** Micro và camera trong phiên mô phỏng (chỉ trên máy; ứng dụng không thu âm hoặc thu hình). */
 type DeviceState = { mic: boolean; camera: boolean; toggleMic: () => void; toggleCamera: () => void; reset: () => void };
 
 export const useConsultDeviceStore = create<DeviceState>((set) => ({

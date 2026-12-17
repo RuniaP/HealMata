@@ -119,10 +119,8 @@ const deps = {
     assert.equal((await syncService.list(u.accountId)).length, 0); assert.equal((await syncService.list('acc_khac')).length, 1); // chỉ bỏ phần của tài khoản này
     assert.deepEqual(await secureDeletionRequestStorage.load(), { requestId: 'DEL-001', receivedAt: dto.received_at });
     const st = useDeletionRequestStore.getState(); assert.equal(st.justRequested, true); assert.equal(st.request?.requestId, 'DEL-001');
-    // theo dõi sau khi phiên bị khóa: không cần đăng nhập
     await st.poll(); assert.deepEqual(useDeletionRequestStore.getState().status?.stores, { profile: true, health: false, files: false });
     await useDeletionRequestStore.getState().poll(); await useDeletionRequestStore.getState().poll(); assert.equal(useDeletionRequestStore.getState().status?.status, 'COMPLETE');
-    // mở lại app: nhớ được mã yêu cầu; ẩn thông báo thì xóa
     useDeletionRequestStore.setState({ request: null, status: null }); await useDeletionRequestStore.getState().load(); assert.equal(useDeletionRequestStore.getState().request?.requestId, 'DEL-001');
     await useDeletionRequestStore.getState().dismiss(); assert.equal(await secureDeletionRequestStorage.load(), null); assert.equal(useDeletionRequestStore.getState().request, null);
     await syncService.removeAll('acc_khac');

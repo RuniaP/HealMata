@@ -6,8 +6,7 @@ import type { CareAction, CarePerson, CareRole, CareTaskDto, CareVersioned, Crea
 import { isTerminal } from '../utils/careMeta';
 import type { CareApi } from './careApi';
 
-// Máy chủ giả lập cho việc chăm sóc. Người thao tác là tài khoản đang đăng nhập ("@me"); người nhận việc của hồ sơ mình là
-// người đang được chia sẻ (grant chiều đi); hồ sơ được chia sẻ cho mình (Dì Hoa) có thêm một người chăm sóc khác (Chị Lan).
+// Máy chủ giả lập cho việc chăm sóc.
 const ME = '@me';
 type Stored = Omit<CareTaskDto, 'my_role' | 'allowed_actions'>;
 type Extra = { id: string; name: string; active: boolean };
@@ -100,7 +99,6 @@ const stateOk: Record<Op, (t: Stored) => boolean> = {
   declineHandoff: (t) => t.status === 'ACCEPTED' && !!t.handoff,
   reassign: (t) => t.status === 'NEEDS_REASSIGN',
 };
-/** Lệnh cần người thao tác còn đủ điều kiện (grant còn hiệu lực). */
 const needsEligible: Record<Op, boolean> = { accept: true, decline: false, complete: false, cancel: false, handoff: true, acceptHandoff: true, declineHandoff: false, reassign: false };
 const ACTION: Record<Op, CareAction> = { accept: 'ACCEPT', decline: 'DECLINE', complete: 'COMPLETE', cancel: 'CANCEL', handoff: 'REQUEST_HANDOFF', acceptHandoff: 'ACCEPT_HANDOFF', declineHandoff: 'DECLINE_HANDOFF', reassign: 'REASSIGN' };
 
@@ -215,7 +213,6 @@ export function performAs(profileId: string, taskId: string, actor: CarePerson, 
   });
 }
 
-// Quyền kết thúc (thu hồi hoặc rời): việc của người đó cần phân công lại, yêu cầu bàn giao chờ bị hủy.
 familyMock.onGrantEnded = (g: AccessGrantDto) => {
   const pid = g.direction === 'OUTGOING' ? `grant:${g.grant_id}` : ME;
   for (const t of careMock.tasks) {

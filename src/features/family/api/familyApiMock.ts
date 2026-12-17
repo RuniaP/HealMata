@@ -3,7 +3,7 @@ import type { AccessGrantDto, InvitationDto } from '../types';
 import type { FamilyApi } from './familyApi';
 import { buildScopes, familyMock, nextFamilyId } from './mockDb';
 
-// API giả lập. Quy ước test: tên người nhận chứa "network"/"timeout" → lỗi mạng/quá thời gian, "conflict" → 409 VERSION_CONFLICT.
+// API giả lập.
 const wait = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms));
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const remembered = <T>(key: string | undefined, make: () => T): T => {
@@ -144,7 +144,6 @@ export const familyApiMock: FamilyApi = {
       const g = grant(id);
       if (g.version !== body.expected_version) throw new ApiError('VERSION_CONFLICT', 409);
       if (g.status !== 'ACTIVE') throw new ApiError('RESOURCE_STATE_CONFLICT', 409);
-      // Chỉ được bỏ quyền đang có; thêm quyền cần lời mời/đồng ý mới.
       for (const k of Object.keys(body.scopes) as (keyof typeof body.scopes)[]) if (body.scopes[k] && !g.scopes[k]) throw new ApiError('ACCESS_DENIED', 403);
       const next = { ...buildScopes(), ...body.scopes };
       if (!next.medicine && !next.health) { next.write = false; next.edit = false; }

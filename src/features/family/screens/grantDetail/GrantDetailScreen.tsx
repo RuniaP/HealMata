@@ -36,7 +36,7 @@ export function GrantDetailScreen({ navigation, route }: Props) {
       if (isOwner) await familyService.api.revokeGrant(g.grant_id, body, key.current);
       else await familyService.api.leaveGrant(g.grant_id, body, key.current);
       setConfirm(false);
-      // Ở lại màn này để thấy "Đã ngừng chia sẻ" (prototype: giao dịch xong về s17). Người nhận rời quyền thì hồ sơ này mất khỏi danh sách chia sẻ.
+      // Ở lại màn này để thấy "Đã ngừng chia sẻ" (prototype: giao dịch xong về s17).
       await syncSharedProfiles().catch(() => undefined);
       await reload();
     } catch (e) {

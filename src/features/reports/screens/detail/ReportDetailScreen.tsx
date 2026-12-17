@@ -11,7 +11,7 @@ import { R, periodLabel, rangeLabel } from '../../utils/reportText';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ReportDetail'>;
 
-/** Báo cáo (prototype HM-SCR-33): đang xử lý, sẵn sàng (nội dung đầy đủ), hoặc lỗi. Bản đã lưu giữ nguyên nội dung tại thời điểm tạo. */
+/** Báo cáo (prototype HM-SCR-33): đang xử lý, sẵn sàng (nội dung đầy đủ), hoặc lỗi. */
 export function ReportDetailScreen({ navigation, route }: Props) {
   const { reportId } = route.params;
   const { status, data: report, error, reload } = useSavedReport(reportId);

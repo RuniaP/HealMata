@@ -2,7 +2,7 @@ import { apiClient, type RequestOptions } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
 import type { AppealRequest, CaseDto, CreateCaseRequest, SupplementRequest } from '../types';
 
-/** Phản ánh, hỗ trợ và kháng nghị (Flow 17). Backend CHƯA có hợp đồng này; đây là giả định. Lệnh ghi có Idempotency-Key. */
+/** Phản ánh, hỗ trợ và kháng nghị (Flow 17). */
 export type SupportApi = {
   listCases: () => Promise<{ items: CaseDto[] }>;
   getCase: (caseId: string) => Promise<CaseDto>;

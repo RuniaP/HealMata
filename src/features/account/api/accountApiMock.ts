@@ -4,7 +4,7 @@ import type { AccountApi } from './accountApi';
 
 const ORDER: DeletionStoreKey[] = ['profile', 'health', 'files'];
 
-/** Trạng thái mock. Mỗi lần kiểm tra, bộ phận riêng tư (OPS-04 của prototype) xử lý thêm một kho dữ liệu. */
+/** Trạng thái mock. */
 export const accountMock = {
   jobs: new Map<string, DeletionRequestDto>(),
   byKey: new Map<string, string>(),

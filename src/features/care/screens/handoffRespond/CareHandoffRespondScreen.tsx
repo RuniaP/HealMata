@@ -12,7 +12,7 @@ import { can } from '../../utils/careMeta';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'CareHandoffRespond'>;
 
-/** Phản hồi bàn giao (prototype HM-SCR-46): người được mời nhận bàn giao chấp nhận hoặc từ chối. Chỉ có hiệu lực sau khi họ chấp nhận. */
+/** Phản hồi bàn giao (prototype HM-SCR-46): người được mời nhận bàn giao chấp nhận hoặc từ chối. */
 export function CareHandoffRespondScreen({ navigation, route }: Props) {
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, run, profileId } = useCareTask(taskId);

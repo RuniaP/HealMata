@@ -1,10 +1,7 @@
 import { ApiError } from '../../../services/apiClient';
 import { toMedicationErrorMessage } from '../../medication/utils/medicationErrors';
 
-/**
- * Thông báo lỗi cho Gia đình. Dùng chung quy tắc lỗi ghi (chưa rõ kết quả, xung đột phiên bản, thao tác không còn phù hợp),
- * thêm các mã riêng của lời mời (giả định, backend chưa có hợp đồng Flow 05).
- */
+/** Thông báo lỗi cho Gia đình. */
 export const toFamilyErrorMessage = (error: unknown, isWrite = false): string => {
   if (error instanceof ApiError) {
     switch (error.code) {

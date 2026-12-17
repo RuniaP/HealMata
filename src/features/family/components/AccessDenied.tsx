@@ -8,10 +8,7 @@ import { useSubjectAccess } from '../../auth';
 
 type Props = { title?: string; onBack?: () => void };
 
-/**
- * Quyền truy cập đã thay đổi (prototype: H.denied). Hiện khi hồ sơ được chia sẻ không còn quyền với nội dung đang mở
- * (grant bị giảm hoặc thu hồi). Dẫn tới xem quyền hiện tại hoặc chọn hồ sơ khác.
- */
+/** Quyền truy cập đã thay đổi (prototype: H.denied). */
 export function AccessDeniedCard() {
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   const access = useSubjectAccess();

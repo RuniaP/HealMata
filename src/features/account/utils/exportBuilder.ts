@@ -11,10 +11,7 @@ export type ExportDeps = {
 /** Lịch thuốc có hiệu lực trong khoảng ngày (giao nhau với [from, to]). */
 const overlaps = (s: ScheduleDto, from: string, to: string) => s.recurrence.start_date <= to && (!s.recurrence.end_date || s.recurrence.end_date >= from);
 
-/**
- * Dựng nội dung tệp xuất tại một mốc thời gian: thuốc (lịch), ghi nhận thuốc (kèm dấu vết hiệu chỉnh), sức khỏe, theo loại và khoảng ngày.
- * Phần chỉ lưu trên máy, chưa đồng bộ, không có trong tệp: số thao tác đó được ghi chú trong `notes`.
- */
+/** Dựng nội dung tệp xuất tại một mốc thời gian: thuốc (lịch), ghi nhận thuốc (kèm dấu vết hiệu chỉnh), sức khỏe, theo loại và khoảng ngày. */
 export async function buildExportSnapshot(
   deps: ExportDeps,
   input: { profileId: string; ownerName: string; scope: ExportScope; now: Date; pendingOps: number },

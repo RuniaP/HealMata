@@ -4,10 +4,9 @@ import { REMINDER_ID_PREFIX } from '../utils/reminderPlan';
 import type { PermissionState, PlannedReminder, ReminderPayload } from '../types';
 import type { NotificationPort } from './notificationPort';
 
-// Cần cài: npx expo install expo-notifications
 const CHANNEL_ID = 'medication-reminders';
 
-// Thông báo cũng hiện khi app đang mở. Nội dung đã tối thiểu nên không cần ẩn.
+// Thông báo cũng hiện khi app đang mở.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
@@ -42,7 +41,7 @@ export const expoNotificationPort: NotificationPort = {
   deviceName: () => (Platform.OS === 'ios' ? 'iPhone này' : 'Điện thoại Android này'),
   getPermission: async () => toState(await Notifications.getPermissionsAsync()),
   requestPermission: async () => {
-    await ensureChannel(); // Android 13+: kênh phải có trước khi xin quyền
+    await ensureChannel();
     return toState(await Notifications.requestPermissionsAsync());
   },
   replaceAll: async (items: PlannedReminder[], content) => {

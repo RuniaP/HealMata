@@ -14,7 +14,7 @@ import { NEED_CONNECTION_NOTE, NOT_DECIDED_NOTE, appealRows, canAppeal, validate
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SupportAppeal'>;
 
-/** Kháng nghị quyết định (prototype HM-SCR-65 · Appeal). Chỉ sau khi có quyết định, và gắn với đúng phiên bản quyết định đã đọc. */
+/** Kháng nghị quyết định (prototype HM-SCR-65 · Appeal). */
 export function SupportAppealScreen({ navigation, route }: Props) {
   const { caseId } = route.params;
   const loader = useCallback(() => supportService.getCase(caseId), [caseId]);

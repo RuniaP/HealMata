@@ -16,7 +16,7 @@ import { validateExportRange } from '../../utils';
 type Props = NativeStackScreenProps<AppStackParamList, 'ExportData'>;
 const FIELDS = ['from', 'to'] as const;
 
-/** Xuất dữ liệu gốc (prototype HM-SCR-22): chọn phạm vi, xem lại, rồi tạo tệp. Chỉ chủ hồ sơ. */
+/** Xuất dữ liệu gốc (prototype HM-SCR-22): chọn phạm vi, xem lại, rồi tạo tệp. */
 export function ExportDataScreen({ navigation }: Props) {
   const profile = useActiveProfile();
   const access = useSubjectAccess();

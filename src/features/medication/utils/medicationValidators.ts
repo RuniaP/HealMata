@@ -1,7 +1,7 @@
 import type { MedicationDraft } from '../types';
 import { GROUP_BACKEND } from '../../auth/utils/demoConfig';
 
-// Theo prototype (HM-SCR-11). Trả về message lỗi hoặc null nếu hợp lệ.
+// Theo prototype (HM-SCR-11).
 const isRealDate = (v: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const d = new Date(`${v}T12:00:00Z`);

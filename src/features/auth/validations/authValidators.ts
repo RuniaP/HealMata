@@ -1,4 +1,4 @@
-// Theo BA-VAL-001 Validation Matrix. Trả về message lỗi hoặc null nếu hợp lệ.
+// Theo BA-VAL-001 Validation Matrix.
 import { GROUP_BACKEND } from '../utils/demoConfig';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

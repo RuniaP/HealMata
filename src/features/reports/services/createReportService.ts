@@ -21,10 +21,7 @@ export type ReportDeps = {
   newId?: () => string;
 };
 
-/**
- * Báo cáo theo kỳ: tạo yêu cầu (đang xử lý), phân tích dữ liệu hỏi đáp trên máy, rồi lưu bản sẵn sàng.
- * Bản đã lưu giữ nguyên nội dung tại thời điểm tạo (không đổi khi dữ liệu nguồn được sửa sau đó).
- */
+/** Báo cáo theo kỳ: tạo yêu cầu (đang xử lý), phân tích dữ liệu hỏi đáp trên máy, rồi lưu bản sẵn sàng. */
 export function createReportService(deps: ReportDeps) {
   const now = () => (deps.now ? deps.now() : new Date());
   const inflight = new Map<string, Promise<void>>();
