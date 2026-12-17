@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { colors } from '../theme';
 import React from 'react';
 import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
@@ -110,8 +111,7 @@ export function AppNavigator() {
       screenOptions={{
         headerShown: false,
         ...TransitionPresets.SlideFromRightIOS,
-        gestureEnabled: true,
-        gestureResponseDistance: 400,
+        gestureEnabled: Platform.OS === 'ios',
         cardStyle: { backgroundColor: colors.background },
       }}
     >

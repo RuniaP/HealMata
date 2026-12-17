@@ -21,7 +21,7 @@ export function GradientButton({ title, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.button, overflow: 'hidden', alignSelf: 'stretch' },
+  wrap: { borderRadius: radius.button, overflow: 'hidden', alignSelf: 'stretch', marginVertical: spacing.xs },
   pressed: { opacity: 0.85 },
   fill: {
     minHeight: sizes.button.primaryHeight,

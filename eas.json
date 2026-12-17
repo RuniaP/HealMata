@@ -1,3 +1,4 @@
+
 {
   "cli": {
     "version": ">= 27.7.2",
@@ -20,7 +21,18 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "developmentClient": false,
+      "environment": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://healthmata-api.onrender.com/api/v1",
+        "EXPO_PUBLIC_USE_MOCK_AUTH": "false",
+        "EXPO_PUBLIC_BACKEND_FULL": "false",
+        "EXPO_PUBLIC_BACKEND_GROUP": "true"
+      }
     },
     "production": {
       "autoIncrement": true

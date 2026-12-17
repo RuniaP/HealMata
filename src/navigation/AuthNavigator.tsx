@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { colors } from '../theme';
 import React from 'react';
 import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
@@ -30,8 +31,7 @@ export function AuthNavigator() {
     <Stack.Navigator initialRouteName={initialRoute} screenOptions={{
         headerShown: false,
         ...TransitionPresets.SlideFromRightIOS,
-        gestureEnabled: true,
-        gestureResponseDistance: 400,
+        gestureEnabled: Platform.OS === 'ios',
         cardStyle: { backgroundColor: colors.background },
       }}>
       <Stack.Screen name="Welcome" component={WelcomeScreen} />

@@ -156,6 +156,6 @@ const styles = StyleSheet.create({
   list: { padding: 0, overflow: 'hidden' },
   pillWrap: { padding: spacing.md, paddingBottom: spacing.sm },
   empty: { ...typography.body, color: colors.textSecondary, padding: spacing.md },
-  confirmWrap: { padding: spacing.md, paddingTop: spacing.sm },
+  confirmWrap: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   error: { ...typography.fieldError, color: colors.error, marginBottom: spacing.smMd },
 });

@@ -59,6 +59,7 @@ export function PrimaryButton({ title, onPress, variant = 'primary', loading, di
 
 const styles = StyleSheet.create({
   base: {
+    marginVertical: spacing.xs,
     minHeight: sizes.button.primaryHeight,
     borderRadius: radius.button,
     paddingHorizontal: spacing.md,
