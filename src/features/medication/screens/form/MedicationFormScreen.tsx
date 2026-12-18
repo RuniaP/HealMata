@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AuthInput, Card, ChoiceChips, NoteText, PrimaryButton, ScreenContainer } from '../../../../components';
+import { AuthInput, Card, ChoiceChips, DateTimeField, NoteText, PrimaryButton, ScreenContainer } from '../../../../components';
 import { colors } from '../../../../theme';
 import type { AppStackParamList } from '../../../../types';
 import { AuthErrorState } from '../../../auth/components';
@@ -83,6 +83,7 @@ export function MedicationFormScreen({ navigation, route }: Props) {
           value={draft.instruction}
           {...field('instruction', (v) => set('instruction', v))}
           multiline
+          style={{ minHeight: 72, textAlignVertical: 'top' }}
           editable={!loading}
         />
         <ChoiceChips label="Kiểu lặp" options={REPEAT_OPTIONS} value={draft.repeat} onChange={(v) => { set('repeat', v); if (GROUP_BACKEND && v === 'WEEKLY') set('weekdays', [1, 2, 3, 4, 5]); }} disabled={loading} />
@@ -100,9 +101,9 @@ export function MedicationFormScreen({ navigation, route }: Props) {
             error={form.errors.weekdays}
           />
         ) : null}
-        <AuthInput label="Giờ nhắc (HH:mm)" value={draft.time} {...field('time', (v) => set('time', v))} keyboardType="numbers-and-punctuation" maxLength={5} editable={!loading} />
-        <AuthInput label="Ngày bắt đầu (YYYY-MM-DD)" value={draft.startDate} {...field('startDate', (v) => set('startDate', v))} keyboardType="numbers-and-punctuation" maxLength={10} editable={!loading} />
-        <AuthInput label="Ngày kết thúc (tùy chọn)" value={draft.endDate} {...field('endDate', (v) => set('endDate', v))} keyboardType="numbers-and-punctuation" maxLength={10} editable={!loading} />
+        <DateTimeField label="Giờ nhắc" mode="time" value={draft.time} onChange={(v) => { set('time', v); form.clearError('time'); }} error={form.errors.time} disabled={loading} />
+        <DateTimeField label="Ngày bắt đầu" mode="date" value={draft.startDate} onChange={(v) => { set('startDate', v); form.clearError('startDate'); }} error={form.errors.startDate} disabled={loading} />
+        <DateTimeField label="Ngày kết thúc (tùy chọn)" mode="date" value={draft.endDate} onChange={(v) => { set('endDate', v); form.clearError('endDate'); }} error={form.errors.endDate} clearable disabled={loading} />
         <PrimaryButton title="Xem lại lịch" onPress={onSubmit} disabled={loading || !!loadError} />
       </Card>
     </ScreenContainer>
