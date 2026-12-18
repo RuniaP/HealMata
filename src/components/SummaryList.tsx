@@ -21,6 +21,7 @@ export function SummaryList({ rows }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.smMd - 2 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  label: { ...typography.label, color: colors.textSecondary, flexShrink: 0 },
-  value: { ...typography.label, color: colors.textPrimary, flex: 1, textAlign: 'right' },
+  // Nhãn dài (câu hỏi) tự xuống dòng, tối đa 60% bề rộng để giá trị luôn đủ chỗ hiển thị.
+  label: { ...typography.label, color: colors.textSecondary, flexShrink: 1, maxWidth: '60%' },
+  value: { ...typography.label, color: colors.textPrimary, flex: 1, minWidth: '32%', textAlign: 'right' },
 });

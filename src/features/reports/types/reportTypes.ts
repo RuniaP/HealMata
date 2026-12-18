@@ -39,6 +39,17 @@ export type PreviousSummary = { sleep: number | null; sleepCount: number };
 export type MedicineSummary = { schedules: number; events: number };
 export type ReportScope = { days: number; from: string; to: string; medicines: boolean };
 
+/** Nhận xét do AI của back-end viết (đã qua kiểm chứng số liệu). */
+export type AiSections = {
+  summary: string;
+  keyFocus: string;
+  signals: { title: string; detail: string; needsMoreData: boolean }[];
+  next7Days: string[];
+  longerTerm: string[];
+  questions: string[];
+  disclaimer: string;
+};
+
 export type ReportDto = {
   id: string;
   status: ReportStatus;
@@ -53,6 +64,7 @@ export type ReportDto = {
   medicine: MedicineSummary | null;
   /** Mã các bản ghi hỏi đáp làm nguồn (bản ghi gốc vẫn nằm trong lịch sử sức khỏe). */
   sourceRecordIds: string[];
+  ai?: AiSections;
   error?: string;
 };
 

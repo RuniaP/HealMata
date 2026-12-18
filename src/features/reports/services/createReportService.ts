@@ -1,5 +1,5 @@
 import type { HealthRecordDto } from '../../health/types';
-import type { CreateReportInput, MedicineSummary, ReportDto } from '../types';
+import type { CreateReportInput, MedicineSummary, ReportAnalysis, ReportDto, ReportRange } from '../types';
 import { addDays } from '../../../utils/dateTime';
 import { analyzeRange, previousSummary, sourceRecordIds } from '../utils/reportAnalysis';
 import { rangeFor } from '../utils/reportPeriods';
@@ -17,6 +17,8 @@ export type ReportDeps = {
   listRecords: (profileId: string, from: string, to: string) => Promise<HealthRecordDto[]>;
   /** Tóm tắt thuốc trong khoảng ngày (khi người dùng chọn thêm lịch thuốc). */
   medicineSummary?: (profileId: string, from: string, to: string) => Promise<MedicineSummary>;
+  /** Phân tích do back-end tính (nếu có); không có thì phân tích trên máy. */
+  remoteAnalysis?: (profileId: string, range: ReportRange) => Promise<ReportAnalysis>;
   now?: () => Date;
   newId?: () => string;
 };
@@ -46,6 +48,10 @@ export function createReportService(deps: ReportDeps) {
     const { profileId, timezone, scope } = input;
     const range = { from: scope.from, to: scope.to, days: scope.days };
     const prevRange = rangeFor(scope.days, addDays(scope.from, -1));
+    if (deps.remoteAnalysis) {
+      const [current, a, p] = await Promise.all([deps.listRecords(profileId, range.from, range.to), deps.remoteAnalysis(profileId, range), deps.remoteAnalysis(profileId, prevRange)]);
+      return { analysis: a, previous: previousSummary(p), sourceRecordIds: sourceRecordIds(current, range, timezone) };
+    }
     const [current, previous] = await Promise.all([deps.listRecords(profileId, range.from, range.to), deps.listRecords(profileId, prevRange.from, prevRange.to)]);
     return {
       analysis: analyzeRange(current, range, timezone),

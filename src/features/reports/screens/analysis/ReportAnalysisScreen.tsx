@@ -37,7 +37,7 @@ export function ReportAnalysisScreen({ navigation }: Props) {
         ) : null}
         <PrimaryButton title="Xem trước báo cáo" variant="secondary" onPress={() => navigation.navigate('ReportPreview', { days })} />
         <GradientButton title="Tạo báo cáo" onPress={() => navigation.navigate('ReportPrepare', { days })} />
-        <PrimaryButton title="Báo cáo đã lưu" variant="ghost" onPress={() => navigation.navigate('ReportList')} />
+        <PrimaryButton title="Báo cáo đã lưu" variant="secondary" onPress={() => navigation.navigate('ReportList')} />
         <PrimaryButton title="Mở ghi nhận nguồn" variant="ghost" onPress={() => navigation.navigate('MainTabs', { screen: 'Health' })} />
       </Card>
     </ScreenContainer>

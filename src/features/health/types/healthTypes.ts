@@ -30,6 +30,8 @@ export type HealthRecordDto = {
   revisions: HealthRevisionDto[];
   answers: CheckinAnswers | null;
   questionnaire_version: string | null;
+  /** Câu hỏi + nhãn đáp án do back-end trả về (ưu tiên hơn bộ câu mẫu). */
+  answer_summary?: [string, string][];
 };
 
 export type HealthRecordListResponse = { items: HealthRecordDto[]; next_cursor: string | null };

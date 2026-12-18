@@ -25,7 +25,7 @@ export type BackendFeature = keyof typeof PARTIAL_BACKEND;
 export const BACKEND_HAS: Record<BackendFeature, boolean> = BACKEND_FULL
   ? (Object.fromEntries((Object.keys(PARTIAL_BACKEND) as BackendFeature[]).map((k) => [k, true])) as Record<BackendFeature, boolean>)
   : GROUP_BACKEND
-    ? { ...PARTIAL_BACKEND, today: true, doses: true } // back-end nhóm đã có Flow 03
+    ? { ...PARTIAL_BACKEND, today: true, doses: true } // back-end nhóm đã có Flow 03; số đo (Flow 04) nối riêng trong healthService
     : PARTIAL_BACKEND;
 
 export const shouldMock = (feature: BackendFeature): boolean => AUTH_USE_MOCK || !BACKEND_HAS[feature];

@@ -56,7 +56,7 @@ export function HealthDetailScreen({ navigation, route }: Props) {
                     ]
               }
             />
-            {r.kind === 'CHECKIN' && r.answers ? <SummaryList rows={answerSummaryRows(r.answers)} /> : null}
+            {r.kind === 'CHECKIN' && r.answers ? <SummaryList rows={r.answer_summary ?? answerSummaryRows(r.answers)} /> : null}
             {previous ? <NoteText>{`Bản trước: ${previous.value} ${r.unit} · Lý do: ${previous.reason ?? '—'}`}</NoteText> : null}
             {r.kind === 'MEASUREMENT' && access.canAmendHealth ? (
               <PrimaryButton title="Hiệu chỉnh dữ liệu" variant="secondary" onPress={() => navigation.navigate('HealthAmend', { recordId: r.record_id })} />

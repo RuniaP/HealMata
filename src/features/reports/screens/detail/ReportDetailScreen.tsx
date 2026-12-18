@@ -43,7 +43,7 @@ export function ReportDetailScreen({ navigation, route }: Props) {
           </Card>
           {report.status === 'READY' ? (
             <>
-              <ReportBody report={report} footer={<PrimaryButton title="Mở ghi nhận nguồn" variant="ghost" onPress={() => navigation.navigate('MainTabs', { screen: 'Health' })} />} />
+              <ReportBody report={report} footer={<PrimaryButton title="Mở ghi nhận nguồn" variant="secondary" onPress={() => navigation.navigate('MainTabs', { screen: 'Health' })} />} />
               <GradientButton title="Xem lại tệp trước khi chia sẻ" onPress={() => navigation.navigate('ReportShare', { reportId })} />
             </>
           ) : null}

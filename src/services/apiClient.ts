@@ -185,6 +185,12 @@ function groupRouteAllowed(method: Method, path: string): boolean {
   if (/^\/profiles\/[^/]+\/medication-schedules\/[^/]+$/.test(path)) return method === 'GET' || method === 'PATCH';
   if (method === 'GET' && /^\/profiles\/[^/]+\/(today|dose-history|dose-occurrences\/[^/]+)$/.test(path)) return true;
   if (method === 'POST' && /^\/profiles\/[^/]+\/dose-occurrences\/[^/]+\/events$/.test(path)) return true;
+  if (method === 'GET' && /^\/profiles\/[^/]+\/(analysis|reports|reports\/[^/]+)$/.test(path)) return true;
+  if (method === 'POST' && /^\/profiles\/[^/]+\/reports$/.test(path)) return true;
+  if (method === 'POST' && /^\/profiles\/[^/]+\/check-ins(\/[^/]+\/(answers|submit))?$/.test(path)) return true;
+  if (method === 'GET' && /^\/profiles\/[^/]+\/check-ins\/[^/]+$/.test(path)) return true;
+  if (/^\/profiles\/[^/]+\/health-records$/.test(path)) return method === 'GET' || method === 'POST';
+  if (/^\/profiles\/[^/]+\/health-records\/[^/]+$/.test(path)) return method === 'GET' || method === 'PATCH';
   return method === 'POST' && /^\/profiles\/[^/]+\/medication-schedules\/[^/]+\/stop$/.test(path);
 }
 

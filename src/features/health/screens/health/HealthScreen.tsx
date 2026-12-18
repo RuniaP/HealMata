@@ -89,15 +89,15 @@ export function HealthScreen({ navigation }: Props) {
           ) : null}
         </>
       )}
-      <PrimaryButton title="Xem biểu đồ cơ bản" variant="secondary" onPress={() => navigation.navigate('HealthChart')} style={styles.chart} />
-      <PrimaryButton title="Phân tích & báo cáo" variant="ghost" onPress={() => navigation.navigate('ReportAnalysis')} />
-    </ScreenContainer>
+      <GradientButton title="Phân tích & báo cáo AI" onPress={() => navigation.navigate('ReportAnalysis')} />
+      <PrimaryButton title="Xem biểu đồ cơ bản" variant="secondary" onPress={() => navigation.navigate('HealthChart')} style={styles.chart}/>    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
   second: { marginTop: spacing.sm },
   list: { padding: 0, overflow: 'hidden' },
-  chart: { marginTop: spacing.md },
+  chart: { marginTop: spacing.sm },
   error: { ...typography.fieldError, color: colors.error, marginBottom: spacing.smMd },
+  
 });

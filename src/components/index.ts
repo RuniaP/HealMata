@@ -27,3 +27,4 @@ export * from './HelpHeaderButton';
 export * from './OfflineBanner';
 export * from './ProfileSwitchBar';
 export * from './DateTimeField';
+export * from './PlotChart';

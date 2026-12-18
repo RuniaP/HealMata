@@ -8,12 +8,14 @@ import { validateTime } from '../../../medication/utils/medicationValidators';
 import { CheckinPendingCard, CheckinQueuedCard, CheckinSavedCard } from '../../components';
 import { useCheckinSave, useCheckinSession } from '../../hooks';
 import { answerSummaryRows } from '../../utils';
+import { GROUP_BACKEND } from '../../../auth/utils/demoConfig';
+import { GroupHealthCheckinReviewScreen } from '../checkinGroup/GroupCheckinScreens';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'HealthCheckinReview'>;
 const FIELDS = ['time'] as const;
 
 /** Xem lại câu trả lời (prototype HM-SCR-15 ai-review): xác nhận thời điểm rồi lưu; chưa rõ kết quả thì kiểm tra lại. */
-export function HealthCheckinReviewScreen({ navigation }: Props) {
+function LocalHealthCheckinReviewScreen({ navigation }: Props) {
   const session = useCheckinSession();
   const { save, saving, error } = useCheckinSave();
   const form = useAuthForm(FIELDS);
@@ -62,3 +64,5 @@ export function HealthCheckinReviewScreen({ navigation }: Props) {
     </Card>,
   );
 }
+
+export const HealthCheckinReviewScreen = GROUP_BACKEND ? GroupHealthCheckinReviewScreen : LocalHealthCheckinReviewScreen;

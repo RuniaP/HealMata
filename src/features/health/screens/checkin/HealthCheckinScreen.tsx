@@ -9,11 +9,13 @@ import { CheckinPendingCard, CheckinQueuedCard, CheckinSavedCard } from '../../c
 import { useCheckinSave, useCheckinSession } from '../../hooks';
 import type { CheckinAnswers } from '../../types';
 import { staticQuestionSource } from '../../utils';
+import { GROUP_BACKEND } from '../../../auth/utils/demoConfig';
+import { GroupHealthCheckinScreen } from '../checkinGroup/GroupCheckinScreens';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'HealthCheckin'>;
 
 /** AI hỏi thăm sức khỏe (prototype ai-health.js): từng câu một, có nhánh, bỏ qua và quay lại được. */
-export function HealthCheckinScreen({ navigation }: Props) {
+function LocalHealthCheckinScreen({ navigation }: Props) {
   const session = useCheckinSession();
   const { save, saving, error: saveError } = useCheckinSave();
   const [error, setError] = useState<string | null>(null);
@@ -112,3 +114,6 @@ const styles = StyleSheet.create({
   progress: { marginBottom: spacing.md },
   title: { ...typography.heading, fontSize: 20, lineHeight: 27, color: colors.textPrimary, marginBottom: spacing.md },
 });
+
+/** Back-end nhóm: câu hỏi động từ server; còn lại dùng bộ câu mẫu trong app. */
+export const HealthCheckinScreen = GROUP_BACKEND ? GroupHealthCheckinScreen : LocalHealthCheckinScreen;
