@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,10 +14,11 @@ type Props = {
 
 /** Ô thống kê/lối tắt nhỏ trong lưới 3 cột (Theo dõi của bạn). */
 export function StatTile({ value, icon, label, onPress }: Props) {
+  const tr = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={value !== undefined ? `${value} ${label}` : label}
+      accessibilityLabel={value !== undefined ? `${value} ${tr(label)}` : tr(label)}
       onPress={onPress}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
@@ -27,7 +29,7 @@ export function StatTile({ value, icon, label, onPress }: Props) {
           <Text style={styles.value}>{value}</Text>
         )}
       </View>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{tr(label)}</Text>
     </Pressable>
   );
 }

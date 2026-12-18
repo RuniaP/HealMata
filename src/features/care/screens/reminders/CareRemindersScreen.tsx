@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'CareReminders'>;
 
 /** Nhắc phối hợp (prototype HM-SCR-48): loại thông báo về việc chăm sóc và giờ yên tĩnh. */
 export function CareRemindersScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const user = useCurrentUser();
   const accountId = user?.accountId ?? null;
   const [pref, setPref] = useState<CareReminderPreference>({ ...DEFAULT_CARE_REMINDERS });
@@ -49,16 +51,16 @@ export function CareRemindersScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Today" title="Nhắc phối hợp" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Loại thông báo</Text>
+        <Text style={styles.heading}>{tr('Loại thông báo')}</Text>
         <CheckboxRow label="Lời mời nhận việc" checked={pref.invite} onChange={(v) => set('invite', v)} />
         <CheckboxRow label="Việc sắp đến hạn" checked={pref.due} onChange={(v) => set('due', v)} />
         <CheckboxRow label="Yêu cầu bàn giao" checked={pref.handoff} onChange={(v) => set('handoff', v)} />
         <AuthInput label="Giờ yên tĩnh từ (HH:mm)" value={pref.quietFrom} onChangeText={(v) => set('quietFrom', v)} error={quietError} maxLength={5} keyboardType="numbers-and-punctuation" />
         <PrimaryButton title="Lưu tùy chọn" onPress={() => void onSave()} />
-        {saved ? <NoteText>Đã lưu riêng tùy chọn nhắc phối hợp.</NoteText> : null}
-        {failed ? <NoteText>Chưa lưu được tùy chọn. Hãy thử lại.</NoteText> : null}
+        {saved ? <NoteText>{tr('Đã lưu riêng tùy chọn nhắc phối hợp.')}</NoteText> : null}
+        {failed ? <NoteText>{tr('Chưa lưu được tùy chọn. Hãy thử lại.')}</NoteText> : null}
       </Card>
-      <NoteText>Tùy chọn này không tự thay đổi nhắc thuốc. Thông báo phối hợp được gửi từ máy chủ khi backend hỗ trợ; hiện app chỉ lưu lựa chọn của bạn.</NoteText>
+      <NoteText>{tr('Tùy chọn này không tự thay đổi nhắc thuốc. Thông báo phối hợp được gửi từ máy chủ khi backend hỗ trợ; hiện app chỉ lưu lựa chọn của bạn.')}</NoteText>
     </ScreenContainer>
   );
 }

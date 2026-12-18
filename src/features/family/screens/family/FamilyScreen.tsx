@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -24,12 +25,13 @@ export function FamilyScreen(props: Props) {
 }
 
 function SharedFamilyNotice({ navigation }: Props) {
+  const tr = useTranslation();
   const access = useSubjectAccess();
   return (
     <ScreenContainer edges={['top']} title="Gia đình và kết nối">
       <Card>
-        <Text style={styles.title}>Hồ sơ được chia sẻ</Text>
-        <NoteText>Mời người thân và quản lý chia sẻ do chủ hồ sơ{access.ownerName ? ` (${access.ownerName})` : ''} thực hiện. Quyền của bạn chỉ áp dụng cho hồ sơ này.</NoteText>
+        <Text style={styles.title}>{tr('Hồ sơ được chia sẻ')}</Text>
+        <NoteText>{tr(`Mời người thân và quản lý chia sẻ do chủ hồ sơ${access.ownerName ? ` (${access.ownerName})` : ''} thực hiện. Quyền của bạn chỉ áp dụng cho hồ sơ này.`)}</NoteText>
         {access.grantId ? <GradientButton title="Xem quyền đang nhận" onPress={() => navigation.navigate('FamilyGrantDetail', { grantId: access.grantId as string })} /> : null}
         <PrimaryButton title="Chọn hồ sơ khác" variant="secondary" onPress={() => navigation.navigate('ProfileSelect')} />
       </Card>
@@ -39,6 +41,7 @@ function SharedFamilyNotice({ navigation }: Props) {
 
 /** Gia đình và kết nối (prototype HM-SCR-06): mời người thân, đang chia sẻ, lời mời nhận được. */
 function OwnFamilyScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const profileId = profile?.profileId ?? null;
   const loader = useCallback(() => familyService.getOverview(profileId as string), [profileId]);
@@ -54,8 +57,8 @@ function OwnFamilyScreen({ navigation }: Props) {
         <View style={styles.hero}>
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
           <View style={styles.heroText}>
-            <Text style={styles.title}>Chăm sóc cùng người thân</Text>
-            <Text style={styles.sub}>Bạn chọn dữ liệu và quyền chia sẻ.</Text>
+            <Text style={styles.title}>{tr('Chăm sóc cùng người thân')}</Text>
+            <Text style={styles.sub}>{tr('Bạn chọn dữ liệu và quyền chia sẻ.')}</Text>
           </View>
         </View>
         <GradientButton title="+ Mời người thân" onPress={() => navigation.navigate('FamilyInvite')} />
@@ -67,7 +70,7 @@ function OwnFamilyScreen({ navigation }: Props) {
         </Card>
       ) : status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : data ? (
@@ -85,7 +88,7 @@ function OwnFamilyScreen({ navigation }: Props) {
                 key={g.grant_id}
                 icon="people-outline"
                 title={`${g.counterpart_name}${g.relation ? ` · ${g.relation}` : ''}`}
-                subtitle="Xem dữ liệu trong phạm vi đã cấp"
+                subtitle={tr('Xem dữ liệu trong phạm vi đã cấp')}
                 onPress={() => navigation.navigate('FamilyGrantDetail', { grantId: g.grant_id })}
               />
             ))}
@@ -93,12 +96,12 @@ function OwnFamilyScreen({ navigation }: Props) {
               <MenuRow
                 key={i.invitation_id}
                 icon="mail-outline"
-                title={`Lời mời cho ${i.counterpart_name}`}
-                subtitle={invitationStatus(i).hint}
+                title={tr(`Lời mời cho ${i.counterpart_name}`)}
+                subtitle={tr(invitationStatus(i).hint)}
                 onPress={() => navigation.navigate('FamilyInviteShare', { invitationId: i.invitation_id })}
               />
             ))}
-            {!sharing && !waiting ? <Text style={styles.empty}>Chưa có quyền truy cập sức khỏe nào được chia sẻ.</Text> : null}
+            {!sharing && !waiting ? <Text style={styles.empty}>{tr('Chưa có quyền truy cập sức khỏe nào được chia sẻ.')}</Text> : null}
             {awaitingConfirm.map((i) => (
               <View key={i.invitation_id} style={styles.confirmWrap}>
                 <GradientButton title={`Xác nhận đúng người nhận: ${i.counterpart_name}`} onPress={() => navigation.navigate('FamilyConfirmRecipient', { invitationId: i.invitation_id })} />
@@ -113,15 +116,15 @@ function OwnFamilyScreen({ navigation }: Props) {
                 <MenuRow
                   key={i.invitation_id}
                   icon="mail-outline"
-                  title={`${i.counterpart_name} chia sẻ cho bạn`}
-                  subtitle={invitationStatus(i).hint}
+                  title={tr(`${i.counterpart_name} chia sẻ cho bạn`)}
+                  subtitle={tr(invitationStatus(i).hint)}
                   onPress={() => navigation.navigate('FamilyInvitationReceived', { invitationId: i.invitation_id })}
                   isLast={idx === data.incomingInvitations.length - 1}
                 />
               ))}
             </Card>
           ) : (
-            <NoteText>Chưa có lời mời nào gửi tới bạn.</NoteText>
+            <NoteText>{tr('Chưa có lời mời nào gửi tới bạn.')}</NoteText>
           )}
 
           {data.incomingGrants.length > 0 ? (
@@ -133,7 +136,7 @@ function OwnFamilyScreen({ navigation }: Props) {
                     key={g.grant_id}
                     icon="eye-outline"
                     title={g.profile_name}
-                    subtitle="Dữ liệu trong phạm vi được cấp"
+                    subtitle={tr('Dữ liệu trong phạm vi được cấp')}
                     onPress={() => navigation.navigate('FamilyGrantDetail', { grantId: g.grant_id })}
                     isLast={idx === data.incomingGrants.length - 1}
                   />

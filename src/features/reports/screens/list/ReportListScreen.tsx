@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -15,6 +16,7 @@ const STATUS_LABEL = { PROCESSING: 'Đang xử lý', READY: 'Sẵn sàng', FAILE
 
 /** Báo cáo đã lưu (prototype HM-SCR-32): các báo cáo của hồ sơ đang xem, mới nhất trước. */
 export function ReportListScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const { reports, loaded, error, load } = useReportStore();
   useFocusEffect(
@@ -30,16 +32,16 @@ export function ReportListScreen({ navigation }: Props) {
       <GradientButton title="Tạo báo cáo mới" onPress={() => navigation.navigate('ReportPrepare', {})} />
       {loaded && items.length === 0 ? (
         <Card>
-          <NoteText>Chưa có báo cáo nào cho hồ sơ này.</NoteText>
+          <NoteText>{tr('Chưa có báo cáo nào cho hồ sơ này.')}</NoteText>
         </Card>
       ) : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{tr(error)}</Text> : null}
       {items.map((r) => (
         <Card key={r.id} style={styles.item}>
           <MenuRow
             icon="document-text-outline"
             title={r.id}
-            subtitle={`${periodLabel(r.scope.days)} · ${formatDateInZone(r.createdAt, r.timezone)} · ${formatTimeInZone(r.createdAt, r.timezone)}`}
+            subtitle={tr(`${periodLabel(r.scope.days)} · ${formatDateInZone(r.createdAt, r.timezone)} · ${formatTimeInZone(r.createdAt, r.timezone)}`)}
             trailing={<StatusPill label={STATUS_LABEL[r.status]} tone={r.status === 'READY' ? 'success' : 'warn'} />}
             onPress={() => navigation.navigate('ReportDetail', { reportId: r.id })}
             isLast

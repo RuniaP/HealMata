@@ -1,3 +1,4 @@
+import { getApiLocale } from '../../../i18n/language';
 // Flow 12 của back-end nhóm: tạo job báo cáo AI, poll trạng thái, đọc báo cáo đã lưu trên server.
 import { apiClient, createIdempotencyKey } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
@@ -66,7 +67,7 @@ export function createGroupReportService(base: { blobs: ReportBlobStore }) {
     async create(_accountId: string, input: CreateReportInput): Promise<ReportDto> {
       const res = await apiClient.post<{ report_id: string }>(
         root(input.profileId),
-        { period_days: input.scope.days, end_date: input.scope.to, locale: 'vi', scope: { health: true, medication: input.scope.medicines } },
+        { period_days: input.scope.days, end_date: input.scope.to, locale: getApiLocale(), scope: { health: true, medication: input.scope.medicines } },
         await auth({ idempotencyKey: createIdempotencyKey() }),
       );
       profileOf.set(res.report_id, input.profileId);
@@ -93,7 +94,7 @@ export function createGroupReportService(base: { blobs: ReportBlobStore }) {
     async get(accountId: string, id: string): Promise<ReportDto | null> {
       const p = profileOf.get(id) ?? activeProfileId();
       if (!p || (await hidden(accountId, id))) return null;
-      const d = await apiClient.get<BeDetail>(`${root(p)}/${encodeURIComponent(id)}`, await auth({ query: { locale: 'vi' } }));
+      const d = await apiClient.get<BeDetail>(`${root(p)}/${encodeURIComponent(id)}`, await auth({ query: { locale: getApiLocale() } }));
       return toReport(p, ownerName(), d);
     },
     /** Back-end chưa có API xóa: báo cáo chỉ được ẩn khỏi danh sách trên máy này. */

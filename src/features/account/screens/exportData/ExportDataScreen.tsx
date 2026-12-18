@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -18,6 +19,7 @@ const FIELDS = ['from', 'to'] as const;
 
 /** Xuất dữ liệu gốc (prototype HM-SCR-22): chọn phạm vi, xem lại, rồi tạo tệp. */
 export function ExportDataScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const pending = useSyncStore((s) => s.ops.length);
@@ -35,7 +37,7 @@ export function ExportDataScreen({ navigation }: Props) {
     return (
       <ScreenContainer tab="Account" title="Xuất dữ liệu gốc" onBack={() => navigation.goBack()}>
         <Card>
-          <NoteText>Chỉ chủ hồ sơ xuất được dữ liệu gốc. Hãy chuyển về hồ sơ của bạn để xuất dữ liệu.</NoteText>
+          <NoteText>{tr('Chỉ chủ hồ sơ xuất được dữ liệu gốc. Hãy chuyển về hồ sơ của bạn để xuất dữ liệu.')}</NoteText>
           <PrimaryButton title="Chọn hồ sơ khác" variant="secondary" onPress={() => navigation.navigate('ProfileSelect')} />
         </Card>
       </ScreenContainer>
@@ -66,22 +68,22 @@ export function ExportDataScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Account" title="Xuất dữ liệu gốc" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Chọn phạm vi xuất</Text>
+        <Text style={styles.heading}>{tr('Chọn phạm vi xuất')}</Text>
         <ChoiceChips label="Loại dữ liệu" options={EXPORT_TYPE_OPTIONS} value={type} onChange={setType} />
         <AuthInput label="Từ ngày (YYYY-MM-DD)" value={range.from} {...form.field('from', (v) => setRange((r) => ({ ...r, from: v })))} maxLength={10} keyboardType="numbers-and-punctuation" />
         <AuthInput label="Đến ngày (YYYY-MM-DD)" value={range.to} {...form.field('to', (v) => setRange((r) => ({ ...r, to: v })))} maxLength={10} keyboardType="numbers-and-punctuation" />
-        <Text style={styles.format}>Định dạng: JSON</Text>
+        <Text style={styles.format}>{tr('Định dạng: JSON')}</Text>
         <PrimaryButton title="Xem lại xuất dữ liệu" onPress={onReview} />
         <NoteText>
-          Phần chỉ lưu trên máy, chưa đồng bộ sẽ chưa có trong tệp xuất.
-          {pending > 0 ? ` Hiện có ${pending} thao tác đang chờ đồng bộ.` : ''}
+          {tr('Phần chỉ lưu trên máy, chưa đồng bộ sẽ chưa có trong tệp xuất.')}
+          {tr(pending > 0 ? ` Hiện có ${pending} thao tác đang chờ đồng bộ.` : '')}
         </NoteText>
       </Card>
 
       <ConfirmDialog
         visible={reviewing}
         title="Tạo tệp dữ liệu?"
-        message={`Chủ dữ liệu: ${profile?.displayName ?? ''}\nPhạm vi: ${exportTypeLabel(type)}\nKhoảng ngày: ${range.from.trim()} → ${range.to.trim()}\nĐịnh dạng: JSON\nMốc dữ liệu: ${formatDateInZone(cutoff.toISOString(), tz)} · ${formatTimeInZone(cutoff.toISOString(), tz)}\n\nBản tải ra ngoài app do bạn quản lý.`}
+        message={`Chủ dữ liệu: ${profile?.displayName ?? ''}\nPhạm vi: ${tr(exportTypeLabel(type))}\nKhoảng ngày: ${range.from.trim()} → ${range.to.trim()}\nĐịnh dạng: JSON\nMốc dữ liệu: ${formatDateInZone(cutoff.toISOString(), tz)} · ${formatTimeInZone(cutoff.toISOString(), tz)}\n\nBản tải ra ngoài app do bạn quản lý.`}
         onRequestClose={() => setReviewing(false)}
         actions={[
           { title: 'Xác nhận tạo tệp', variant: 'primary', loading: creating, onPress: onConfirm },

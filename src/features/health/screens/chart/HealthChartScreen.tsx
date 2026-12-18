@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +20,7 @@ const parse = (value: string) => value.replace(/,/g, '.').split('/').map((s) => 
 
 /** Biểu đồ sức khỏe (prototype HM-SCR-30): số đo trong kỳ, chấm theo thời điểm, bảng ngày/giờ. Có chọn chỉ số và kỳ. */
 export function HealthChartScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const profileId = profile?.profileId ?? null;
   const tz = profile?.timezone ?? 'Asia/Ho_Chi_Minh';
@@ -46,13 +48,13 @@ export function HealthChartScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Health" title="Biểu đồ sức khỏe" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.title}>Số đo trong kỳ</Text>
+        <Text style={styles.title}>{tr('Số đo trong kỳ')}</Text>
         <ChoiceChips label="Chỉ số" options={METRICS.map((m) => ({ value: m.value, label: m.label }))} value={metric} onChange={setMetric} />
         <ChoiceChips label="Kỳ đang xem" options={PERIODS} value={period} onChange={setPeriod} />
         {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
         {status === 'error' && !data ? (
           <>
-            <Text style={styles.error}>{error}</Text>
+            <Text style={styles.error}>{tr(error)}</Text>
             <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
           </>
         ) : null}
@@ -63,13 +65,13 @@ export function HealthChartScreen({ navigation }: Props) {
               <PlotChart series={series} yMin={lo} yMax={hi} ticks={[lo, Math.round((lo + hi) / 2), hi]} xLabels={[from.slice(5), to.slice(5)]} unit={meta.unit} />
             </View>
             <NoteText>
-              {metric === 'BLOOD_PRESSURE' ? 'Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai. ' : ''}Ngày không có bản ghi được giữ trống; không bù bằng 0.
+              {metric === 'BLOOD_PRESSURE' ? tr('Dấu xanh: thành phần thứ nhất. Dấu nâu: thành phần thứ hai.') + ' ' : ''}{tr('Ngày không có bản ghi được giữ trống; không bù bằng 0.')}
             </NoteText>
             <View style={[styles.tr, styles.th]}>
-              <Text style={[styles.cell, styles.head]}>Ngày / Giờ</Text>
-              <Text style={[styles.cell, styles.head]}>{meta.label}</Text>
+              <Text style={[styles.cell, styles.head]}>{tr('Ngày / Giờ')}</Text>
+              <Text style={[styles.cell, styles.head]}>{tr(meta.label)}</Text>
             </View>
-            {rows.length === 0 ? <Text style={styles.empty}>{`Chưa có số đo ${meta.label.toLowerCase()} trong kỳ này.`}</Text> : null}
+            {rows.length === 0 ? <Text style={styles.empty}>{tr(`Chưa có số đo ${tr(meta.label).toLowerCase()} trong kỳ này.`)}</Text> : null}
             {[...rows].reverse().map((r) => (
               <View key={r.record_id} style={styles.tr}>
                 <Text style={styles.cell}>{`${dateInZone(r.measured_at, tz)}\n${formatTimeInZone(r.measured_at, tz)}`}</Text>

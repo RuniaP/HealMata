@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ReportShare'>;
 
 /** Xem lại trước khi chia sẻ (prototype HM-SCR-33 · share): tải bản báo cáo đầy đủ ra ngoài app. */
 export function ReportShareScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { reportId } = route.params;
   const { data: report, status, error } = useSavedReport(reportId);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,14 +34,14 @@ export function ReportShareScreen({ navigation, route }: Props) {
       <Card>
         {report ? (
           <>
-            <Text style={styles.heading}>Xem lại tệp trước khi chia sẻ</Text>
+            <Text style={styles.heading}>{tr('Xem lại tệp trước khi chia sẻ')}</Text>
             <SummaryList rows={[['Mã báo cáo', report.id], ['Kỳ', `${periodLabel(report.scope.days)} · ${rangeLabel(report.scope)}`], ['Chủ dữ liệu', report.ownerName]]} />
-            <NoteText>{`${R.snapshotNote} Bản tải ra ngoài app do bạn quản lý: người nhận có thể xem toàn bộ nội dung.`}</NoteText>
-            {message ? <NoteText>{message}</NoteText> : null}
+            <NoteText>{tr(`${tr(R.snapshotNote)} Bản tải ra ngoài app do bạn quản lý: người nhận có thể xem toàn bộ nội dung.`)}</NoteText>
+            {message ? <NoteText>{tr(message)}</NoteText> : null}
             <GradientButton title="Tải báo cáo đầy đủ" onPress={() => void onShare()} />
           </>
         ) : (
-          <NoteText>{status === 'error' ? error : 'Đang tải báo cáo...'}</NoteText>
+          <NoteText>{tr(status === 'error' ? error : 'Đang tải báo cáo...')}</NoteText>
         )}
         <PrimaryButton title="Về báo cáo" variant="ghost" onPress={() => navigation.goBack()} />
       </Card>

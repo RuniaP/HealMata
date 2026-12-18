@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -12,6 +13,7 @@ import { OP_LABEL, shortOpId } from '../../utils';
 type Props = NativeStackScreenProps<AppStackParamList, 'SyncConflict'>;
 
 export function SyncConflictScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { ops, load, remove } = useSyncStore();
   useFocusEffect(
     useCallback(() => {
@@ -32,7 +34,7 @@ export function SyncConflictScreen({ navigation }: Props) {
     <ScreenContainer tab="Family" title="Cần xem lại dữ liệu" onBack={() => navigation.goBack()}>
       {op ? (
         <Card>
-          <Text style={styles.heading}>Bản nguồn đã được cập nhật</Text>
+          <Text style={styles.heading}>{tr('Bản nguồn đã được cập nhật')}</Text>
           <SummaryList
             rows={[
               ['Thao tác', `${OP_LABEL[op.kind]} · ${shortOpId(op.id)}`],
@@ -41,13 +43,13 @@ export function SyncConflictScreen({ navigation }: Props) {
               ['Hành động', 'Xem lại, rồi tạo thay đổi có chủ ý'],
             ]}
           />
-          <NoteText>Không ghi đè tự động. Bản ghi đã có không bị chuyển sang một lần dùng khác.</NoteText>
+          <NoteText>{tr('Không ghi đè tự động. Bản ghi đã có không bị chuyển sang một lần dùng khác.')}</NoteText>
           <GradientButton title="Tải lại bản hiện tại" onPress={() => void onReload()} />
           <PrimaryButton title="Về danh sách đồng bộ" variant="ghost" onPress={() => navigation.navigate('Sync')} />
         </Card>
       ) : (
         <Card>
-          <NoteText>Không có xung đột cần xem lại.</NoteText>
+          <NoteText>{tr('Không có xung đột cần xem lại.')}</NoteText>
           <PrimaryButton title="Về danh sách đồng bộ" variant="secondary" onPress={() => navigation.navigate('Sync')} />
         </Card>
       )}

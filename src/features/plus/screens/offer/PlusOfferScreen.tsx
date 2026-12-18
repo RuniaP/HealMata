@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'Subscription'>;
 
 /** Family Plus (prototype HM-SCR-35): quyền lợi và giá. */
 export function PlusOfferScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { status, data: e, error, reload } = usePlusEntitlement();
   const open = e ? hasOpenPlan(e, todayDateString()) : false;
 
@@ -23,8 +25,8 @@ export function PlusOfferScreen({ navigation }: Props) {
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
           <View style={styles.heroText}>
             <Text style={styles.eyebrow}>FAMILY PLUS</Text>
-            <Text style={styles.heading}>Thêm góc nhìn cho cả nhà</Text>
-            <Text style={styles.lead}>Báo cáo và mẫu tổng hợp mở rộng.</Text>
+            <Text style={styles.heading}>{tr('Thêm góc nhìn cho cả nhà')}</Text>
+            <Text style={styles.lead}>{tr('Báo cáo và mẫu tổng hợp mở rộng.')}</Text>
           </View>
         </View>
       </Card>
@@ -32,18 +34,18 @@ export function PlusOfferScreen({ navigation }: Props) {
       {status === 'loading' && !e ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !e ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
 
       <Card>
-        <Text style={styles.heading}>{`${formatVnd(PLUS_PRICE_VND)} / tháng`}</Text>
+        <Text style={styles.heading}>{tr(`${formatVnd(PLUS_PRICE_VND)} / tháng`)}</Text>
         {e && open ? <StatusPill label={PLUS_STATUS_LABEL[e.status]} tone={e.status === 'PENDING' ? 'warn' : 'success'} /> : null}
         <SummaryList rows={[['Chu kỳ', '1 tháng'], ['Gia hạn', 'Tự động nếu chưa hủy'], ['Bắt đầu', 'Sau khi xác minh giao dịch']]} />
         {open ? (
           <>
-            <NoteText>Bạn đã có gói Family Plus hoặc gói đang chờ xác minh.</NoteText>
+            <NoteText>{tr('Bạn đã có gói Family Plus hoặc gói đang chờ xác minh.')}</NoteText>
             <GradientButton title="Xem quyền lợi của bạn" onPress={() => navigation.navigate('PlusManage')} />
           </>
         ) : (
@@ -52,8 +54,8 @@ export function PlusOfferScreen({ navigation }: Props) {
       </Card>
 
       <Card>
-        <Text style={styles.heading}>Các quyền cơ bản luôn có</Text>
-        <NoteText>Ghi thuốc, nhập sức khỏe, biểu đồ cơ bản và xuất dữ liệu gốc vẫn dùng được. Plus không cấp thêm quyền truy cập hồ sơ người thân.</NoteText>
+        <Text style={styles.heading}>{tr('Các quyền cơ bản luôn có')}</Text>
+        <NoteText>{tr('Ghi thuốc, nhập sức khỏe, biểu đồ cơ bản và xuất dữ liệu gốc vẫn dùng được. Plus không cấp thêm quyền truy cập hồ sơ người thân.')}</NoteText>
         <PrimaryButton title="Quản lý / khôi phục gói" variant="secondary" onPress={() => navigation.navigate('PlusManage')} />
       </Card>
     </ScreenContainer>

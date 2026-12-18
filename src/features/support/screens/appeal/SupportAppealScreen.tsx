@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'SupportAppeal'>;
 
 /** Kháng nghị quyết định (prototype HM-SCR-65 · Appeal). */
 export function SupportAppealScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { caseId } = route.params;
   const loader = useCallback(() => supportService.getCase(caseId), [caseId]);
   const { status, data: c, error, reload } = useFocusResource(loader, { mapError: (e) => toSupportErrorMessage(e) });
@@ -60,20 +62,20 @@ export function SupportAppealScreen({ navigation, route }: Props) {
       {status === 'loading' && !c ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !c ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {c && !canAppeal(c) ? (
         <Card>
-          <Text style={styles.heading}>Chưa thể kháng nghị</Text>
-          <NoteText>{c.status === 'APPEALED' ? 'Kháng nghị cho quyết định này đang được review.' : NOT_DECIDED_NOTE}</NoteText>
+          <Text style={styles.heading}>{tr('Chưa thể kháng nghị')}</Text>
+          <NoteText>{tr(c.status === 'APPEALED' ? 'Kháng nghị cho quyết định này đang được review.' : NOT_DECIDED_NOTE)}</NoteText>
           <PrimaryButton title="Về chi tiết ca" variant="secondary" onPress={() => navigation.goBack()} />
         </Card>
       ) : null}
       {c && canAppeal(c) ? (
         <Card>
-          <Text style={styles.heading}>Quyết định được yêu cầu xem lại</Text>
+          <Text style={styles.heading}>{tr('Quyết định được yêu cầu xem lại')}</Text>
           <SummaryList rows={appealRows(c)} />
           <AuthInput label="Lý do và thông tin mới" value={reason} onChangeText={(v) => { setReason(v); setReasonError(null); }} error={reasonError} multiline maxLength={2000} />
           <AuthErrorState message={actionError} />

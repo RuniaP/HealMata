@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'CareBoard'>;
 
 /** Bảng chăm sóc gia đình (prototype HM-SCR-44): các việc, timeline phối hợp và nhắc phối hợp của một hồ sơ. */
 export function CareBoardScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
@@ -33,20 +35,20 @@ export function CareBoardScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Today" title="Bảng chăm sóc gia đình" onBack={() => navigation.goBack()}>
       <Card style={styles.list}>
-        <Text style={styles.heading}>Cùng chăm sóc {profile?.displayName ?? ''}</Text>
+        <Text style={styles.heading}>{tr('Cùng chăm sóc')} {profile?.displayName ?? ''}</Text>
         {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
         {status === 'error' && !data ? (
           <>
-            <Text style={styles.error}>{error}</Text>
+            <Text style={styles.error}>{tr(error)}</Text>
             <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
           </>
         ) : null}
-        {data && items.length === 0 ? <NoteText>Chưa có việc chăm sóc nào.</NoteText> : null}
+        {data && items.length === 0 ? <NoteText>{tr('Chưa có việc chăm sóc nào.')}</NoteText> : null}
         {items.map((t) => (
-          <MenuRow key={t.task_id} icon="checkmark-circle-outline" title={t.title} subtitle={CARE_STATUS_LABEL[t.status]} onPress={() => navigation.navigate('CareWorkDetail', { taskId: t.task_id })} />
+          <MenuRow key={t.task_id} icon="checkmark-circle-outline" title={t.title} subtitle={tr(CARE_STATUS_LABEL[t.status])} onPress={() => navigation.navigate('CareWorkDetail', { taskId: t.task_id })} />
         ))}
-        <MenuRow icon="time-outline" title="Timeline phối hợp" subtitle={`${events} sự kiện`} onPress={() => navigation.navigate('CareTimeline', {})} />
-        <MenuRow icon="notifications-outline" title="Nhắc phối hợp" subtitle="Tách riêng với nhắc thuốc" onPress={() => navigation.navigate('CareReminders')} isLast />
+        <MenuRow icon="time-outline" title={tr('Timeline phối hợp')} subtitle={tr(`${events} sự kiện`)} onPress={() => navigation.navigate('CareTimeline', {})} />
+        <MenuRow icon="notifications-outline" title={tr('Nhắc phối hợp')} subtitle={tr('Tách riêng với nhắc thuốc')} onPress={() => navigation.navigate('CareReminders')} isLast />
       </Card>
     </ScreenContainer>
   );

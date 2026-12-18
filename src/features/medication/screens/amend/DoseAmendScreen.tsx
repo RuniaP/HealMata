@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -31,6 +32,7 @@ const FIELDS = ['time', 'reason'] as const;
 
 /** Hiệu chỉnh lần dùng (prototype HM-SCR-13 · s13-edit). */
 export function DoseAmendScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { occurrenceId } = route.params;
   const profile = useActiveProfile();
   const profileId = profile?.profileId ?? null;
@@ -88,20 +90,20 @@ export function DoseAmendScreen({ navigation, route }: Props) {
       {status === 'loading' && !occ ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !occ ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {notConfirmed ? (
         <Card>
-          <NoteText>Lần dùng này chưa có ghi nhận để hiệu chỉnh. Hãy ghi nhận lần dùng trước.</NoteText>
+          <NoteText>{tr('Lần dùng này chưa có ghi nhận để hiệu chỉnh. Hãy ghi nhận lần dùng trước.')}</NoteText>
           <PrimaryButton title="Quay lại" variant="secondary" onPress={() => navigation.goBack()} />
         </Card>
       ) : null}
       {occ && draft ? (
         <Card>
-          <Text style={styles.heading}>Sửa thông tin tự báo</Text>
-          <NoteText>{AMEND_NOTE}</NoteText>
+          <Text style={styles.heading}>{tr('Sửa thông tin tự báo')}</Text>
+          <NoteText>{tr(AMEND_NOTE)}</NoteText>
           <ChoiceChips label="Trạng thái" options={AMEND_STATUS_OPTIONS} value={draft.status} onChange={(v) => set('status', v)} />
           {!retract ? (
             <AuthInput
@@ -124,7 +126,7 @@ export function DoseAmendScreen({ navigation, route }: Props) {
         onRequestClose={() => setReviewing(false)}
         message={
           occ && draft
-            ? `Trước: ${amendBeforeLabel(occ, tz)}\nSau: ${retract ? 'Bỏ xác nhận nhầm' : amendAfterLabel(draft)}\n\n${RETRACT_NOTE}`
+            ? `Trước: ${tr(amendBeforeLabel(occ, tz))}\nSau: ${tr(retract ? 'Bỏ xác nhận nhầm' : amendAfterLabel(draft))}\n\n${tr(RETRACT_NOTE)}`
             : undefined
         }
         actions={[

@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function PrimaryButton({ title, onPress, variant = 'primary', loading, disabled, icon, style }: Props) {
+  const tr = useTranslation();
   const isDisabled = disabled || loading;
   const textColor =
     variant === 'primary' || variant === 'danger'
@@ -49,7 +51,7 @@ export function PrimaryButton({ title, onPress, variant = 'primary', loading, di
         <View style={styles.row}>
           {icon ? <Ionicons name={icon} size={sizes.icon.md} color={textColor} /> : null}
           <Text style={[variant === 'ghost' ? styles.ghostText : typography.button, { color: textColor }]}>
-            {title}
+            {tr(title)}
           </Text>
         </View>
       )}

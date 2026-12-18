@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'FamilyInvitationReceived
 
 /** Lời mời kết nối nhận được (prototype HM-SCR-08): chấp nhận chưa tự mở dữ liệu trước bước xác nhận của chủ hồ sơ. */
 export function InvitationReceivedScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { invitationId } = route.params;
   const user = useCurrentUser();
   const loader = useCallback(() => familyService.api.getInvitation(invitationId), [invitationId]);
@@ -60,14 +62,14 @@ export function InvitationReceivedScreen({ navigation, route }: Props) {
       {status === 'loading' && !inv ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !inv ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {inv ? (
         <Card>
-          <Text style={styles.title}>{inv.counterpart_name} muốn chia sẻ với bạn</Text>
-          <NoteText>Tài khoản nhận: {user?.email ?? ''}</NoteText>
+          <Text style={styles.title}>{inv.counterpart_name} {tr('muốn chia sẻ với bạn')}</Text>
+          <NoteText>{tr('Tài khoản nhận:')} {user?.email ?? ''}</NoteText>
           <SummaryList
             rows={[
               ['Chiều chia sẻ', `${inv.counterpart_name} → Bạn`],
@@ -78,9 +80,9 @@ export function InvitationReceivedScreen({ navigation, route }: Props) {
             ]}
           />
           <NoteText>
-            {inv.status === 'ACCEPTED'
+            {tr(inv.status === 'ACCEPTED'
               ? `Bạn đã nhận lời. Đang chờ ${inv.counterpart_name} xác nhận đúng người.`
-              : 'Chấp nhận chưa tự mở dữ liệu trước bước xác nhận của chủ hồ sơ.'}
+              : 'Chấp nhận chưa tự mở dữ liệu trước bước xác nhận của chủ hồ sơ.')}
           </NoteText>
           <AuthErrorState message={actionError} />
           {inv.status === 'PENDING' ? (

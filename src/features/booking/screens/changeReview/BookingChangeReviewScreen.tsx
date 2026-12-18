@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingChangeReview'>;
 
 /** Xem lại thay đổi (prototype HM-SCR-52 · Change): lịch cũ → lịch mới. */
 export function BookingChangeReviewScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId, date, slot, reason } = route.params;
   const loader = useCallback(async () => {
     const [booking, policy] = await Promise.all([bookingService.getBooking(bookingId), bookingService.getPolicy(bookingId)]);
@@ -56,13 +58,13 @@ export function BookingChangeReviewScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b && p ? (
         <Card>
-          <Text style={styles.heading}>Lịch cũ → Lịch mới</Text>
+          <Text style={styles.heading}>{tr('Lịch cũ → Lịch mới')}</Text>
           <SummaryList
             rows={[
               ['Lịch cũ', `${formatBookingDate(b.date)} · ${b.slot}`],
@@ -71,9 +73,9 @@ export function BookingChangeReviewScreen({ navigation, route }: Props) {
               ['Trạng thái', 'Chưa thay đổi lịch hiện hành'],
             ]}
           />
-          <NoteText>Lịch cũ chỉ được thay khi lịch mới được chấp nhận. Nếu khung giờ vừa có người khác đặt, lịch hiện tại vẫn được giữ.</NoteText>
+          <NoteText>{tr('Lịch cũ chỉ được thay khi lịch mới được chấp nhận. Nếu khung giờ vừa có người khác đặt, lịch hiện tại vẫn được giữ.')}</NoteText>
           <AuthErrorState message={actionError} />
-          {p.can_change ? <GradientButton title={busy ? 'Đang đổi lịch...' : 'Xác nhận đổi lịch'} onPress={() => void onConfirm()} /> : <NoteText>Lịch này không còn đổi được. Lịch hiện tại được giữ nguyên.</NoteText>}
+          {p.can_change ? <GradientButton title={busy ? 'Đang đổi lịch...' : 'Xác nhận đổi lịch'} onPress={() => void onConfirm()} /> : <NoteText>{tr('Lịch này không còn đổi được. Lịch hiện tại được giữ nguyên.')}</NoteText>}
           {needsPick ? <PrimaryButton title="Chọn lại khung giờ" variant="secondary" onPress={() => navigation.goBack()} /> : null}
           <PrimaryButton title="Giữ lịch hiện tại" variant="ghost" onPress={() => navigation.popTo('BookingDetail', { bookingId })} />
         </Card>

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 const FIELDS = ['email', 'password'] as const;
 
 export function LoginScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const login = useAuthStore((s) => s.login);
   const isLoading = useAuthStore((s) => s.isLoading);
   const error = useAuthStore((s) => s.error);
@@ -41,8 +43,8 @@ export function LoginScreen({ navigation }: Props) {
     <ScreenContainer onBack={() => navigation.navigate('Welcome')}>
       <Image source={images.logo} style={styles.logo} resizeMode="contain" />
       <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
-      <Text style={styles.heading}>Chào bạn trở lại</Text>
-      <Text style={styles.subtitle}>Cùng chăm sóc sức khỏe mỗi ngày.</Text>
+      <Text style={styles.heading}>{tr('Chào bạn trở lại')}</Text>
+      <Text style={styles.subtitle}>{tr('Cùng chăm sóc sức khỏe mỗi ngày.')}</Text>
 
       <AuthInput
         label="Email"
@@ -98,7 +100,7 @@ export function LoginScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('LinkAccount', { provider: 'Facebook' })}
         />
       </View>
-      {GROUP_BACKEND ? <Text style={styles.footer}>Đăng nhập mạng xã hội chưa được tích hợp.</Text> : null}
+      {GROUP_BACKEND ? <Text style={styles.footer}>{tr('Đăng nhập mạng xã hội chưa được tích hợp.')}</Text> : null}
 
       <PrimaryButton
         title="Tạo tài khoản bằng email"
@@ -106,7 +108,7 @@ export function LoginScreen({ navigation }: Props) {
         disabled={isLoading}
         onPress={() => navigation.navigate('SignUp')}
       />
-      <Text style={styles.footer}>Bằng việc tiếp tục, bạn đã đọc các điều khoản.</Text>
+      <Text style={styles.footer}>{tr('Bằng việc tiếp tục, bạn đã đọc các điều khoản.')}</Text>
     </ScreenContainer>
   );
 }

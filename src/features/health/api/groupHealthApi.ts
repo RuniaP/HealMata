@@ -1,3 +1,4 @@
+import { getApiLocale } from '../../../i18n/language';
 // Flow 04 của back-end nhóm (API_HANDOFF_FRONTEND, phần 4): số đo nhập tay, lịch sử, hiệu chỉnh.
 import { apiClient, createIdempotencyKey } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
@@ -66,7 +67,7 @@ export const groupHealthApi: HealthApi = {
     return { items: items.map((r) => toHealthRecord(p, r)), next_cursor: null };
   },
   async getRecord(p, id) {
-    return toHealthRecord(p, await apiClient.get<BeRecord>(`${root(p)}/${encodeURIComponent(id)}`, await auth({ query: { locale: 'vi' } })));
+    return toHealthRecord(p, await apiClient.get<BeRecord>(`${root(p)}/${encodeURIComponent(id)}`, await auth({ query: { locale: getApiLocale() } })));
   },
   async createRecord(p, body, key) {
     const res = await apiClient.post<BeRecord>(

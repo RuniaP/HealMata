@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'HealthCheckin'>;
 
 /** AI hỏi thăm sức khỏe (prototype ai-health.js): từng câu một, có nhánh, bỏ qua và quay lại được. */
 function LocalHealthCheckinScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const session = useCheckinSession();
   const { save, saving, error: saveError } = useCheckinSave();
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +80,7 @@ function LocalHealthCheckinScreen({ navigation }: Props) {
         <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
         <View style={styles.introText}>
           <StatusPill label={`Câu ${index + 1} / ${questions.length}`} tone="success" />
-          <Text style={styles.note}>Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.</Text>
+          <Text style={styles.note}>{tr('Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.')}</Text>
         </View>
       </View>
 
@@ -87,7 +89,7 @@ function LocalHealthCheckinScreen({ navigation }: Props) {
       </View>
 
       <Card>
-        <Text style={styles.title}>{question.title}</Text>
+        <Text style={styles.title}>{tr(question.title)}</Text>
         <OptionList
           options={question.options.map((o) => ({ value: String(o.code), label: o.label }))}
           value={answered ? String(current) : undefined}

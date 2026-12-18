@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -12,6 +13,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ReminderDevices'>;
 
 /** Thiết bị nhận nhắc (prototype HM-SCR-37). */
 export function ReminderDevicesScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { status, busy, error, load, cancelLocal } = useReminderStore();
   const [confirm, setConfirm] = useState(false);
   const [done, setDone] = useState(false);
@@ -30,19 +32,19 @@ export function ReminderDevicesScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Today" title="Thiết bị nhận nhắc" onBack={() => navigation.goBack()}>
       <Card style={styles.list}>
-        <Text style={styles.heading}>Thiết bị của bạn</Text>
+        <Text style={styles.heading}>{tr('Thiết bị của bạn')}</Text>
         <MenuRow
           icon="phone-portrait-outline"
-          title={status?.deviceName ?? 'Thiết bị này'}
-          subtitle={status?.enabled ? `${status.scheduledCount} lời nhắc đang chờ` : 'Chưa bật nhắc thuốc'}
+          title={tr(status?.deviceName ?? 'Thiết bị này')}
+          subtitle={tr(status?.enabled ? `${status.scheduledCount} lời nhắc đang chờ` : 'Chưa bật nhắc thuốc')}
           trailing={<StatusPill label={status?.enabled ? 'Đang nhận' : 'Chưa bật'} />}
           onPress={() => undefined}
           isLast
         />
       </Card>
-      <NoteText>Lời nhắc được đặt riêng trên từng thiết bị. HealMata chỉ đặt và hủy được lời nhắc trên thiết bị này; máy cũ hoặc đang offline có thể còn lời nhắc đã đặt trước đó.</NoteText>
+      <NoteText>{tr('Lời nhắc được đặt riêng trên từng thiết bị. HealMata chỉ đặt và hủy được lời nhắc trên thiết bị này; máy cũ hoặc đang offline có thể còn lời nhắc đã đặt trước đó.')}</NoteText>
       <AuthErrorState message={error} />
-      {done ? <NoteText>Đã hủy các lời nhắc trên thiết bị này. Bật lại hoặc "Cập nhật lời nhắc" để đặt lại.</NoteText> : null}
+      {done ? <NoteText>{tr('Đã hủy các lời nhắc trên thiết bị này. Bật lại hoặc "Cập nhật lời nhắc" để đặt lại.')}</NoteText> : null}
       <PrimaryButton title="Hủy lời nhắc trên thiết bị này" variant="ghost" loading={busy} disabled={!status || status.scheduledCount === 0} onPress={() => setConfirm(true)} />
       <ConfirmDialog
         visible={confirm}

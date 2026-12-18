@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'SupportCreate'>;
 
 /** Gửi phản ánh (prototype HM-SCR-64). */
 export function SupportCreateScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const [category, setCategory] = useState(route.params?.category ?? 'TECHNICAL');
   const [reference, setReference] = useState(route.params?.reference ?? '');
   const [description, setDescription] = useState('');
@@ -69,14 +71,14 @@ export function SupportCreateScreen({ navigation, route }: Props) {
   return (
     <ScreenContainer tab="Account" title="Gửi phản ánh" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Chúng tôi có thể hỗ trợ gì?</Text>
+        <Text style={styles.heading}>{tr('Chúng tôi có thể hỗ trợ gì?')}</Text>
         <ChoiceChips label="Nhóm phản ánh" options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
         <AuthInput label="Mã lịch / tham chiếu (tùy chọn)" value={reference} onChangeText={(v) => { setReference(v); clear('reference'); }} error={errors.reference} maxLength={64} autoCapitalize="characters" />
         <AuthInput label="Mô tả sự việc" value={description} onChangeText={(v) => { setDescription(v); clear('description'); }} error={errors.description} multiline maxLength={2000} />
         <AuthInput label="Tên tệp minh chứng (tùy chọn)" value={attachment} onChangeText={(v) => { setAttachment(v); clear('attachment'); }} error={errors.attachment} maxLength={128} />
-        <NoteText>{ATTACHMENT_NOTE}</NoteText>
+        <NoteText>{tr(ATTACHMENT_NOTE)}</NoteText>
         <CheckboxRow label="Tôi đã xem lại nội dung và đồng ý gửi để xử lý" checked={consent} onChange={(v) => { setConsent(v); clear('consent'); }} />
-        {errors.consent ? <Text style={styles.error}>{errors.consent}</Text> : null}
+        {errors.consent ? <Text style={styles.error}>{tr(errors.consent)}</Text> : null}
         <AuthErrorState message={actionError} />
         <GradientButton title="Xem lại phản ánh" onPress={onReview} />
       </Card>
@@ -92,7 +94,7 @@ export function SupportCreateScreen({ navigation, route }: Props) {
       >
         <SummaryList rows={reviewRows(form)} />
         <Text style={styles.body}>{description.trim()}</Text>
-        <NoteText>{RECEIPT_NOTE}</NoteText>
+        <NoteText>{tr(RECEIPT_NOTE)}</NoteText>
       </ConfirmDialog>
       <ConfirmDialog
         visible={needConnection}

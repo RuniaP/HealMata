@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +20,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'DoseDetail'>;
 
 /** Lần dùng thuốc (prototype HM-SCR-12): xem trạng thái và ghi nhận "Đã uống" (thông tin tự báo). */
 export function DoseDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { occurrenceId } = route.params;
   const profile = useActiveProfile();
   const access = useSubjectAccess();
@@ -70,7 +72,7 @@ export function DoseDetailScreen({ navigation, route }: Props) {
       {status === 'loading' && !occ ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !occ ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
@@ -91,7 +93,7 @@ export function DoseDetailScreen({ navigation, route }: Props) {
                 ['Lưu dữ liệu', queued && !confirmed ? 'Trên máy · Chờ đồng bộ' : confirmed ? 'Đã được hệ thống nhận' : 'Chưa có ghi nhận'],
               ]}
             />
-            <NoteText>Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.</NoteText>
+            <NoteText>{tr('Chưa xác nhận chỉ có nghĩa chưa có bản tự báo hợp lệ trong hệ thống.')}</NoteText>
             <AuthErrorState message={actionError} />
             {queued && !confirmed ? (
               <PrimaryButton title="Xem thao tác chờ gửi" onPress={() => navigation.navigate('Sync')} />
@@ -104,7 +106,7 @@ export function DoseDetailScreen({ navigation, route }: Props) {
             ) : (
               <PrimaryButton title="Ghi nhận lần dùng" disabled={!canConfirm || !access.canConfirmDose} onPress={openConfirm} />
             )}
-            {!access.canConfirmDose && !confirmed ? <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText> : null}
+            {!access.canConfirmDose && !confirmed ? <NoteText>{tr('Bạn có quyền xem; chưa được cấp quyền nhập hộ.')}</NoteText> : null}
           </Card>
           {access.canViewSchedule ? (
             <PrimaryButton title="Xem lịch nguồn" variant="ghost" onPress={() => navigation.navigate('MedicationDetail', { scheduleId: occ.schedule_id })} />

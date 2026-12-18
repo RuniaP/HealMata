@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -14,6 +15,7 @@ const done = (v?: boolean) => (v ? 'Đã xử lý' : 'Đang chờ');
 
 /** Theo dõi yêu cầu xóa (prototype HM-SCR-21 · s21-status). */
 export function DeletionStatusScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { request, status, error, checking, load, poll, dismiss } = useDeletionRequestStore();
 
   useFocusEffect(
@@ -26,7 +28,7 @@ export function DeletionStatusScreen({ navigation }: Props) {
     return (
       <ScreenContainer title="Theo dõi yêu cầu xóa" onBack={() => navigation.navigate('Welcome')}>
         <Card>
-          <NoteText>Không có yêu cầu xóa nào đang được theo dõi trên thiết bị này.</NoteText>
+          <NoteText>{tr('Không có yêu cầu xóa nào đang được theo dõi trên thiết bị này.')}</NoteText>
           <PrimaryButton title="Về màn đầu" variant="secondary" onPress={() => navigation.navigate('Welcome')} />
         </Card>
       </ScreenContainer>
@@ -37,7 +39,7 @@ export function DeletionStatusScreen({ navigation }: Props) {
   return (
     <ScreenContainer title="Theo dõi yêu cầu xóa" onBack={() => navigation.navigate('Welcome')}>
       <Card>
-        <Text style={styles.heading}>Yêu cầu {request.requestId}</Text>
+        <Text style={styles.heading}>{tr('Yêu cầu')} {request.requestId}</Text>
         <StatusPill label={complete ? 'Hoàn tất theo phạm vi xử lý' : 'Đã tiếp nhận · Đang xử lý'} tone={complete ? 'success' : 'warn'} />
         <SummaryList
           rows={[
@@ -46,7 +48,7 @@ export function DeletionStatusScreen({ navigation }: Props) {
             ['Kho tệp', done(status?.stores.files)],
           ]}
         />
-        <NoteText>Mã yêu cầu là kênh theo dõi tối thiểu sau khi phiên bị khóa. Chính sách giữ lại thực tế cần được chốt trước vận hành.</NoteText>
+        <NoteText>{tr('Mã yêu cầu là kênh theo dõi tối thiểu sau khi phiên bị khóa. Chính sách giữ lại thực tế cần được chốt trước vận hành.')}</NoteText>
         <AuthErrorState message={error} />
         <PrimaryButton title={checking ? 'Đang kiểm tra...' : 'Kiểm tra tiến độ'} onPress={() => void poll()} />
         {complete ? <PrimaryButton title="Ẩn thông báo này" variant="secondary" onPress={() => void dismiss().then(() => navigation.navigate('Welcome'))} /> : null}

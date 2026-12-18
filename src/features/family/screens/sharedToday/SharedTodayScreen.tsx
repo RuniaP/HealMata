@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation, type NavigationProp } from '@react-navigation/native';
@@ -15,6 +16,7 @@ const NOT_SHARED = 'Nhóm dữ liệu này không được chia sẻ.';
 
 /** Hôm nay của người thân (prototype HM-SCR-16): xem dữ liệu được chia sẻ và nhập hộ trong phạm vi quyền. */
 export function SharedTodayScreen() {
+  const tr = useTranslation();
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   const user = useCurrentUser();
   const profile = useActiveProfile();
@@ -41,22 +43,22 @@ export function SharedTodayScreen() {
   }
 
   return (
-    <ScreenContainer edges={['top']} title={`Hôm nay của ${profile?.displayName ?? 'người thân'}`}>
+    <ScreenContainer edges={['top']} title={`Hôm nay của ${profile?.displayName ?? tr('người thân')}`}>
       <Card style={styles.hero}>
         <View style={styles.heroTop}>
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
           <View style={styles.heroText}>
             <Text style={styles.name}>{profile?.displayName}</Text>
-            <Text style={styles.sub}>Bạn đang hỗ trợ · {formatDateInZone(new Date().toISOString(), tz)}</Text>
+            <Text style={styles.sub}>{tr('Bạn đang hỗ trợ ·')} {tr(formatDateInZone(new Date().toISOString(), tz))}</Text>
           </View>
         </View>
       </Card>
-      <NoteText>Đang xem dữ liệu được chia sẻ. Người thao tác: {actor}.</NoteText>
+      <NoteText>{tr('Đang xem dữ liệu được chia sẻ. Người thao tác:')} {actor}.</NoteText>
 
       <SectionHeading title="Thuốc" />
       {!access.canViewMedicine ? (
         <Card>
-          <NoteText>{NOT_SHARED}</NoteText>
+          <NoteText>{tr(NOT_SHARED)}</NoteText>
         </Card>
       ) : status === 'loading' && !data ? (
         <Card>
@@ -64,7 +66,7 @@ export function SharedTodayScreen() {
         </Card>
       ) : status === 'error' ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void refresh()} />
         </Card>
       ) : today.doses.length > 0 ? (
@@ -78,7 +80,7 @@ export function SharedTodayScreen() {
         ))
       ) : (
         <Card>
-          <NoteText>Không có lần dùng trong ngày này</NoteText>
+          <NoteText>{tr('Không có lần dùng trong ngày này')}</NoteText>
         </Card>
       )}
       {access.canViewSchedule ? (
@@ -91,8 +93,8 @@ export function SharedTodayScreen() {
           <>
             <MenuRow
               icon="heart-outline"
-              title="Ghi nhận gần đây"
-              subtitle={`${today.healthRecordCount} ghi nhận · Xem lịch sử và nguồn trong quyền`}
+              title={tr('Ghi nhận gần đây')}
+              subtitle={tr(`${today.healthRecordCount} ghi nhận · Xem lịch sử và nguồn trong quyền`)}
               onPress={() => navigation.navigate('MainTabs', { screen: 'Health' })}
               isLast={!access.canWriteHealth}
             />
@@ -100,19 +102,19 @@ export function SharedTodayScreen() {
               {access.canWriteHealth ? (
                 <GradientButton title="Nhập số đo hộ" onPress={() => navigation.navigate('HealthMeasure')} />
               ) : (
-                <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText>
+                <NoteText>{tr('Bạn có quyền xem; chưa được cấp quyền nhập hộ.')}</NoteText>
               )}
             </View>
           </>
         ) : (
           <View style={styles.pad}>
-            <NoteText>{NOT_SHARED}</NoteText>
+            <NoteText>{tr(NOT_SHARED)}</NoteText>
           </View>
         )}
       </Card>
 
       <Card style={styles.list}>
-        <MenuRow icon="checkmark-circle-outline" title="Việc chăm sóc" subtitle="Nhận việc, bàn giao và hoàn tất" onPress={() => navigation.navigate('CareWorkList')} isLast />
+        <MenuRow icon="checkmark-circle-outline" title={tr('Việc chăm sóc')} subtitle={tr('Nhận việc, bàn giao và hoàn tất')} onPress={() => navigation.navigate('CareWorkList')} isLast />
       </Card>
 
       {access.grantId ? <GradientButton title="Xem quyền đang nhận" onPress={() => navigation.navigate('FamilyGrantDetail', { grantId: access.grantId as string })} /> : null}

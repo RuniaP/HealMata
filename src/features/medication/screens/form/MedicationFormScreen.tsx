@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -29,6 +30,7 @@ const FIELDS = ['name', 'instruction', 'time', 'startDate', 'endDate', 'weekdays
 
 /** Tạo/sửa lịch thuốc (prototype HM-SCR-11). */
 export function MedicationFormScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { scheduleId } = route.params;
   const isEdit = !!scheduleId;
   const profileId = useActiveProfile()?.profileId ?? null;
@@ -76,7 +78,7 @@ export function MedicationFormScreen({ navigation, route }: Props) {
       <Card>
         {loading ? <ActivityIndicator color={colors.primary} /> : null}
         <AuthErrorState message={loadError} />
-        <NoteText>Nhập thông tin bạn đang sử dụng. Lịch trong app giúp bạn theo dõi.</NoteText>
+        <NoteText>{tr('Nhập thông tin bạn đang sử dụng. Lịch trong app giúp bạn theo dõi.')}</NoteText>
         <AuthInput label="Tên thuốc" value={draft.name} {...field('name', (v) => set('name', v))} editable={!loading} />
         <AuthInput
           label="Hướng dẫn bạn muốn ghi lại"
@@ -88,7 +90,7 @@ export function MedicationFormScreen({ navigation, route }: Props) {
         />
         <ChoiceChips label="Kiểu lặp" options={REPEAT_OPTIONS} value={draft.repeat} onChange={(v) => { set('repeat', v); if (GROUP_BACKEND && v === 'WEEKLY') set('weekdays', [1, 2, 3, 4, 5]); }} disabled={loading} />
         {draft.repeat === 'WEEKLY' && GROUP_BACKEND ? (
-          <NoteText>Backend nhóm: lịch ngày trong tuần cố định từ thứ Hai đến thứ Sáu.</NoteText>
+          <NoteText>{tr('Backend nhóm: lịch ngày trong tuần cố định từ thứ Hai đến thứ Sáu.')}</NoteText>
         ) : draft.repeat === 'WEEKLY' ? (
           <ChoiceChips
             label="Chọn ngày trong tuần"

@@ -1,3 +1,4 @@
+import { useLanguage, useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,12 +15,14 @@ type Props = NativeStackScreenProps<AppStackParamList, 'HealthDetail'>;
 
 /** Chi tiết và nguồn (prototype HM-SCR-29). */
 export function HealthDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
+  const language = useLanguage((s) => s.language);
   const { recordId } = route.params;
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
   const tz = profile?.timezone ?? 'Asia/Ho_Chi_Minh';
-  const loader = useCallback(() => healthService.getRecord(profileId as string, recordId), [profileId, recordId]);
+  const loader = useCallback(() => healthService.getRecord(profileId as string, recordId), [profileId, recordId, language]);
   const { status, data: r, error, reload } = useFocusResource(loader, { enabled: !!profileId, mapError: toHealthErrorMessage });
   const answered = r?.answers ? Object.values(r.answers).filter((v) => v !== null && v !== undefined).length : 0;
   const previous = r && r.revisions.length > 0 ? r.revisions[r.revisions.length - 1] : null;
@@ -30,14 +33,14 @@ export function HealthDetailScreen({ navigation, route }: Props) {
       {status === 'loading' && !r ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !r ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {r ? (
         <>
           <Card>
-            <Text style={styles.title}>{r.kind === 'CHECKIN' ? 'AI hỏi thăm sức khỏe' : recordTitle(r)}</Text>
+            <Text style={styles.title}>{tr(r.kind === 'CHECKIN' ? 'AI hỏi thăm sức khỏe' : recordTitle(r))}</Text>
             {r.kind === 'CHECKIN' ? <StatusPill label={`Đã trả lời ${answered} câu`} tone="success" /> : <StatusPill label={`Phiên bản ${r.version}`} tone="success" />}
             <SummaryList
               rows={
@@ -57,7 +60,7 @@ export function HealthDetailScreen({ navigation, route }: Props) {
               }
             />
             {r.kind === 'CHECKIN' && r.answers ? <SummaryList rows={r.answer_summary ?? answerSummaryRows(r.answers)} /> : null}
-            {previous ? <NoteText>{`Bản trước: ${previous.value} ${r.unit} · Lý do: ${previous.reason ?? '—'}`}</NoteText> : null}
+            {previous ? <NoteText>{tr(`Bản trước: ${previous.value} ${r.unit} · Lý do: ${previous.reason ?? '—'}`)}</NoteText> : null}
             {r.kind === 'MEASUREMENT' && access.canAmendHealth ? (
               <PrimaryButton title="Hiệu chỉnh dữ liệu" variant="secondary" onPress={() => navigation.navigate('HealthAmend', { recordId: r.record_id })} />
             ) : null}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -18,6 +19,7 @@ type Props = CompositeScreenProps<
 
 /** Cá nhân (prototype HM-SCR-19): thông tin tài khoản, các mục quản lý và Đăng xuất. */
 export function AccountScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const user = useCurrentUser();
   const logout = useAuthStore((s) => s.logout);
   const setSessionExpired = useAuthStore((s) => s.setSessionExpired);
@@ -70,12 +72,12 @@ export function AccountScreen({ navigation }: Props) {
       </Card>
 
       <Card style={styles.list}>
-        <MenuRow icon="notifications-outline" title="Lời nhắc" subtitle="Thông báo và thiết bị" onPress={() => navigation.navigate('Notification')} />
-        <MenuRow icon="people-outline" title="Gia đình và quyền" subtitle="Kết nối và ngừng chia sẻ" onPress={() => navigation.navigate('Family')} />
-        <MenuRow icon="sync-outline" title="Đồng bộ" subtitle={pending > 0 ? `${pending} thao tác đang chờ trên máy` : 'Thao tác đang chờ trên máy'} onPress={() => navigation.navigate('Sync')} />
-        <MenuRow icon="shield-checkmark-outline" title="Dữ liệu và tài khoản" subtitle="Xuất dữ liệu / Yêu cầu xóa" onPress={() => navigation.navigate('DataAccount')} />
-        <MenuRow icon="star-outline" title="Family Plus" subtitle="Quyền lợi và khôi phục" onPress={() => navigation.navigate('Subscription')} />
-        <MenuRow icon="help-circle-outline" title="Trợ giúp" subtitle="Theo dõi yêu cầu và phản ánh" onPress={() => navigation.navigate('Help')} isLast />
+        <MenuRow icon="notifications-outline" title={tr('Lời nhắc')} subtitle={tr('Thông báo và thiết bị')} onPress={() => navigation.navigate('Notification')} />
+        <MenuRow icon="people-outline" title={tr('Gia đình và quyền')} subtitle={tr('Kết nối và ngừng chia sẻ')} onPress={() => navigation.navigate('Family')} />
+        <MenuRow icon="sync-outline" title={tr('Đồng bộ')} subtitle={tr(pending > 0 ? `${pending} thao tác đang chờ trên máy` : 'Thao tác đang chờ trên máy')} onPress={() => navigation.navigate('Sync')} />
+        <MenuRow icon="shield-checkmark-outline" title={tr('Dữ liệu và tài khoản')} subtitle={tr('Xuất dữ liệu / Yêu cầu xóa')} onPress={() => navigation.navigate('DataAccount')} />
+        <MenuRow icon="star-outline" title="Family Plus" subtitle={tr('Quyền lợi và khôi phục')} onPress={() => navigation.navigate('Subscription')} />
+        <MenuRow icon="help-circle-outline" title={tr('Trợ giúp')} subtitle={tr('Theo dõi yêu cầu và phản ánh')} onPress={() => navigation.navigate('Help')} isLast />
       </Card>
 
       <PrimaryButton title="Đăng xuất" variant="ghost" onPress={() => {

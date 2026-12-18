@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -17,6 +18,7 @@ const RESEND_AFTER_SECONDS = 60;
 
 /** Đặt lại mật khẩu (HM-SCR-25 phần 2, handoff: POST /auth/recoveries/confirm): mã và mật khẩu mới trong một bước. */
 export function ResetPasswordScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { email } = route.params;
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -40,7 +42,7 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
     setSubmitting(true);
     try {
       await authService.confirmRecovery({ email, code: code.trim(), new_password: password });
-      Alert.alert('Đã đổi mật khẩu', 'Hãy đăng nhập lại bằng mật khẩu mới.');
+      Alert.alert(tr('Đã đổi mật khẩu'), tr('Hãy đăng nhập lại bằng mật khẩu mới.'));
       navigation.navigate('Login');
     } catch (e) {
       const message = toAuthErrorMessage(e, 'recovery');
@@ -68,7 +70,7 @@ export function ResetPasswordScreen({ navigation, route }: Props) {
 
   return (
     <ScreenContainer title="Tạo mật khẩu mới" onBack={() => navigation.goBack()}>
-      <Text style={styles.note}>Nhập mã {OTP_LENGTH} số đã gửi tới {email}.</Text>
+      <Text style={styles.note}>{tr(`Nhập mã ${OTP_LENGTH} số đã gửi tới ${email}.`)}</Text>
       <AuthInput
         label="Mã khôi phục"
         value={code}

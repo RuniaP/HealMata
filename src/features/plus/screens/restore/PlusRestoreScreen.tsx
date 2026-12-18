@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'PlusRestore'>;
 
 /** Khôi phục giao dịch (prototype HM-SCR-36 · Restore): chỉ khôi phục giao dịch gắn với tài khoản cửa hàng và tài khoản HealMata tương ứng. */
 export function PlusRestoreScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const simulate = canSimulateStore();
   const [receipt, setReceipt] = useState(simulate ? 'STORE-DEMO-001' : '');
   const [result, setResult] = useState<StoreResult>('found');
@@ -47,12 +49,12 @@ export function PlusRestoreScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Account" title="Khôi phục giao dịch" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Kiểm tra đúng tài khoản</Text>
-        <NoteText>Chỉ khôi phục giao dịch gắn với tài khoản cửa hàng và tài khoản HealMata tương ứng.</NoteText>
+        <Text style={styles.heading}>{tr('Kiểm tra đúng tài khoản')}</Text>
+        <NoteText>{tr('Chỉ khôi phục giao dịch gắn với tài khoản cửa hàng và tài khoản HealMata tương ứng.')}</NoteText>
         <AuthInput label="Mã giao dịch cửa hàng" value={receipt} onChangeText={(v) => { setReceipt(v); setFieldError(null); }} error={fieldError} autoCapitalize="characters" autoCorrect={false} />
         {simulate ? <ChoiceChips label="Kết quả cửa hàng để test" options={STORE_RESULT_OPTIONS} value={result} onChange={setResult} /> : null}
         <AuthErrorState message={actionError} />
-        {outcome ? <NoteText>{restoreMessage(outcome)}</NoteText> : null}
+        {outcome ? <NoteText>{tr(restoreMessage(outcome))}</NoteText> : null}
         <GradientButton title={busy ? 'Đang kiểm tra...' : 'Kiểm tra và khôi phục'} onPress={() => void onRestore()} />
         {outcome ? <PrimaryButton title="Xem quyền lợi" variant="secondary" onPress={() => navigation.replace('PlusManage')} /> : null}
       </Card>

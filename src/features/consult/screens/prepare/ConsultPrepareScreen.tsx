@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -22,6 +23,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ConsultPrepare'>;
 
 /** Chuẩn bị buổi tư vấn (prototype HM-SCR-59 + popup HM-POP-19 chia sẻ và thu hồi packet). */
 export function ConsultPrepareScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
     const [booking, packet, session] = await Promise.all([bookingService.getBooking(bookingId), consultService.getPacket(bookingId), consultService.getSession(bookingId)]);
@@ -88,37 +90,37 @@ export function ConsultPrepareScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b && p && s ? (
         <>
           <Card>
-            <Text style={styles.heading}>Dữ liệu cho buổi tư vấn</Text>
+            <Text style={styles.heading}>{tr('Dữ liệu cho buổi tư vấn')}</Text>
             <StatusPill label={packetPillLabel(p)} tone={p.shared ? 'success' : 'warn'} />
-            {!owner ? <NoteText>{PACKET_OWNER_ONLY_NOTE}</NoteText> : null}
-            {owner && !canShare && !p.shared ? <NoteText>{b.status !== 'CONFIRMED' ? NEED_CONFIRMED_NOTE : 'Buổi tư vấn đã kết thúc nên không chia sẻ thêm được.'}</NoteText> : null}
+            {!owner ? <NoteText>{tr(PACKET_OWNER_ONLY_NOTE)}</NoteText> : null}
+            {owner && !canShare && !p.shared ? <NoteText>{tr(b.status !== 'CONFIRMED' ? NEED_CONFIRMED_NOTE : 'Buổi tư vấn đã kết thúc nên không chia sẻ thêm được.')}</NoteText> : null}
             {owner && canShare ? (
               <>
                 <CheckboxRow label={PACKET_CHECK_LABEL.MEDICINE} checked={checks.MEDICINE} onChange={toggle('MEDICINE')} />
                 <CheckboxRow label={PACKET_CHECK_LABEL.HEALTH} checked={checks.HEALTH} onChange={toggle('HEALTH')} />
-                {readyReportIds.length > 0 ? <CheckboxRow label={PACKET_CHECK_LABEL.REPORT} checked={checks.REPORT} onChange={toggle('REPORT')} /> : <NoteText>{NO_READY_REPORT_NOTE}</NoteText>}
-                {formError ? <Text style={styles.error}>{formError}</Text> : null}
+                {readyReportIds.length > 0 ? <CheckboxRow label={PACKET_CHECK_LABEL.REPORT} checked={checks.REPORT} onChange={toggle('REPORT')} /> : <NoteText>{tr(NO_READY_REPORT_NOTE)}</NoteText>}
+                {formError ? <Text style={styles.error}>{tr(formError)}</Text> : null}
               </>
             ) : null}
             <AuthErrorState message={actionError} />
             {owner && canShare ? <GradientButton title="Xem lại phạm vi chia sẻ" onPress={onReview} /> : null}
             {owner && p.shared ? <PrimaryButton title="Thu hồi quyền xem packet" variant="ghost" onPress={() => { setActionError(null); setAsking('revoke'); }} /> : null}
-            <NoteText>{PACKET_VISIBILITY_NOTE}</NoteText>
+            <NoteText>{tr(PACKET_VISIBILITY_NOTE)}</NoteText>
           </Card>
           <Card>
-            <Text style={styles.heading}>Kiểm tra trước khi tham gia</Text>
+            <Text style={styles.heading}>{tr('Kiểm tra trước khi tham gia')}</Text>
             <SummaryList rows={bookingRows(b)} />
             {s.status === 'ENDED' ? <GradientButton title="Xem kết quả buổi tư vấn" onPress={() => navigation.navigate('ConsultAfter', { bookingId })} /> : null}
             {s.status === 'CONNECTED' || s.status === 'INTERRUPTED' ? <GradientButton title="Nối lại buổi tư vấn" onPress={() => navigation.navigate('ConsultCall', { bookingId })} /> : null}
             {s.status === 'WAITING' && b.status === 'CONFIRMED' ? <GradientButton title="Kiểm tra micro và camera" onPress={() => navigation.navigate('ConsultDevice', { bookingId })} /> : null}
-            {s.status === 'WAITING' && b.status !== 'CONFIRMED' ? <NoteText>{NEED_CONFIRMED_NOTE}</NoteText> : null}
+            {s.status === 'WAITING' && b.status !== 'CONFIRMED' ? <NoteText>{tr(NEED_CONFIRMED_NOTE)}</NoteText> : null}
           </Card>
         </>
       ) : null}
@@ -133,7 +135,7 @@ export function ConsultPrepareScreen({ navigation, route }: Props) {
         ]}
       >
         {b && !('error' in request) ? <SummaryList rows={packetShareRows(b.doctor_name, request.scope)} /> : null}
-        <NoteText>{PACKET_SHARE_NOTE}</NoteText>
+        <NoteText>{tr(PACKET_SHARE_NOTE)}</NoteText>
       </ConfirmDialog>
       <ConfirmDialog
         visible={asking === 'revoke'}
@@ -144,7 +146,7 @@ export function ConsultPrepareScreen({ navigation, route }: Props) {
           { title: 'Giữ chia sẻ', variant: 'secondary', onPress: () => setAsking(null) },
         ]}
       >
-        <NoteText>{PACKET_REVOKE_NOTE}</NoteText>
+        <NoteText>{tr(PACKET_REVOKE_NOTE)}</NoteText>
       </ConfirmDialog>
     </ScreenContainer>
   );

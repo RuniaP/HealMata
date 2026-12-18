@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n/language';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../../../theme';
@@ -6,10 +7,11 @@ type Props = { message?: string | null };
 
 /** Khối hiển thị lỗi API của Auth (UX-004, ERR-001..009). */
 export function AuthErrorState({ message }: Props) {
+  const tr = useTranslation();
   if (!message) return null;
   return (
     <View accessibilityLiveRegion="polite" style={styles.box}>
-      <Text style={styles.text}>{message}</Text>
+      <Text style={styles.text}>{tr(message)}</Text>
     </View>
   );
 }

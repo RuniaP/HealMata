@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'LinkAccount'>;
 const FIELDS = ['email', 'password'] as const;
 
 export function LinkAccountScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const linkIdentity = useAuthStore((s) => s.linkIdentity);
   const isLoading = useAuthStore((s) => s.isLoading);
   const error = useAuthStore((s) => s.error);
@@ -40,8 +42,8 @@ export function LinkAccountScreen({ navigation, route }: Props) {
 
   return (
     <ScreenContainer title="Liên kết đăng nhập" onBack={() => navigation.goBack()}>
-      <Text style={styles.heading}>Email đã có tài khoản</Text>
-      <Text style={styles.note}>Xác thực tài khoản hiện có trước khi liên kết với {provider}.</Text>
+      <Text style={styles.heading}>{tr('Email đã có tài khoản')}</Text>
+      <Text style={styles.note}>{tr('Xác thực tài khoản hiện có trước khi liên kết với')} {provider}.</Text>
       <AuthInput
         label="Email tài khoản hiện có"
         value={email}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +20,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ConsultCall'>;
 
 /** Buổi tư vấn (prototype HM-SCR-61, "Tham gia và nối lại"). */
 export function ConsultCallScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
     const [booking, session] = await Promise.all([bookingService.getBooking(bookingId), consultService.getSession(bookingId)]);
@@ -83,19 +85,19 @@ export function ConsultCallScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b && s && s.status === 'ENDED' ? (
         <Card>
-          <Text style={styles.heading}>Buổi tư vấn đã kết thúc</Text>
+          <Text style={styles.heading}>{tr('Buổi tư vấn đã kết thúc')}</Text>
           <GradientButton title="Xem kết quả buổi tư vấn" onPress={() => navigation.replace('ConsultAfter', { bookingId })} />
         </Card>
       ) : null}
       {b && s && s.status === 'WAITING' ? (
         <Card>
-          <Text style={styles.heading}>Bạn chưa tham gia buổi tư vấn</Text>
+          <Text style={styles.heading}>{tr('Bạn chưa tham gia buổi tư vấn')}</Text>
           <GradientButton title="Kiểm tra micro và camera" onPress={() => navigation.replace('ConsultDevice', { bookingId })} />
         </Card>
       ) : null}
@@ -104,14 +106,14 @@ export function ConsultCallScreen({ navigation, route }: Props) {
           <View style={styles.stage} accessibilityRole="summary">
             <DoctorAvatar name={b.doctor_name} size={96} />
             <Text style={styles.person}>{b.doctor_name}</Text>
-            <Text style={styles.status}>{callStatusText(s, now)}</Text>
-            <View style={styles.self} accessibilityLabel="Khung người tham gia">
-              <Text style={styles.selfText}>Bạn</Text>
+            <Text style={styles.status}>{tr(callStatusText(s, now))}</Text>
+            <View style={styles.self} accessibilityLabel={tr('Khung người tham gia')}>
+              <Text style={styles.selfText}>{tr('Bạn')}</Text>
             </View>
           </View>
           <Card>
             <View accessibilityRole="text" accessibilityLiveRegion="polite">
-              <Text style={styles.device}>{mic ? 'Micro đang bật' : 'Micro đang tắt'} · {camera ? 'Camera đang bật' : 'Camera đang tắt'}</Text>
+              <Text style={styles.device}>{tr(mic ? 'Micro đang bật' : 'Micro đang tắt')} · {tr(camera ? 'Camera đang bật' : 'Camera đang tắt')}</Text>
             </View>
             <AuthErrorState message={actionError} />
             <PrimaryButton title={mic ? 'Tắt micro' : 'Bật micro'} variant="secondary" onPress={toggleMic} />
@@ -121,7 +123,7 @@ export function ConsultCallScreen({ navigation, route }: Props) {
               <PrimaryButton title="Test: mô phỏng gián đoạn" variant="ghost" onPress={() => { simulateInterruption(bookingId); void reload(); }} />
             ) : null}
             <PrimaryButton title="Kết thúc cuộc gọi" variant="danger" onPress={() => setAsking(true)} />
-            <NoteText>{CALL_NOTE}</NoteText>
+            <NoteText>{tr(CALL_NOTE)}</NoteText>
           </Card>
         </>
       ) : null}

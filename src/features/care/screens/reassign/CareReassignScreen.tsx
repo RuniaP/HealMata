@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'CareReassign'>;
 
 /** Phân công lại việc (prototype HM-SCR-42 · Reassign): sau khi người được mời từ chối hoặc quyền thay đổi, chủ hồ sơ chọn lại người đủ quyền. */
 export function CareReassignScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, run, profileId } = useCareTask(taskId);
   const loader = useCallback(() => careService.listCandidates(profileId as string), [profileId]);
@@ -29,7 +31,7 @@ export function CareReassignScreen({ navigation, route }: Props) {
       <CareTaskState status={status} task={task} error={error} onRetry={() => void reload()} />
       {task && !can(task, 'REASSIGN') ? (
         <Card>
-          <NoteText>Chỉ chủ hồ sơ phân công lại được, và chỉ khi việc ở trạng thái "Cần phân công lại".</NoteText>
+          <NoteText>{tr('Chỉ chủ hồ sơ phân công lại được, và chỉ khi việc ở trạng thái "Cần phân công lại".')}</NoteText>
           <PrimaryButton title="Về việc chăm sóc" variant="secondary" onPress={() => navigation.goBack()} />
         </Card>
       ) : null}
@@ -39,7 +41,7 @@ export function CareReassignScreen({ navigation, route }: Props) {
           <SummaryList rows={taskInfoRows(task)} />
           {candidatesRes.status === 'ready' && candidates.length > 0 ? (
             <>
-              <ChoiceChips label="Mời người nhận" options={candidates.map((c) => ({ value: c.id, label: c.name }))} value={chosen} onChange={setPick} />
+              <ChoiceChips label="Mời người nhận" personalLabels options={candidates.map((c) => ({ value: c.id, label: c.name }))} value={chosen} onChange={setPick} />
               <AuthErrorState message={actionError} />
               <GradientButton
                 title={busy ? 'Đang gửi...' : 'Gửi lời mời nhận lại việc'}
@@ -49,7 +51,7 @@ export function CareReassignScreen({ navigation, route }: Props) {
           ) : null}
           {candidatesRes.status === 'ready' && candidates.length === 0 ? (
             <>
-              <NoteText>Chưa có người đủ quyền. Hãy kết nối hoặc cấp lại quyền có sự đồng ý trước khi phân công.</NoteText>
+              <NoteText>{tr('Chưa có người đủ quyền. Hãy kết nối hoặc cấp lại quyền có sự đồng ý trước khi phân công.')}</NoteText>
               <PrimaryButton title="Mời hoặc cấp lại quyền" variant="secondary" onPress={() => navigation.navigate('FamilyInvite')} />
             </>
           ) : null}

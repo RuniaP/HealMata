@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Card, HelpHeaderButton, NoteText, PrimaryButton, ScreenContainer, SummaryList } from '../../../../components';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'HealthReview'>;
 
 /** Xem lại số đo trước khi lưu (prototype HM-SCR-15 review). */
 export function HealthReviewScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { draft } = route.params;
   const profile = useActiveProfile();
   const access = useSubjectAccess();
@@ -57,7 +59,7 @@ export function HealthReviewScreen({ navigation, route }: Props) {
   return (
     <ScreenContainer tab="Health" title="Xem lại dữ liệu" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
       <Card>
-        <NoteText>Chỉ lưu sau khi bạn xác nhận. Đây là thông tin bạn tự nhập.</NoteText>
+        <NoteText>{tr('Chỉ lưu sau khi bạn xác nhận. Đây là thông tin bạn tự nhập.')}</NoteText>
         <SummaryList
           rows={[
             ['Dữ liệu của', profile?.displayName ?? ''],

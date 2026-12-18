@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, Card, CheckboxRow, NoteText, PrimaryButton, ScreenContainer } from '../../../../components';
@@ -13,6 +14,7 @@ const FIELDS = ['name', 'email'] as const;
 
 /** Mời người thân (prototype HM-SCR-07): chọn người nhận và phạm vi chia sẻ. */
 export function InviteFormScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const ownEmail = useCurrentUser()?.email;
   const [draft, setDraft] = useState(emptyInviteDraft);
@@ -52,7 +54,7 @@ export function InviteFormScreen({ navigation }: Props) {
         ))}
         <PrimaryButton title="Xem lại lời mời" onPress={onSubmit} />
       </Card>
-      <NoteText>Quyền chỉ theo chiều {profile?.displayName ?? 'bạn'} → người nhận, không tự chia sẻ ngược.</NoteText>
+      <NoteText>{tr('Quyền chỉ theo chiều')} {profile?.displayName ?? tr('bạn')} {tr('→ người nhận, không tự chia sẻ ngược.')}</NoteText>
     </ScreenContainer>
   );
 }

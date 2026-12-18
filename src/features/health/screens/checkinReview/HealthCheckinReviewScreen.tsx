@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AuthInput, Card, HelpHeaderButton, NoteText, PrimaryButton, ScreenContainer, SummaryList } from '../../../../components';
@@ -16,6 +17,7 @@ const FIELDS = ['time'] as const;
 
 /** Xem lại câu trả lời (prototype HM-SCR-15 ai-review): xác nhận thời điểm rồi lưu; chưa rõ kết quả thì kiểm tra lại. */
 function LocalHealthCheckinReviewScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const session = useCheckinSession();
   const { save, saving, error } = useCheckinSave();
   const form = useAuthForm(FIELDS);
@@ -47,7 +49,7 @@ function LocalHealthCheckinReviewScreen({ navigation }: Props) {
 
   return shell(
     <Card>
-      <NoteText>Chỉ lưu sau khi bạn xác nhận. Đáp án được giữ theo mã, không phụ thuộc ngôn ngữ.</NoteText>
+      <NoteText>{tr('Chỉ lưu sau khi bạn xác nhận. Đáp án được giữ theo mã, không phụ thuộc ngôn ngữ.')}</NoteText>
       <SummaryList rows={answerSummaryRows(draft.answers)} />
       <AuthInput label="Thời điểm ghi nhận (HH:mm)" value={time} {...form.field('time', setTime)} keyboardType="numbers-and-punctuation" maxLength={5} editable={!saving} />
       <AuthErrorState message={error} />

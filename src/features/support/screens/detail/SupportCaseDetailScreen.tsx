@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -17,6 +18,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'SupportCaseDetail'>;
 
 /** Theo dõi và bổ sung (prototype HM-SCR-65). */
 export function SupportCaseDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { caseId } = route.params;
   const loader = useCallback(() => supportService.getCase(caseId), [caseId]);
   const { status, data: c, error, reload } = useFocusResource(loader, { mapError: (e) => toSupportErrorMessage(e) });
@@ -61,34 +63,34 @@ export function SupportCaseDetailScreen({ navigation, route }: Props) {
       {status === 'loading' && !c ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !c ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {c ? (
         <>
           <Card>
-            <Text style={styles.heading}>{`Phản ánh ${c.case_id}`}</Text>
+            <Text style={styles.heading}>{tr(`Phản ánh ${c.case_id}`)}</Text>
             <StatusPill label={STATUS_LABEL[c.status]} tone="warn" />
             <SummaryList rows={caseSummaryRows(c)} />
             <Text style={styles.body}>{c.description}</Text>
             {c.decision ? (
               <>
-                <Text style={styles.decision}>{`Kết quả: ${c.decision}`}</Text>
-                <NoteText>{DECISION_NOTE}</NoteText>
+                <Text style={styles.decision}>{tr(`Kết quả: ${c.decision}`)}</Text>
+                <NoteText>{tr(DECISION_NOTE)}</NoteText>
               </>
             ) : null}
             <View accessibilityRole="list" style={styles.timeline}>
               {c.history.map((e, i) => (
-                <Text key={`${e.at}-${i}`} style={styles.event}>{`• ${eventLine(e)}`}</Text>
+                <Text key={`${e.at}-${i}`} style={styles.event}>• {tr(eventLine(e))}</Text>
               ))}
             </View>
           </Card>
           <Card>
-            <Text style={styles.heading}>Thông tin bổ sung</Text>
+            <Text style={styles.heading}>{tr('Thông tin bổ sung')}</Text>
             <AuthInput label="Nội dung bổ sung" value={text} onChangeText={(v) => { setText(v); setTextError(null); setSent(false); }} error={textError} multiline maxLength={2000} />
             <AuthErrorState message={actionError} />
-            {sent ? <NoteText>Đã gửi bổ sung. Thông tin được thêm vào dòng thời gian của ca.</NoteText> : null}
+            {sent ? <NoteText>{tr('Đã gửi bổ sung. Thông tin được thêm vào dòng thời gian của ca.')}</NoteText> : null}
             <PrimaryButton title={busy ? 'Đang gửi...' : 'Gửi bổ sung'} variant="secondary" onPress={() => void onSupplement()} />
             {canAppeal(c) ? <PrimaryButton title="Yêu cầu xem xét lại quyết định" variant="secondary" onPress={() => navigation.navigate('SupportAppeal', { caseId })} /> : null}
             <StaffSimulator caseId={caseId} status={c.status} onChanged={() => void reload()} />

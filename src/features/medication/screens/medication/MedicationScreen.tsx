@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -18,6 +19,7 @@ type Props = CompositeScreenProps<
 
 /** Thuốc của tôi (prototype HM-SCR-10): danh sách lịch đang quản lý, tạo lịch mới, lịch sử ghi nhận. */
 export function MedicationScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
@@ -30,7 +32,7 @@ export function MedicationScreen({ navigation }: Props) {
       {access.canManageSchedule ? (
         <GradientButton title="+ Tạo lịch thuốc" onPress={() => navigation.navigate('MedicationForm', {})} />
       ) : (
-        <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText>
+        <NoteText>{tr('Bạn có quyền xem; chưa được cấp quyền nhập hộ.')}</NoteText>
       )}
       <SectionHeading title="Lịch đang quản lý" />
 
@@ -40,12 +42,12 @@ export function MedicationScreen({ navigation }: Props) {
         </Card>
       ) : status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : schedules.length === 0 ? (
         <Card>
-          <Text style={styles.empty}>Chưa có lịch thuốc. Bấm "Tạo lịch thuốc" để bắt đầu.</Text>
+          <Text style={styles.empty}>{tr('Chưa có lịch thuốc. Bấm "Tạo lịch thuốc" để bắt đầu.')}</Text>
         </Card>
       ) : (
         schedules.map((s) => (
@@ -56,7 +58,7 @@ export function MedicationScreen({ navigation }: Props) {
             <MenuRow
               icon="pill"
               title={s.medication_name}
-              subtitle={`${scheduleTimeLabel(s)} · ${repeatLabel(s.recurrence)}`}
+              subtitle={tr(`${scheduleTimeLabel(s)} · ${repeatLabel(s.recurrence)}`)}
               onPress={() => navigation.navigate('MedicationDetail', { scheduleId: s.schedule_id })}
               isLast
             />

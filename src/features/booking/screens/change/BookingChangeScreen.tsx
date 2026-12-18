@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingChange'>;
 
 /** Chọn lịch thay thế (prototype HM-SCR-51 · Change). */
 export function BookingChangeScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
     const [booking, policy] = await Promise.all([bookingService.getBooking(bookingId), bookingService.getPolicy(bookingId)]);
@@ -50,32 +52,32 @@ export function BookingChangeScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b && blocked ? (
         <Card>
-          <Text style={styles.heading}>Không đổi được lịch này</Text>
-          <NoteText>Lịch đã quá thời hạn đổi hoặc chưa được xác nhận. Lịch hiện tại được giữ nguyên.</NoteText>
+          <Text style={styles.heading}>{tr('Không đổi được lịch này')}</Text>
+          <NoteText>{tr('Lịch đã quá thời hạn đổi hoặc chưa được xác nhận. Lịch hiện tại được giữ nguyên.')}</NoteText>
           <PrimaryButton title="Về chi tiết lịch" variant="secondary" onPress={() => navigation.goBack()} />
         </Card>
       ) : null}
       {b && !blocked ? (
         <Card>
-          <Text style={styles.heading}>Lịch hiện tại</Text>
+          <Text style={styles.heading}>{tr('Lịch hiện tại')}</Text>
           <SummaryList rows={bookingRows(b)} />
-          <Text style={styles.heading}>Lịch thay thế</Text>
+          <Text style={styles.heading}>{tr('Lịch thay thế')}</Text>
           <AuthInput label="Ngày (YYYY-MM-DD)" value={dateValue} onChangeText={(v) => { setDate(v); setSlot(''); setErrors((e) => ({ ...e, date: undefined, slot: undefined })); }} error={errors.date} maxLength={10} keyboardType="numbers-and-punctuation" />
-          {slots.status === 'loading' && !slots.data ? <NoteText>Đang kiểm tra khung giờ...</NoteText> : null}
+          {slots.status === 'loading' && !slots.data ? <NoteText>{tr('Đang kiểm tra khung giờ...')}</NoteText> : null}
           {slots.data && available.length > 0 ? <ChoiceChips label="Khung giờ (UTC+7)" options={available.map((s) => ({ value: s.slot, label: s.label }))} value={slot} onChange={(v) => { setSlot(v); setErrors((e) => ({ ...e, slot: undefined })); }} /> : null}
-          {slots.data && available.length === 0 ? <NoteText>Ngày này đã hết chỗ. Hãy chọn ngày khác.</NoteText> : null}
-          {full.length > 0 && available.length > 0 ? <NoteText>{`Đã hết chỗ: ${full.join(', ')}.`}</NoteText> : null}
-          {errors.slot ? <Text style={styles.error}>{errors.slot}</Text> : null}
+          {slots.data && available.length === 0 ? <NoteText>{tr('Ngày này đã hết chỗ. Hãy chọn ngày khác.')}</NoteText> : null}
+          {full.length > 0 && available.length > 0 ? <NoteText>{tr(`Đã hết chỗ: ${full.join(', ')}.`)}</NoteText> : null}
+          {errors.slot ? <Text style={styles.error}>{tr(errors.slot)}</Text> : null}
           <AuthInput label="Lý do tư vấn" value={reasonValue} onChangeText={(v) => { setReason(v); setErrors((e) => ({ ...e, reason: undefined })); }} error={errors.reason} multiline />
           <CheckboxRow label="Tôi đã xác nhận đúng người được tư vấn" checked={confirmed} onChange={(v) => { setConfirmed(v); setErrors((e) => ({ ...e, consent: undefined })); }} />
-          {errors.consent ? <Text style={styles.error}>{errors.consent}</Text> : null}
-          <NoteText>{CHANGE_KEEP_NOTE}</NoteText>
+          {errors.consent ? <Text style={styles.error}>{tr(errors.consent)}</Text> : null}
+          <NoteText>{tr(CHANGE_KEEP_NOTE)}</NoteText>
           <GradientButton title="Xem lại lịch mới" onPress={onReview} />
           <PrimaryButton title="Giữ lịch hiện tại" variant="ghost" onPress={() => navigation.goBack()} />
         </Card>

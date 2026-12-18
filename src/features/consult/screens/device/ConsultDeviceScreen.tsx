@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -18,6 +19,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ConsultDevice'>;
 
 /** Kiểm tra thiết bị (prototype HM-SCR-60). */
 export function ConsultDeviceScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
     const [booking, session] = await Promise.all([bookingService.getBooking(bookingId), consultService.getSession(bookingId)]);
@@ -66,16 +68,16 @@ export function ConsultDeviceScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b && s ? (
         <Card>
-          <Text style={styles.heading}>Sẵn sàng tham gia?</Text>
-          <View style={styles.preview} accessibilityLabel="Khung xem camera minh họa">
+          <Text style={styles.heading}>{tr('Sẵn sàng tham gia?')}</Text>
+          <View style={styles.preview} accessibilityLabel={tr('Khung xem camera minh họa')}>
             <AppIcon name={camera ? 'videocam-outline' : 'videocam-off-outline'} size={40} color={colors.textSecondary} />
-            <Text style={styles.previewText}>Khung xem camera minh họa</Text>
+            <Text style={styles.previewText}>{tr('Khung xem camera minh họa')}</Text>
           </View>
           <SummaryList rows={deviceRows(mic, camera, offline)} />
           <AuthErrorState message={actionError} />
@@ -83,13 +85,13 @@ export function ConsultDeviceScreen({ navigation, route }: Props) {
           <PrimaryButton title={camera ? 'Tắt camera' : 'Bật camera'} variant="secondary" onPress={toggleCamera} />
           {s.status === 'ENDED' ? (
             <>
-              <NoteText>Buổi tư vấn này đã kết thúc.</NoteText>
+              <NoteText>{tr('Buổi tư vấn này đã kết thúc.')}</NoteText>
               <GradientButton title="Xem kết quả buổi tư vấn" onPress={() => navigation.replace('ConsultAfter', { bookingId })} />
             </>
           ) : (
             <GradientButton title={busy ? 'Đang tham gia...' : s.status === 'WAITING' ? 'Tham gia buổi tư vấn' : 'Nối lại buổi tư vấn'} onPress={() => void onJoin()} />
           )}
-          <NoteText>{DEVICE_SIM_NOTE}</NoteText>
+          <NoteText>{tr(DEVICE_SIM_NOTE)}</NoteText>
         </Card>
       ) : null}
 

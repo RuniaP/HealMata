@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -19,6 +20,7 @@ const PERMISSION_LABEL: Record<PermissionState, string> = {
 
 /** Lời nhắc thuốc (prototype HM-SCR-18): bật nhắc, quyền thông báo, thiết bị nhận, chuẩn bị lời nhắc. */
 export function RemindersScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { status, busy, error, load, toggle, askPermission, update } = useReminderStore();
   const [asking, setAsking] = useState(false);
 
@@ -49,10 +51,10 @@ export function RemindersScreen({ navigation }: Props) {
       <Card>
         <View style={styles.toggleRow}>
           <View style={styles.toggleText}>
-            <Text style={styles.heading}>Lời nhắc của bạn</Text>
-            <Text style={styles.sub}>Nhắc thuốc trong ứng dụng</Text>
+            <Text style={styles.heading}>{tr('Lời nhắc của bạn')}</Text>
+            <Text style={styles.sub}>{tr('Nhắc thuốc trong ứng dụng')}</Text>
           </View>
-          <Switch value={enabled} disabled={busy || !status} onValueChange={onToggle} trackColor={{ true: colors.primary }} accessibilityLabel="Nhắc thuốc trong ứng dụng" />
+          <Switch value={enabled} disabled={busy || !status} onValueChange={onToggle} trackColor={{ true: colors.primary }} accessibilityLabel={tr('Nhắc thuốc trong ứng dụng')} />
         </View>
         <SummaryList
           rows={[
@@ -68,7 +70,7 @@ export function RemindersScreen({ navigation }: Props) {
         {enabled && permission === 'granted' ? <PrimaryButton title="Cập nhật lời nhắc" loading={busy} onPress={() => void update()} /> : null}
         <PrimaryButton title="Xem trạng thái lời nhắc" variant="secondary" onPress={() => navigation.navigate('ReminderPlan')} />
         <PrimaryButton title="Quản lý thiết bị nhận" variant="ghost" onPress={() => navigation.navigate('ReminderDevices')} />
-        <NoteText>Bạn vẫn có thể xem lịch và ghi nhận thuốc khi không bật lời nhắc.</NoteText>
+        <NoteText>{tr('Bạn vẫn có thể xem lịch và ghi nhận thuốc khi không bật lời nhắc.')}</NoteText>
       </Card>
 
       <ConfirmDialog

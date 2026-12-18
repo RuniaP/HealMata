@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '../theme';
@@ -7,6 +8,7 @@ type Props = { options: Option[]; value?: string; onChange: (value: string) => v
 
 /** Danh sách lựa chọn dạng thẻ có nút tròn (chọn một), dùng cho câu hỏi trắc nghiệm. */
 export function OptionList({ options, value, onChange, error, disabled }: Props) {
+  const tr = useTranslation();
   return (
     <View accessibilityRole="radiogroup" style={styles.wrap}>
       {options.map((o) => {
@@ -21,11 +23,11 @@ export function OptionList({ options, value, onChange, error, disabled }: Props)
             style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}
           >
             <View style={[styles.radio, selected && styles.radioSelected]}>{selected ? <View style={styles.dot} /> : null}</View>
-            <Text style={[styles.label, selected && styles.labelSelected]}>{o.label}</Text>
+            <Text style={[styles.label, selected && styles.labelSelected]}>{tr(o.label)}</Text>
           </Pressable>
         );
       })}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{tr(error)}</Text> : null}
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingResult'>;
 
 /** Kết quả đặt lịch (prototype HM-SCR-54): đã xác nhận, hoặc đã nhận tiền nhưng chưa tạo được lịch (kiểm tra lại hoặc yêu cầu hoàn). */
 export function BookingResultScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId, paymentRef } = route.params;
   const loader = useCallback(() => bookingService.getBooking(bookingId), [bookingId]);
   const { status, data: b, error, reload } = useFocusResource(loader, { mapError: (e) => toBookingErrorMessage(e) });
@@ -56,17 +58,17 @@ export function BookingResultScreen({ navigation, route }: Props) {
       {status === 'loading' && !b ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !b ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b ? (
         <Card>
-          <Text style={styles.heading}>{heading}</Text>
+          <Text style={styles.heading}>{tr(heading)}</Text>
           <StatusPill label={b.status === 'CONFIRMED' ? 'Đã xác nhận' : b.status === 'CANCELLED' ? 'Đã hủy' : 'Chưa xác nhận'} tone={b.status === 'CONFIRMED' ? 'success' : 'warn'} />
           <SummaryList rows={[['Giao dịch', paymentRef ?? b.payment_ref ?? '—'], ['Lịch tư vấn', b.status === 'CONFIRMED' ? 'Đã xác nhận' : b.status === 'CANCELLED' ? 'Đã hủy' : 'Chưa xác nhận'], ['Mã lịch', b.booking_id]]} />
-          {b.status === 'PENDING' ? <NoteText>Đã nhận tiền chưa có nghĩa là đã có lịch. Bạn có thể kiểm tra lại kết quả tạo lịch hoặc yêu cầu hoàn tiền.</NoteText> : null}
-          {b.refund ? <NoteText>{`Đã gửi yêu cầu hoàn ${formatVnd(b.refund.amount_vnd)} · Mã ${b.refund.reference}. Yêu cầu hoàn chưa có nghĩa là tiền đã về.`}</NoteText> : null}
+          {b.status === 'PENDING' ? <NoteText>{tr('Đã nhận tiền chưa có nghĩa là đã có lịch. Bạn có thể kiểm tra lại kết quả tạo lịch hoặc yêu cầu hoàn tiền.')}</NoteText> : null}
+          {b.refund ? <NoteText>{tr(`Đã gửi yêu cầu hoàn ${formatVnd(b.refund.amount_vnd)} · Mã ${b.refund.reference}. Yêu cầu hoàn chưa có nghĩa là tiền đã về.`)}</NoteText> : null}
           {b.refund ? <GradientButton title="Theo dõi hoàn tiền" onPress={() => navigation.replace('BookingRefund', { bookingId })} /> : null}
           <AuthErrorState message={actionError} />
           {b.status === 'CONFIRMED' ? <GradientButton title="Xem lịch tư vấn" onPress={() => navigation.replace('BookingDetail', { bookingId })} /> : null}

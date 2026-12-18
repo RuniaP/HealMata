@@ -1,3 +1,5 @@
+import { useTranslation } from '../../../../i18n/language';
+import { LanguageButton } from '../../../../components/LanguageButton';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,22 +15,24 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Welcome'>;
 
 /** Welcome (Figma "Welcome screen 2"): Login → LoginScreen, "Register now!" → SignUpScreen. */
 export function WelcomeScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const deletionRequest = useDeletionRequestStore((s) => s.request);
   return (
     <GradientBackground variant="welcome">
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={{ alignSelf: 'flex-end', marginTop: spacing.sm }}><LanguageButton /></View>
         <View style={styles.hero}>
           <Image source={images.logoMark} style={styles.mark} resizeMode="contain" />
-          <Text style={styles.title}>{WELCOME_TEXT.title}</Text>
-          <Text style={styles.subtitle}>{WELCOME_TEXT.subtitle}</Text>
+          <Text style={styles.title}>{tr(WELCOME_TEXT.title)}</Text>
+          <Text style={styles.subtitle}>{tr(WELCOME_TEXT.subtitle)}</Text>
         </View>
 
         <View style={styles.actions}>
           {deletionRequest ? (
             <Text style={[styles.footer, styles.banner]}>
-              Yêu cầu xóa tài khoản {deletionRequest.requestId} đã được tiếp nhận.{' '}
+              {tr('Yêu cầu xóa tài khoản')} {deletionRequest.requestId} {tr('đã được tiếp nhận.')}{' '}
               <Text accessibilityRole="link" style={styles.link} onPress={() => navigation.navigate('DeletionStatus')}>
-                Xem tiến độ
+                {tr('Xem tiến độ')}
               </Text>
             </Text>
           ) : null}
@@ -39,9 +43,9 @@ export function WelcomeScreen({ navigation }: Props) {
             onPress={() => navigation.navigate('Login')}
           />
           <Text style={styles.footer}>
-            {WELCOME_TEXT.noAccount}
+            {tr(WELCOME_TEXT.noAccount)}{' '}
             <Text accessibilityRole="link" style={styles.link} onPress={() => navigation.navigate('SignUp')}>
-              {WELCOME_TEXT.register}
+              {tr(WELCOME_TEXT.register)}
             </Text>
           </Text>
         </View>

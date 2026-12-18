@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import { useReminderStore } from '../../../reminders/stores/reminderStore';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
@@ -17,6 +18,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'MedicationDetail'>;
 
 /** Chi tiết lịch thuốc (prototype HM-SCR-28): sửa, dừng lịch, xem lần dùng hôm nay, lịch sử. */
 export function MedicationDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { scheduleId } = route.params;
   const activeProfile = useActiveProfile();
   const access = useSubjectAccess();
@@ -70,7 +72,7 @@ export function MedicationDetailScreen({ navigation, route }: Props) {
       {status === 'loading' && !s ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !s ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
@@ -93,11 +95,11 @@ export function MedicationDetailScreen({ navigation, route }: Props) {
               <>
                 {/* Backend: lịch đã dừng không sửa hoặc dừng tiếp được (409 RESOURCE_STATE_CONFLICT). */}
                 <PrimaryButton title="Sửa lịch" variant="secondary" disabled={!active} onPress={() => navigation.navigate('MedicationForm', { scheduleId: s.schedule_id })} />
-                {!active ? <NoteText>Lịch đã dừng nên không sửa được. Hãy tạo lịch mới nếu cần.</NoteText> : null}
+                {!active ? <NoteText>{tr('Lịch đã dừng nên không sửa được. Hãy tạo lịch mới nếu cần.')}</NoteText> : null}
                 <PrimaryButton title="Dừng lịch trong app" variant="ghost" disabled={!active} onPress={() => setConfirmStop(true)} />
               </>
             ) : (
-              <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText>
+              <NoteText>{tr('Bạn có quyền xem; chưa được cấp quyền nhập hộ.')}</NoteText>
             )}
           </Card>
           {access.canViewMedicine ? (

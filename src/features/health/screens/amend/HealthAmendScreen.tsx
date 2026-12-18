@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +20,7 @@ const FIELDS = ['value', 'time', 'reason'] as const;
 
 /** Hiệu chỉnh số đo (prototype HM-SCR-29 edit): tạo phiên bản mới, giữ bản gốc. */
 export function HealthAmendScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { recordId } = route.params;
   const profile = useActiveProfile();
   const tz = profile?.timezone ?? 'Asia/Ho_Chi_Minh';
@@ -81,7 +83,7 @@ export function HealthAmendScreen({ navigation, route }: Props) {
       <AuthErrorState message={loadError} />
       {record && meta ? (
         <Card>
-          <NoteText>Bản gốc được giữ lại. Hiệu chỉnh tạo thêm một phiên bản mới.</NoteText>
+          <NoteText>{tr('Bản gốc được giữ lại. Hiệu chỉnh tạo thêm một phiên bản mới.')}</NoteText>
           <SummaryList rows={[['Dữ liệu trước', `${record.value} ${meta.unit}`], ['Phiên bản hiện tại', `v${record.version}`]]} />
           <AuthInput label={`Giá trị mới (${meta.unit})`} value={value} {...form.field('value', setValue)} keyboardType="numbers-and-punctuation" editable={!saving} />
           <AuthInput label="Thời điểm đo (HH:mm)" value={time} {...form.field('time', setTime)} keyboardType="numbers-and-punctuation" maxLength={5} editable={!saving} />

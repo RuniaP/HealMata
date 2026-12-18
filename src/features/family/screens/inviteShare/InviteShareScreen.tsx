@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'FamilyInviteShare'>;
 
 /** Lời mời của bạn (prototype HM-SCR-07 share): mã lời mời, trạng thái, hủy lời mời. */
 export function InviteShareScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { invitationId } = route.params;
   const loader = useCallback(() => familyService.api.getInvitation(invitationId), [invitationId]);
   const { status, data: inv, error, reload } = useFocusResource(loader, { mapError: toFamilyErrorMessage });
@@ -30,7 +32,7 @@ export function InviteShareScreen({ navigation, route }: Props) {
   const onShare = async () => {
     if (!inv?.code) return;
     try {
-      await Share.share({ message: `Mã lời mời HealMata: ${inv.code}` });
+      await Share.share({ message: tr(`Mã lời mời HealMata: ${inv.code}`) });
     } catch {
       setActionError('Không mở được chia sẻ. Hãy ghi lại mã lời mời.');
     }
@@ -56,7 +58,7 @@ export function InviteShareScreen({ navigation, route }: Props) {
       {status === 'loading' && !inv ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !inv ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
@@ -66,7 +68,7 @@ export function InviteShareScreen({ navigation, route }: Props) {
             <View style={styles.iconBox}>
               <Ionicons name="mail-outline" size={sizes.icon.lg} color={colors.success} />
             </View>
-            <Text style={styles.title}>{open ? 'Đã tạo lời mời' : 'Lời mời đã đóng'}</Text>
+            <Text style={styles.title}>{tr(open ? 'Đã tạo lời mời' : 'Lời mời đã đóng')}</Text>
             <StatusPill label={open ? st.label : inv.status === 'CANCELLED' ? 'Đã hủy' : 'Đã đóng'} tone={open ? st.tone : 'warn'} />
             <SummaryList
               rows={[
@@ -85,7 +87,7 @@ export function InviteShareScreen({ navigation, route }: Props) {
           </Card>
           {canSimulateOtherSide() && inv.status === 'PENDING' ? (
             <>
-              <NoteText>Bản thử nghiệm: bấm nút dưới để giả lập người nhận chấp nhận lời mời.</NoteText>
+              <NoteText>{tr('Bản thử nghiệm: bấm nút dưới để giả lập người nhận chấp nhận lời mời.')}</NoteText>
               <PrimaryButton
                 title="Test: giả lập người nhận chấp nhận"
                 variant="ghost"

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'FamilyGrantDetail'>;
 
 /** Quyền kết nối (prototype HM-SCR-17): xem phạm vi, giảm quyền, ngừng chia sẻ (chủ hồ sơ) hoặc rời quyền (người nhận). */
 export function GrantDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { grantId } = route.params;
   const activeProfile = useActiveProfile();
   const loader = useCallback(() => familyService.api.getGrant(grantId), [grantId]);
@@ -47,14 +49,14 @@ export function GrantDetailScreen({ navigation, route }: Props) {
     }
   };
 
-  const direction = g ? (isOwner ? `${g.profile_name || activeProfile?.displayName || 'Bạn'} → ${g.counterpart_name}` : `${g.counterpart_name} → Bạn`) : '';
+  const direction = g ? (isOwner ? `${g.profile_name || activeProfile?.displayName || tr('Bạn')} → ${g.counterpart_name}` : `${g.counterpart_name} → ${tr('Bạn')}`) : '';
 
   return (
     <ScreenContainer tab="Family" title="Quyền kết nối" onBack={() => navigation.goBack()}>
       {status === 'loading' && !g ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !g ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
@@ -63,7 +65,7 @@ export function GrantDetailScreen({ navigation, route }: Props) {
           <Text style={styles.title}>{direction}</Text>
           <StatusPill label={active ? 'Đang hiệu lực' : 'Đã ngừng chia sẻ'} tone={active ? 'success' : 'warn'} />
           <SummaryList rows={scopeRows(g.scopes)} />
-          <NoteText>Thay đổi chỉ áp dụng cho chiều chia sẻ này.</NoteText>
+          <NoteText>{tr('Thay đổi chỉ áp dụng cho chiều chia sẻ này.')}</NoteText>
           <AuthErrorState message={actionError} />
           {active && isOwner ? (
             <>

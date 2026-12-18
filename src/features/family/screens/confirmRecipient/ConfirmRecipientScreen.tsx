@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,6 +15,7 @@ import { dataScopeText, toFamilyErrorMessage } from '../../utils';
 type Props = NativeStackScreenProps<AppStackParamList, 'FamilyConfirmRecipient'>;
 
 export function ConfirmRecipientScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { invitationId } = route.params;
   const profile = useActiveProfile();
   const loader = useCallback(() => familyService.api.getInvitation(invitationId), [invitationId]);
@@ -42,13 +44,13 @@ export function ConfirmRecipientScreen({ navigation, route }: Props) {
       {status === 'loading' && !inv ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !inv ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {inv ? (
         <Card>
-          <Text style={styles.title}>Có đúng là {inv.counterpart_name}?</Text>
+          <Text style={styles.title}>{tr('Có đúng là')} {inv.counterpart_name}?</Text>
           <SummaryList
             rows={[
               ['Tài khoản đã nhận', inv.counterpart_email_masked],
@@ -57,7 +59,7 @@ export function ConfirmRecipientScreen({ navigation, route }: Props) {
               ['Quyền được xem lại', `${dataScopeText(inv.scopes)}${inv.scopes.write ? ' · Nhập hộ' : ''}${inv.scopes.edit ? ' · Hiệu chỉnh' : ''}`],
             ]}
           />
-          <NoteText>Đối chiếu trực tiếp với người bạn muốn chia sẻ trước khi kích hoạt.</NoteText>
+          <NoteText>{tr('Đối chiếu trực tiếp với người bạn muốn chia sẻ trước khi kích hoạt.')}</NoteText>
           <AuthErrorState message={actionError} />
           {inv.status === 'ACCEPTED' ? (
             <>
@@ -65,7 +67,7 @@ export function ConfirmRecipientScreen({ navigation, route }: Props) {
               <PrimaryButton title="Nhận nhầm, hủy lời mời" variant="ghost" loading={busy === 'reject'} disabled={busy !== null} onPress={() => void run('reject')} />
             </>
           ) : (
-            <NoteText>Lời mời này không còn chờ xác nhận.</NoteText>
+            <NoteText>{tr('Lời mời này không còn chờ xác nhận.')}</NoteText>
           )}
         </Card>
       ) : null}

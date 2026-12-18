@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ import { validateCareNote, validateHandoffRecipient } from '../../utils/careVali
 type Props = NativeStackScreenProps<AppStackParamList, 'CareHandoff'>;
 
 export function CareHandoffScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, setActionError, run, profileId } = useCareTask(taskId);
   const loader = useCallback(() => careService.listCandidates(profileId as string), [profileId]);
@@ -47,24 +49,24 @@ export function CareHandoffScreen({ navigation, route }: Props) {
       <CareTaskState status={status} task={task} error={error} onRetry={() => void reload()} />
       {task && !can(task, 'REQUEST_HANDOFF') ? (
         <Card>
-          <NoteText>Chỉ người hiện hành của việc đã nhận, còn đủ quyền và chưa có yêu cầu bàn giao đang chờ, mới gửi được yêu cầu bàn giao.</NoteText>
+          <NoteText>{tr('Chỉ người hiện hành của việc đã nhận, còn đủ quyền và chưa có yêu cầu bàn giao đang chờ, mới gửi được yêu cầu bàn giao.')}</NoteText>
           <PrimaryButton title="Về việc chăm sóc" variant="secondary" onPress={() => navigation.goBack()} />
         </Card>
       ) : null}
       {task && can(task, 'REQUEST_HANDOFF') ? (
         <Card>
-          <Text style={styles.heading}>Người mới cần chấp nhận</Text>
-          <NoteText>Trong lúc chờ, người hiện hành vẫn giữ trách nhiệm nếu còn đủ điều kiện.</NoteText>
+          <Text style={styles.heading}>{tr('Người mới cần chấp nhận')}</Text>
+          <NoteText>{tr('Trong lúc chờ, người hiện hành vẫn giữ trách nhiệm nếu còn đủ điều kiện.')}</NoteText>
           {candidates.length > 0 ? (
             <>
-              <ChoiceChips label="Mời người nhận mới" options={candidates.map((c) => ({ value: c.id, label: c.name }))} value={chosen} onChange={setRecipient} />
+              <ChoiceChips label="Mời người nhận mới" personalLabels options={candidates.map((c) => ({ value: c.id, label: c.name }))} value={chosen} onChange={setRecipient} />
               <AuthInput label="Ghi chú bàn giao" value={note} onChangeText={setNote} placeholder="Nhờ chị tiếp tục hỗ trợ cuộc gọi ngày mai." multiline />
-              {fieldError ? <Text style={styles.error}>{fieldError}</Text> : null}
+              {fieldError ? <Text style={styles.error}>{tr(fieldError)}</Text> : null}
               <AuthErrorState message={actionError} />
               <PrimaryButton title="Xem lại bàn giao" onPress={onReview} />
             </>
           ) : (
-            <NoteText>Chưa có người khác đủ quyền nhận bàn giao.</NoteText>
+            <NoteText>{tr('Chưa có người khác đủ quyền nhận bàn giao.')}</NoteText>
           )}
           <PrimaryButton title="Về việc chăm sóc" variant="ghost" onPress={() => navigation.goBack()} />
         </Card>

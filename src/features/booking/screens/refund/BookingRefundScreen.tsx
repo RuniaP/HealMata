@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingRefund'>;
 
 /** Theo dõi hoàn tiền (prototype HM-SCR-58). */
 export function BookingRefundScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(() => bookingService.getBooking(bookingId), [bookingId]);
   const { status, data: b, error, reload } = useFocusResource(loader, { mapError: (e) => toBookingErrorMessage(e) });
@@ -42,18 +44,18 @@ export function BookingRefundScreen({ navigation, route }: Props) {
       {status === 'loading' && !b ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !b ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b ? (
         <Card>
-          <Text style={styles.heading}>Hoàn tiền lịch tư vấn</Text>
+          <Text style={styles.heading}>{tr('Hoàn tiền lịch tư vấn')}</Text>
           <StatusPill label={r ? REFUND_STATUS_LABEL[r.status] : 'Chưa có yêu cầu'} tone={r?.status === 'VERIFIED' ? 'success' : 'warn'} />
           {r ? <SummaryList rows={refundRows(b, r)} /> : null}
-          <NoteText>{REFUND_NOTE}</NoteText>
-          {r && canSimulatePayment() ? <NoteText>Bản thử: mỗi lần kiểm tra, trạng thái hoàn tiền được mô phỏng tiến thêm một bước.</NoteText> : null}
-          {checked && r && r.status !== 'VERIFIED' ? <NoteText>Chưa có cập nhật mới từ bên thanh toán. Hãy kiểm tra lại sau.</NoteText> : null}
+          <NoteText>{tr(REFUND_NOTE)}</NoteText>
+          {r && canSimulatePayment() ? <NoteText>{tr('Bản thử: mỗi lần kiểm tra, trạng thái hoàn tiền được mô phỏng tiến thêm một bước.')}</NoteText> : null}
+          {checked && r && r.status !== 'VERIFIED' ? <NoteText>{tr('Chưa có cập nhật mới từ bên thanh toán. Hãy kiểm tra lại sau.')}</NoteText> : null}
           <AuthErrorState message={actionError} />
           {r && r.status !== 'VERIFIED' ? <GradientButton title={busy ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật hoàn tiền'} onPress={() => void onCheck()} /> : null}
           {!r ? <GradientButton title="Xem lịch hiện hành" onPress={() => navigation.replace('BookingDetail', { bookingId })} /> : <PrimaryButton title="Xem lịch hiện hành" variant="secondary" onPress={() => navigation.navigate('BookingDetail', { bookingId })} />}

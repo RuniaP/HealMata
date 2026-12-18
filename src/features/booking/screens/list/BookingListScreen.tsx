@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingList'>;
 
 /** Lịch tư vấn (prototype HM-SCR-55): các lịch đã đặt của tài khoản. */
 export function BookingListScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const loader = useCallback(() => bookingService.listBookings(), []);
   const { status, data, error, reload } = useFocusResource(loader, { mapError: (e) => toBookingErrorMessage(e) });
   const items = data?.items ?? [];
@@ -23,13 +25,13 @@ export function BookingListScreen({ navigation }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {data && items.length === 0 ? (
         <Card>
-          <NoteText>Chưa có lịch tư vấn nào.</NoteText>
+          <NoteText>{tr('Chưa có lịch tư vấn nào.')}</NoteText>
           <PrimaryButton title="Tìm bác sĩ" variant="secondary" onPress={() => navigation.navigate('DoctorSearch')} />
         </Card>
       ) : null}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ const RANGE_DAYS = 6;
 
 /** Lịch sử dùng thuốc (prototype HM-SCR-13): 7 ngày gần nhất, dấu vết cập nhật và nút "Hiệu chỉnh ghi nhận" (s13-edit). */
 export function DoseHistoryScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const access = useSubjectAccess();
   const scheduleId = route.params?.scheduleId;
   const focusOccurrenceId = route.params?.occurrenceId;
@@ -36,7 +38,7 @@ export function DoseHistoryScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
@@ -45,7 +47,7 @@ export function DoseHistoryScreen({ navigation, route }: Props) {
           <Card style={styles.list}>
             {items.length === 0 ? (
               <View style={styles.pad}>
-                <NoteText>Chưa có ghi nhận hợp lệ trong 7 ngày gần đây.</NoteText>
+                <NoteText>{tr('Chưa có ghi nhận hợp lệ trong 7 ngày gần đây.')}</NoteText>
               </View>
             ) : (
               items.map((i, idx) => (
@@ -53,9 +55,9 @@ export function DoseHistoryScreen({ navigation, route }: Props) {
                   key={i.occurrence_id}
                   icon={i.status === 'CONFIRMED' ? 'checkmark-circle-outline' : 'time-outline'}
                   title={i.medication_name}
-                  subtitle={`${formatDateInZone(i.scheduled_at, i.timezone)} ${formatTimeInZone(i.scheduled_at, i.timezone)} · ${
+                  subtitle={tr(`${formatDateInZone(i.scheduled_at, i.timezone)} ${formatTimeInZone(i.scheduled_at, i.timezone)} · ${
                     i.status === 'CONFIRMED' ? 'Đã xác nhận · Tự báo' : 'Chưa xác nhận'
-                  }`}
+                  }`)}
                   onPress={() => navigation.navigate('DoseDetail', { occurrenceId: i.occurrence_id })}
                   isLast={idx === items.length - 1}
                 />
@@ -63,18 +65,18 @@ export function DoseHistoryScreen({ navigation, route }: Props) {
             )}
           </Card>
 
-          <Text style={styles.heading}>Dấu vết cập nhật</Text>
+          <Text style={styles.heading}>{tr('Dấu vết cập nhật')}</Text>
           <Card>
             {events.length === 0 ? (
-              <NoteText>Chưa có sự kiện.</NoteText>
+              <NoteText>{tr('Chưa có sự kiện.')}</NoteText>
             ) : (
               events.map((e) => (
                 <View key={e.event_id} style={styles.event}>
                   <Text style={styles.eventTitle}>
-                    {doseEventLabel(e)} · {e.name} · {formatTimeInZone(e.created_at, e.tz)}
+                    {tr(doseEventLabel(e))} · {e.name} · {formatTimeInZone(e.created_at, e.tz)}
                   </Text>
                   <Text style={styles.eventSub}>
-                    {e.actor_name} · phiên bản {e.version}
+                    {e.actor_name} {tr('· phiên bản')} {e.version}
                   </Text>
                 </View>
               ))

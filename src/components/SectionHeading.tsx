@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../theme';
@@ -5,14 +6,15 @@ import { colors, spacing, typography } from '../theme';
 type Props = { title: string; actionLabel?: string; onActionPress?: () => void };
 
 export function SectionHeading({ title, actionLabel, onActionPress }: Props) {
+  const tr = useTranslation();
   return (
     <View style={styles.row}>
       <Text accessibilityRole="header" style={styles.title}>
-        {title}
+        {tr(title)}
       </Text>
       {actionLabel && onActionPress ? (
         <Pressable accessibilityRole="link" hitSlop={8} onPress={onActionPress}>
-          <Text style={styles.action}>{actionLabel}</Text>
+          <Text style={styles.action}>{tr(actionLabel)}</Text>
         </Pressable>
       ) : null}
     </View>

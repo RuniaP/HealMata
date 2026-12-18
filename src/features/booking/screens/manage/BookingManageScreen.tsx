@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingManage'>;
 
 /** Điều kiện và ảnh hưởng tiền (prototype HM-SCR-57 + popup HM-POP-18 xác nhận hủy). */
 export function BookingManageScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
     const [booking, policy] = await Promise.all([bookingService.getBooking(bookingId), bookingService.getPolicy(bookingId)]);
@@ -54,20 +56,20 @@ export function BookingManageScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b && p ? (
         b.status === 'CANCELLED' && b.refund ? (
           <Card>
-            <Text style={styles.heading}>Yêu cầu hoàn tiền đã tồn tại</Text>
+            <Text style={styles.heading}>{tr('Yêu cầu hoàn tiền đã tồn tại')}</Text>
             <SummaryList rows={[['Tham chiếu', b.refund.reference]]} />
             <GradientButton title="Theo dõi hoàn tiền" onPress={() => navigation.replace('BookingRefund', { bookingId })} />
           </Card>
         ) : (
           <Card>
-            <Text style={styles.heading}>Điều kiện hiện tại</Text>
+            <Text style={styles.heading}>{tr('Điều kiện hiện tại')}</Text>
             <SummaryList rows={bookingRows(b)} />
             {p.can_change || p.can_cancel ? (
               <StatusPill label={`Đổi hoặc hủy được đến ${formatDeadline(p.deadline_at)}`} tone="success" />
@@ -75,8 +77,8 @@ export function BookingManageScreen({ navigation, route }: Props) {
               <StatusPill label={p.blocked_reason === 'NOT_CONFIRMED' ? 'Lịch chưa được xác nhận' : 'Đã quá thời hạn đổi hoặc hủy'} tone="warn" />
             )}
             <SummaryList rows={policyRows(p)} />
-            {p.blocked_reason === 'WINDOW_CLOSED' ? <NoteText>Lịch này không còn đổi hoặc hủy được trong ứng dụng. Giữ nguyên lịch hiện tại.</NoteText> : null}
-            {p.blocked_reason === 'NOT_CONFIRMED' ? <NoteText>Chỉ lịch đã xác nhận mới đổi hoặc hủy được. Kiểm tra kết quả tạo lịch ở chi tiết lịch.</NoteText> : null}
+            {p.blocked_reason === 'WINDOW_CLOSED' ? <NoteText>{tr('Lịch này không còn đổi hoặc hủy được trong ứng dụng. Giữ nguyên lịch hiện tại.')}</NoteText> : null}
+            {p.blocked_reason === 'NOT_CONFIRMED' ? <NoteText>{tr('Chỉ lịch đã xác nhận mới đổi hoặc hủy được. Kiểm tra kết quả tạo lịch ở chi tiết lịch.')}</NoteText> : null}
             <AuthErrorState message={actionError} />
             {p.can_change ? <GradientButton title="Chọn khung giờ thay thế" onPress={() => navigation.navigate('BookingChange', { bookingId })} /> : null}
             {p.can_cancel ? <PrimaryButton title="Xem lại và hủy lịch" variant="danger" onPress={() => setAsking(true)} /> : null}
@@ -95,7 +97,7 @@ export function BookingManageScreen({ navigation, route }: Props) {
         ]}
       >
         {b ? <SummaryList rows={bookingRows(b)} /> : null}
-        <NoteText>{CANCEL_NOTE}</NoteText>
+        <NoteText>{tr(CANCEL_NOTE)}</NoteText>
       </ConfirmDialog>
     </ScreenContainer>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'DeleteAccount'>;
 
 /** Xóa tài khoản (prototype HM-SCR-21): xem phạm vi và tác động, rồi nhập XOA để gửi yêu cầu. */
 export function DeleteAccountScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const user = useCurrentUser();
   const pending = useSyncStore((s) => s.ops.length);
   const [asking, setAsking] = useState(false);
@@ -50,8 +52,8 @@ export function DeleteAccountScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Account" title="Xóa tài khoản" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Xem lại trước khi gửi</Text>
-        <NoteText>Yêu cầu dành cho tài khoản {user?.fullName ?? ''}. Các bước xử lý dữ liệu được theo dõi riêng.</NoteText>
+        <Text style={styles.heading}>{tr('Xem lại trước khi gửi')}</Text>
+        <NoteText>{tr('Yêu cầu dành cho tài khoản')} {user?.fullName ?? ''}{tr('. Các bước xử lý dữ liệu được theo dõi riêng.')}</NoteText>
         <SummaryList
           rows={[
             ['Phiên đăng nhập', 'Khóa khi tiếp nhận hợp lệ'],
@@ -63,7 +65,7 @@ export function DeleteAccountScreen({ navigation }: Props) {
         />
         <AuthErrorState message={actionError} />
         <PrimaryButton title="Xuất dữ liệu trước" variant="secondary" onPress={() => navigation.navigate('ExportData')} />
-        {GROUP_BACKEND ? <NoteText>Backend nhóm chưa hỗ trợ xóa tài khoản.</NoteText> : null}
+        {GROUP_BACKEND ? <NoteText>{tr('Backend nhóm chưa hỗ trợ xóa tài khoản.')}</NoteText> : null}
         <PrimaryButton title="Tiếp tục yêu cầu xóa" variant="danger" disabled={GROUP_BACKEND} onPress={() => setAsking(true)} />
       </Card>
 

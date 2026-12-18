@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'FamilyInviteReview'>;
 
 /** Xem lại lời mời (prototype HM-SCR-07 review). */
 export function InviteReviewScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { draft } = route.params;
   const profile = useActiveProfile();
   const key = useRef(createIdempotencyKey());

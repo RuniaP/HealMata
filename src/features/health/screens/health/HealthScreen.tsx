@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -28,6 +29,7 @@ const detailLine = (r: HealthRecordDto) =>
 
 /** Lịch sử sức khỏe (prototype HM-SCR-14, v1.3): bắt đầu hỏi đáp, nhập số đo, danh sách ghi nhận, biểu đồ cơ bản. */
 export function HealthScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
@@ -55,7 +57,7 @@ export function HealthScreen({ navigation }: Props) {
           <PrimaryButton title="Nhập số đo đã có" variant="secondary" onPress={() => navigation.navigate('HealthMeasure')} style={styles.second} />
         </>
       ) : (
-        <NoteText>Bạn có quyền xem; chưa được cấp quyền nhập hộ.</NoteText>
+        <NoteText>{tr('Bạn có quyền xem; chưa được cấp quyền nhập hộ.')}</NoteText>
       )}
 
       <SectionHeading title="Lịch sử" />
@@ -65,11 +67,11 @@ export function HealthScreen({ navigation }: Props) {
         </Card>
       ) : status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : items.length === 0 ? (
-        <NoteText>Chưa có ghi nhận nào. Bấm "Bắt đầu hỏi đáp" hoặc "Nhập số đo đã có" để bắt đầu.</NoteText>
+        <NoteText>{tr('Chưa có ghi nhận nào. Bấm "Bắt đầu hỏi đáp" hoặc "Nhập số đo đã có" để bắt đầu.')}</NoteText>
       ) : (
         <>
           <Card style={styles.list}>
@@ -77,8 +79,8 @@ export function HealthScreen({ navigation }: Props) {
               <MenuRow
                 key={r.record_id}
                 icon="heart-outline"
-                title={recordTitle(r)}
-                subtitle={`${formatDateInZone(r.measured_at, tz)} · ${formatTimeInZone(r.measured_at, tz)}\n${detailLine(r)}`}
+                title={tr(recordTitle(r))}
+                subtitle={tr(`${formatDateInZone(r.measured_at, tz)} · ${formatTimeInZone(r.measured_at, tz)}\n${detailLine(r)}`)}
                 onPress={() => navigation.navigate('HealthDetail', { recordId: r.record_id })}
                 isLast={i === visible.length - 1}
               />
@@ -90,7 +92,13 @@ export function HealthScreen({ navigation }: Props) {
         </>
       )}
       <GradientButton title="Phân tích & báo cáo AI" onPress={() => navigation.navigate('ReportAnalysis')} />
-      <PrimaryButton title="Xem biểu đồ cơ bản" variant="secondary" onPress={() => navigation.navigate('HealthChart')} style={styles.chart}/>    </ScreenContainer>
+      <PrimaryButton
+        title="Xem biểu đồ cơ bản"
+        variant="secondary"
+        onPress={() => navigation.navigate('HealthChart')}
+        style={styles.chart}
+      />
+      </ScreenContainer>
   );
 }
 

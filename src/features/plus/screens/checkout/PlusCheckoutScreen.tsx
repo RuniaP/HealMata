@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'PlusCheckout'>;
 
 /** Xem lại gói đăng ký (prototype HM-SCR-35 · Checkout). */
 export function PlusCheckoutScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const user = useCurrentUser();
   const [buying, setBuying] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function PlusCheckoutScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Account" title="Xem lại gói đăng ký" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Family Plus · Hàng tháng</Text>
+        <Text style={styles.heading}>{tr('Family Plus · Hàng tháng')}</Text>
         <SummaryList
           rows={[
             ['Giá kỳ đầu', formatVnd(PLUS_PRICE_VND)],
@@ -49,7 +51,7 @@ export function PlusCheckoutScreen({ navigation }: Props) {
             ['Kênh', 'Mua trong ứng dụng'],
           ]}
         />
-        <NoteText>{simulate ? 'Trong bản mẫu, nút dưới mô phỏng kết quả từ cửa hàng. Không có giao dịch tiền thật.' : 'Chưa kết nối cửa hàng ứng dụng nên chưa mua được trong bản này.'}</NoteText>
+        <NoteText>{tr(simulate ? 'Trong bản mẫu, nút dưới mô phỏng kết quả từ cửa hàng. Không có giao dịch tiền thật.' : 'Chưa kết nối cửa hàng ứng dụng nên chưa mua được trong bản này.')}</NoteText>
         <AuthErrorState message={error} />
         {simulate ? <GradientButton title={buying ? 'Đang gửi...' : 'Mô phỏng xác nhận mua'} onPress={() => void onBuy()} /> : null}
         <PrimaryButton title="Quay lại offer" variant="ghost" onPress={() => navigation.goBack()} />

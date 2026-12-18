@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,6 +8,7 @@ type Props = { title: string; onPress: () => void };
 
 /** Nút gradient xanh lá → xanh ngọc (nút hành động chính trên màn Hôm nay). */
 export function GradientButton({ title, onPress }: Props) {
+  const tr = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
@@ -14,7 +16,7 @@ export function GradientButton({ title, onPress }: Props) {
       style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}
     >
       <LinearGradient colors={gradients.cta} start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.6 }} style={styles.fill}>
-        <Text style={styles.text}>{title}</Text>
+        <Text style={styles.text}>{tr(title)}</Text>
       </LinearGradient>
     </Pressable>
   );

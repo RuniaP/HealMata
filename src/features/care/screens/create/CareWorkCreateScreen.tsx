@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +20,7 @@ const FIELDS = ['title', 'note', 'due', 'invitee'] as const;
 
 /** Tạo việc chăm sóc (prototype HM-SCR-41): một việc nhỏ, mời một người đang được chia sẻ nhận việc. */
 export function CareWorkCreateScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
@@ -35,7 +37,7 @@ export function CareWorkCreateScreen({ navigation }: Props) {
     return (
       <ScreenContainer tab="Today" title="Tạo việc chăm sóc" onBack={() => navigation.goBack()}>
         <Card>
-          <NoteText>Chỉ chủ hồ sơ tạo được việc chăm sóc. Bạn có thể nhận việc được mời và hoàn tất việc.</NoteText>
+          <NoteText>{tr('Chỉ chủ hồ sơ tạo được việc chăm sóc. Bạn có thể nhận việc được mời và hoàn tất việc.')}</NoteText>
           <PrimaryButton title="Về việc chăm sóc" variant="secondary" onPress={() => navigation.goBack()} />
         </Card>
       </ScreenContainer>
@@ -64,16 +66,16 @@ export function CareWorkCreateScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Today" title="Tạo việc chăm sóc" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Một việc nhỏ, cùng quan tâm</Text>
+        <Text style={styles.heading}>{tr('Một việc nhỏ, cùng quan tâm')}</Text>
         <AuthInput label="Tên việc" value={draft.title} {...form.field('title', (v) => set('title', v))} placeholder="Gọi hỏi thăm mẹ" maxLength={100} />
         <AuthInput label="Nội dung" value={draft.note} {...form.field('note', (v) => set('note', v))} placeholder="Hỏi thăm những việc mẹ cần hỗ trợ hôm nay." multiline />
         <AuthInput label="Thời hạn (YYYY-MM-DD HH:mm, để trống nếu không có)" value={draft.due} {...form.field('due', (v) => set('due', v))} maxLength={16} />
         {status === 'ready' && candidates.length > 0 ? (
-          <ChoiceChips label="Mời người nhận" options={candidates.map((c) => ({ value: c.id, label: c.name }))} value={inviteeId} onChange={(v) => set('inviteeId', v)} />
+          <ChoiceChips label="Mời người nhận" personalLabels options={candidates.map((c) => ({ value: c.id, label: c.name }))} value={inviteeId} onChange={(v) => set('inviteeId', v)} />
         ) : null}
         {status === 'ready' && candidates.length === 0 ? (
           <>
-            <NoteText>Chưa có người đủ quyền. Hãy mời người thân và chờ họ được chia sẻ trước khi giao việc.</NoteText>
+            <NoteText>{tr('Chưa có người đủ quyền. Hãy mời người thân và chờ họ được chia sẻ trước khi giao việc.')}</NoteText>
             <PrimaryButton title="Mời người thân" variant="secondary" onPress={() => navigation.navigate('FamilyInvite')} />
           </>
         ) : null}

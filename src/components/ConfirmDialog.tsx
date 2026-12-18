@@ -1,3 +1,5 @@
+import { useTranslation } from '../i18n/language';
+import { LanguageButton } from './LanguageButton';
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +26,7 @@ type Props = {
 
 /** Hộp thoại xác nhận dạng bottom sheet (popup HM-POP của prototype). */
 export function ConfirmDialog({ visible, title, message, children, actions, onRequestClose }: Props) {
+  const tr = useTranslation();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
@@ -32,8 +35,11 @@ export function ConfirmDialog({ visible, title, message, children, actions, onRe
         contentContainerStyle={[styles.content, { paddingBottom: spacing.smMd + insets.bottom }]}
       >
         <View style={styles.dialog}>
-          <Text style={styles.title}>{title}</Text>
-          {message ? <Text style={styles.message}>{message}</Text> : null}
+          <View style={styles.header}>
+            <Text style={styles.title}>{tr(title)}</Text>
+            <LanguageButton />
+          </View>
+          {message ? <Text style={styles.message}>{tr(message)}</Text> : null}
           {children}
           {actions.map((a) => (
             <PrimaryButton key={a.title} title={a.title} variant={a.variant} loading={a.loading} onPress={a.onPress} />
@@ -54,6 +60,7 @@ const styles = StyleSheet.create({
     gap: spacing.smMd - 2,
     ...shadows.popup,
   },
-  title: { ...typography.heading, color: colors.textPrimary },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  title: { flex: 1, ...typography.heading, color: colors.textPrimary },
   message: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.sm },
 });

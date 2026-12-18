@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ const FIELDS = ['email'] as const;
 
 /** Tìm lại tài khoản (HM-SCR-25, handoff: POST /auth/recoveries). */
 export function RecoverAccountScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function RecoverAccountScreen({ navigation }: Props) {
   return (
     <ScreenContainer title="Tìm lại tài khoản" onBack={() => navigation.goBack()}>
       <Text style={styles.note}>
-        Nhập email để nhận hướng dẫn. Phản hồi không cho biết email có tồn tại hay không.
+        {tr('Nhập email để nhận hướng dẫn. Phản hồi không cho biết email có tồn tại hay không.')}
       </Text>
       <AuthInput
         label="Email"

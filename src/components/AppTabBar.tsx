@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +18,7 @@ type Props = { activeRoute: keyof MainTabParamList; onSelect: (name: keyof MainT
 
 /** Thanh tab dưới cùng, dùng chung cho bottom tab thật và cho các màn phụ (để thanh tab luôn hiện như prototype). */
 export function AppTabBar({ activeRoute, onSelect }: Props) {
+  const tr = useTranslation();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -30,13 +32,13 @@ export function AppTabBar({ activeRoute, onSelect }: Props) {
           <Pressable
             key={item.name}
             accessibilityRole="tab"
-            accessibilityLabel={item.label}
+            accessibilityLabel={tr(item.label)}
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(item.name)}
             style={styles.item}
           >
             <AppIcon name={item.icon} size={sizes.icon.md} color={color} />
-            <Text style={[typography.tabLabel, { color }]}>{item.label}</Text>
+            <Text style={[typography.tabLabel, { color }]}>{tr(item.label)}</Text>
           </Pressable>
         );
       })}

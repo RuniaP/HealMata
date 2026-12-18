@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +9,7 @@ type Option<T extends string | number> = { value: T; label: string };
 type Props<T extends string | number> = {
   label?: string;
   options: Option<T>[];
+  personalLabels?: boolean;
   /** Chọn một: truyền `value`. Chọn nhiều: truyền `values` (onChange được gọi cho từng mục bấm). */
   value?: T;
   values?: T[];
@@ -17,25 +19,27 @@ type Props<T extends string | number> = {
 };
 
 /** Ô chọn dạng dropdown (kiểu lặp, chỉ số, nguồn dữ liệu, ngày trong tuần...). Tên cũ giữ lại để các màn không phải đổi. */
-export function ChoiceChips<T extends string | number>({ label, options, value, values, onChange, error, disabled }: Props<T>) {
+export function ChoiceChips<T extends string | number>({ label, options, personalLabels, value, values, onChange, error, disabled }: Props<T>) {
+  const tr = useTranslation();
   const [open, setOpen] = useState(false);
+  const optionText = (name: string) => personalLabels ? name : tr(name);
   const multi = !!values;
   const isSelected = (v: T) => (values ? values.includes(v) : value === v);
-  const shown = options.filter((o) => isSelected(o.value)).map((o) => o.label).join(', ');
+  const shown = options.filter((o) => isSelected(o.value)).map((o) => optionText(o.label)).join(', ');
   return (
     <View style={styles.wrap}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? <Text style={styles.label}>{tr(label)}</Text> : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         disabled={disabled}
         onPress={() => setOpen((o) => !o)}
         style={[styles.field, !!error && styles.fieldError, disabled && styles.disabled]}
       >
-        <Text numberOfLines={1} style={[styles.value, !shown && styles.placeholder]}>{shown || 'Chọn'}</Text>
+        <Text numberOfLines={1} style={[styles.value, !shown && styles.placeholder]}>{shown || tr('Chọn')}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={sizes.icon.md} color={colors.textSecondary} />
       </Pressable>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{tr(error)}</Text> : null}
       {open ? (
         <View style={styles.menu}>
           <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
@@ -52,7 +56,7 @@ export function ChoiceChips<T extends string | number>({ label, options, value, 
                   }}
                   style={[styles.option, selected && styles.optionSelected]}
                 >
-                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{o.label}</Text>
+                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{optionText(o.label)}</Text>
                   {selected ? <Ionicons name="checkmark" size={sizes.icon.md} color={colors.primary} /> : null}
                 </Pressable>
               );

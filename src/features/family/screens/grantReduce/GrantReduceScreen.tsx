@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ import { SCOPE_LABELS, SCOPE_ORDER, normalizeScopes, toFamilyErrorMessage, valid
 type Props = NativeStackScreenProps<AppStackParamList, 'FamilyGrantReduce'>;
 
 export function GrantReduceScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { grantId } = route.params;
   const [grant, setGrant] = useState<AccessGrantDto | null>(null);
   const [scopes, setScopes] = useState<AccessScopes | null>(null);
@@ -72,7 +74,7 @@ export function GrantReduceScreen({ navigation, route }: Props) {
       {grant && scopes ? (
         <Card>
           <Text accessibilityRole="header" style={{ marginBottom: 8, color: colors.textPrimary }}>
-            Giữ lại quyền nào?
+            {tr('Giữ lại quyền nào?')}
           </Text>
           {SCOPE_ORDER.filter((k) => grant.scopes[k]).map((k: ScopeKey) => (
             <CheckboxRow
@@ -85,7 +87,7 @@ export function GrantReduceScreen({ navigation, route }: Props) {
               }}
             />
           ))}
-          <NoteText>Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời hoặc đồng ý mới.</NoteText>
+          <NoteText>{tr('Chỉ bỏ quyền đang có. Muốn thêm quyền cần lời mời hoặc đồng ý mới.')}</NoteText>
           <AuthErrorState message={formError ?? actionError} />
           <PrimaryButton title="Xem lại tác động" onPress={onReview} />
         </Card>
@@ -94,7 +96,7 @@ export function GrantReduceScreen({ navigation, route }: Props) {
       <ConfirmDialog
         visible={confirm}
         title="Xác nhận giảm quyền?"
-        message={`${grant?.counterpart_name ?? 'Người nhận'} sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.\n\nChiều: ${grant?.profile_name ?? ''} → ${grant?.counterpart_name ?? ''}\nDữ liệu gốc: Được giữ nguyên\nThiết bị offline: Cập nhật khi kết nối lại`}
+        message={`${grant?.counterpart_name ?? tr('Người nhận')} sẽ mất các quyền được bỏ chọn; quyền còn lại tiếp tục có hiệu lực.\n\nChiều: ${grant?.profile_name ?? ''} → ${grant?.counterpart_name ?? ''}\nDữ liệu gốc: Được giữ nguyên\nThiết bị offline: Cập nhật khi kết nối lại`}
         onRequestClose={() => setConfirm(false)}
         actions={[
           { title: 'Áp dụng giảm quyền', variant: 'primary', loading: busy, onPress: onApply },

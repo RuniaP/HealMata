@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ConsultAfter'>;
 
 /** Sau buổi tư vấn (prototype HM-SCR-62). */
 export function ConsultAfterScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   const loader = useCallback(async () => {
     const [session, document] = await Promise.all([consultService.getSession(bookingId), consultService.getDocument(bookingId)]);
@@ -26,21 +28,21 @@ export function ConsultAfterScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {data ? (
         <>
           <Card>
-            <Text style={styles.heading}>Kết quả phiên</Text>
+            <Text style={styles.heading}>{tr('Kết quả phiên')}</Text>
             <SummaryList rows={sessionRows(data.session, data.document)} />
             <GradientButton title="Xem tài liệu của bác sĩ" onPress={() => navigation.navigate('ConsultDocument', { bookingId })} />
             <PrimaryButton title="Gửi phản ánh về buổi tư vấn" variant="secondary" onPress={() => navigation.navigate('SupportCreate', { reference: bookingId, category: 'TECHNICAL' })} />
           </Card>
           <Card>
-            <Text style={styles.heading}>Tiếp tục theo dõi</Text>
-            <NoteText>{AFTER_NOTE}</NoteText>
+            <Text style={styles.heading}>{tr('Tiếp tục theo dõi')}</Text>
+            <NoteText>{tr(AFTER_NOTE)}</NoteText>
             <DoctorSimulator bookingId={bookingId} serviceConfirmed={data.session.service_confirmed} published={data.document.status === 'PUBLISHED'} onChanged={() => void reload()} />
             <PrimaryButton title="Về Hôm nay" variant="ghost" onPress={() => navigation.navigate('MainTabs', { screen: 'Today' })} />
           </Card>

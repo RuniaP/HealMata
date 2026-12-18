@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,6 +19,7 @@ const RESEND_AFTER_SECONDS = 60;
 
 /** Xác minh email (prototype HM-SCR-24, handoff: POST /auth/email-verifications/confirm). */
 export function VerifyEmailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { email } = route.params;
   const confirmEmail = useAuthStore((s) => s.confirmEmail);
   const isLoading = useAuthStore((s) => s.isLoading);
@@ -41,7 +43,7 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
     // Thành công: Root tự chuyển sang FirstSetup (chưa có hồ sơ) hoặc Home.
     const outcome = await confirmEmail({ email, code: code.trim() });
     if (outcome === 'EMAIL_VERIFIED') {
-      Alert.alert('Xác minh thành công', 'Hãy đăng nhập bằng tài khoản vừa xác minh.');
+      Alert.alert(tr('Xác minh thành công'), tr('Hãy đăng nhập bằng tài khoản vừa xác minh.'));
       navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
     }
   };
@@ -67,8 +69,8 @@ export function VerifyEmailScreen({ navigation, route }: Props) {
       <View style={styles.iconBox}>
         <Ionicons name="mail-outline" size={sizes.icon.lg} color={colors.success} />
       </View>
-      <Text style={styles.title}>Kiểm tra hộp thư của bạn</Text>
-      <Text style={styles.note}>Mã đã gửi tới {email}</Text>
+      <Text style={styles.title}>{tr('Kiểm tra hộp thư của bạn')}</Text>
+      <Text style={styles.note}>{tr('Mã đã gửi tới')} {email}</Text>
       <AuthInput
         label="Mã xác minh"
         value={code}

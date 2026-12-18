@@ -1,3 +1,5 @@
+import { useLanguage, useTranslation } from '../i18n/language';
+import { LanguageButton } from './LanguageButton';
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,6 +36,8 @@ const show = (mode: 'time' | 'date', value: string) => (!value ? '' : mode === '
 
 /** Ô chọn giờ/ngày bằng bộ chọn của hệ thống, có icon đồng hồ/lịch. */
 export function DateTimeField({ label, mode, value, onChange, clearable, error, disabled }: Props) {
+  const tr = useTranslation();
+  const locale = useLanguage((s) => s.language);
   const [iosOpen, setIosOpen] = useState(false);
   const [draft, setDraft] = useState(new Date());
 
@@ -56,22 +60,23 @@ export function DateTimeField({ label, mode, value, onChange, clearable, error, 
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={open} style={[styles.field, !!error && styles.fieldError, disabled && styles.disabled]}>
+      <Text style={styles.label}>{tr(label)}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr(label)} disabled={disabled} onPress={open} style={[styles.field, !!error && styles.fieldError, disabled && styles.disabled]}>
         <Text style={[styles.value, !value && styles.placeholder]}>{show(mode, value) || (mode === 'date' ? 'dd/mm/yyyy' : 'hh:mm')}</Text>
         {clearable && value ? (
-          <Pressable accessibilityLabel="Xóa" hitSlop={8} onPress={() => onChange('')}>
+          <Pressable accessibilityLabel={tr('Xóa')} hitSlop={8} onPress={() => onChange('')}>
             <Ionicons name="close-circle" size={sizes.icon.md} color={colors.textSecondary} />
           </Pressable>
         ) : null}
         <Ionicons name={mode === 'time' ? 'time-outline' : 'calendar-outline'} size={sizes.icon.md} color={colors.textPrimary} />
       </Pressable>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>{tr(error)}</Text> : null}
       {Platform.OS === 'ios' ? (
         <Modal visible={iosOpen} transparent animationType="fade" onRequestClose={() => setIosOpen(false)}>
           <Pressable style={styles.backdrop} onPress={() => setIosOpen(false)}>
             <Pressable style={styles.sheet} onPress={() => {}}>
-              <DateTimePicker value={draft} mode={mode} display="spinner" is24Hour onChange={(_e, d) => d && setDraft(d)} />
+              <View style={{ alignSelf: 'flex-end' }}><LanguageButton /></View>
+              <DateTimePicker locale={locale} value={draft} mode={mode} display="spinner" is24Hour onChange={(_e, d) => d && setDraft(d)} />
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {

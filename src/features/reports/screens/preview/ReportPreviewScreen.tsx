@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,6 +13,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ReportPreview'>;
 
 /** Xem trước báo cáo (prototype HM-SCR-31 · bản xem trước): nội dung báo cáo cho kỳ đã chọn, chưa lưu. */
 export function ReportPreviewScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const days = route.params.days;
   const { status, data, error, reload } = useReportPreview(days);
   const a = data?.analysis ?? null;
@@ -20,16 +22,16 @@ export function ReportPreviewScreen({ navigation, route }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {a ? (
         <>
           <Card>
-            <Text style={styles.heading}>{R.title}</Text>
-            <Text style={styles.text}>{`${periodLabel(a.range.days)} · ${rangeLabel(a.range)}`}</Text>
-            <NoteText>{R.mockLabel} · Bản xem trước, chưa lưu.</NoteText>
+            <Text style={styles.heading}>{tr(R.title)}</Text>
+            <Text style={styles.text}>{tr(`${periodLabel(a.range.days)} · ${rangeLabel(a.range)}`)}</Text>
+            <NoteText>{tr(R.mockLabel)} {tr('· Bản xem trước, chưa lưu.')}</NoteText>
           </Card>
           <ReportBody report={{ analysis: a, previous: data?.previous ?? null, medicine: null }} preview />
           <GradientButton title="Tạo báo cáo từ kỳ này" onPress={() => navigation.navigate('ReportPrepare', { days })} />

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'PlusManage'>;
 
 /** Quản lý Family Plus (prototype HM-SCR-36): xác minh quyền lợi, tắt gia hạn, khôi phục. */
 export function PlusManageScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { status, data: e, error, reload } = usePlusEntitlement();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,13 +57,13 @@ export function PlusManageScreen({ navigation }: Props) {
       {status === 'loading' && !e ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !e ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {e ? (
         <Card>
-          <Text style={styles.heading}>Quyền lợi của bạn</Text>
+          <Text style={styles.heading}>{tr('Quyền lợi của bạn')}</Text>
           <StatusPill label={PLUS_STATUS_LABEL[e.status]} tone={e.verified ? 'success' : 'warn'} />
           <SummaryList rows={entitlementRows(e)} />
           <AuthErrorState message={actionError} />
@@ -69,7 +71,7 @@ export function PlusManageScreen({ navigation }: Props) {
           {e.verified ? (
             <>
               <PrimaryButton title="Quản lý gia hạn" variant="secondary" disabled={!e.renew} onPress={() => setAsking(true)} />
-              {!e.renew ? <NoteText>Gia hạn đã tắt. Bạn vẫn dùng quyền lợi đến hết kỳ đã thanh toán.</NoteText> : null}
+              {!e.renew ? <NoteText>{tr('Gia hạn đã tắt. Bạn vẫn dùng quyền lợi đến hết kỳ đã thanh toán.')}</NoteText> : null}
               <GradientButton title="Tạo báo cáo mở rộng" onPress={() => navigation.navigate('ReportPrepare', {})} />
             </>
           ) : (

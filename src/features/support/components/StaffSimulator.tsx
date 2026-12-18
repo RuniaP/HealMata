@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n/language';
 import React from 'react';
 import { NoteText, PrimaryButton } from '../../../components';
 import { canSimulateStaff, simulateDecide, simulateRoute } from '../api/devTools';
@@ -14,6 +15,7 @@ const DECISIONS: { measure: Exclude<CaseMeasure, 'NONE'>; title: string }[] = [
 
 /** Chỉ bản mock: giả lập nhân viên hỗ trợ phân tuyến ca và công bố quyết định (việc app người dùng không làm được). */
 export function StaffSimulator({ caseId, status, onChanged }: Props) {
+  const tr = useTranslation();
   if (!canSimulateStaff() || status === 'DECIDED') return null;
   const run = (fn: () => void) => () => {
     fn();
@@ -21,7 +23,7 @@ export function StaffSimulator({ caseId, status, onChanged }: Props) {
   };
   return (
     <>
-      <NoteText>Bản thử nghiệm: các nút dưới giả lập thao tác phía nhân viên hỗ trợ.</NoteText>
+      <NoteText>{tr('Bản thử nghiệm: các nút dưới giả lập thao tác phía nhân viên hỗ trợ.')}</NoteText>
       {status === 'RECEIVED' ? <PrimaryButton title="Test: phân tuyến ca" variant="ghost" onPress={run(() => simulateRoute(caseId))} /> : null}
       {DECISIONS.map((d) => (
         <PrimaryButton key={d.measure} title={d.title} variant="ghost" onPress={run(() => simulateDecide(caseId, d.measure))} />

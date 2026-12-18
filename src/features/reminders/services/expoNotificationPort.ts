@@ -1,3 +1,5 @@
+import { useLanguage } from '../../../i18n/language';
+import { translator } from '../../../i18n/translate';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { REMINDER_ID_PREFIX } from '../utils/reminderPlan';
@@ -15,7 +17,7 @@ let channelReady = false;
 async function ensureChannel() {
   if (Platform.OS !== 'android' || channelReady) return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Nhắc thuốc',
+    name: translator(useLanguage.getState().language)('Nhắc thuốc'),
     importance: Notifications.AndroidImportance.HIGH,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
   });
@@ -47,12 +49,13 @@ export const expoNotificationPort: NotificationPort = {
   replaceAll: async (items: PlannedReminder[], content) => {
     await ensureChannel();
     await expoNotificationPort.cancelAll();
+    const tr = translator(useLanguage.getState().language);
     let count = 0;
     for (const r of items) {
       const data: ReminderPayload = { profileId: r.profileId, scheduleId: r.scheduleId, occurrenceId: r.occurrenceId };
       await Notifications.scheduleNotificationAsync({
         identifier: r.id,
-        content: { title: content.title, body: content.body, data },
+        content: { title: content.title, body: tr(content.body), data },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(r.fireAt), channelId: CHANNEL_ID },
       });
       count += 1;

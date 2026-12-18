@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingPayment'>;
 
 /** Thanh toán (prototype HM-SCR-53). */
 export function BookingPaymentScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { holdId } = route.params;
   const loader = useCallback(() => bookingService.getHold(holdId), [holdId]);
   const { status, data: hold, error, reload } = useFocusResource(loader, { mapError: (e) => toBookingErrorMessage(e) });
@@ -42,16 +44,16 @@ export function BookingPaymentScreen({ navigation, route }: Props) {
       {status === 'loading' && !hold ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !hold ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {hold ? (
         <Card>
-          <Text style={styles.heading}>Thanh toán mô phỏng</Text>
+          <Text style={styles.heading}>{tr('Thanh toán mô phỏng')}</Text>
           <StatusPill label="Chờ thanh toán" tone="warn" />
           <SummaryList rows={quoteRows(hold.quote)} />
-          <NoteText>{simulate ? 'Cổng thanh toán được mô phỏng. Không có giao dịch tiền thật.' : 'Chưa kết nối cổng thanh toán nên chưa thanh toán được trong bản này.'}</NoteText>
+          <NoteText>{tr(simulate ? 'Cổng thanh toán được mô phỏng. Không có giao dịch tiền thật.' : 'Chưa kết nối cổng thanh toán nên chưa thanh toán được trong bản này.')}</NoteText>
           <AuthErrorState message={actionError} />
           {simulate ? (
             <>

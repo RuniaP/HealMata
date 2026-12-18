@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useConnectivityStore } from '../services/connectivity';
@@ -5,11 +6,12 @@ import { colors, spacing, typography } from '../theme';
 
 /** Banner khi offline (prototype Flow 09): dữ liệu mới có thể chỉ được lưu trên máy. */
 export function OfflineBanner() {
+  const tr = useTranslation();
   const offline = useConnectivityStore((s) => !s.online || s.simulatedOffline);
   if (!offline) return null;
   return (
     <Text style={styles.banner} accessibilityRole="alert">
-      Bạn đang offline · Dữ liệu mới có thể chỉ được lưu trên máy.
+      {tr('Bạn đang offline · Dữ liệu mới có thể chỉ được lưu trên máy.')}
     </Text>
   );
 }

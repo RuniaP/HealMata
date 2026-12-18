@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -18,6 +19,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'CareWorkDetail'>;
 
 /** Chi tiết việc chăm sóc (prototype HM-SCR-42): theo trạng thái và vai của người xem. */
 export function CareWorkDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { taskId } = route.params;
   const { task, status, error, reload, busy, actionError, run, profileId } = useCareTask(taskId);
   const [completing, setCompleting] = useState(false);
@@ -82,7 +84,7 @@ export function CareWorkDetailScreen({ navigation, route }: Props) {
           ) : null}
         </Card>
       ) : null}
-      {task ? <NoteText>Hoàn tất việc không tạo bản ghi thuốc hoặc số đo sức khỏe.</NoteText> : null}
+      {task ? <NoteText>{tr('Hoàn tất việc không tạo bản ghi thuốc hoặc số đo sức khỏe.')}</NoteText> : null}
 
       <ConfirmDialog
         visible={completing}

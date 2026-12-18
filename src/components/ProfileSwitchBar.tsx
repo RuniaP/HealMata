@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +11,7 @@ import { NoteText } from './NoteText';
 
 /** Thanh "Đổi hồ sơ" (prototype): tên hồ sơ đang xem và người thao tác. */
 export function ProfileSwitchBar() {
+  const tr = useTranslation();
   const navigation = useNavigation<NavigationProp<AppStackParamList>>();
   const user = useCurrentUser();
   const profile = useActiveProfile();
@@ -20,17 +22,17 @@ export function ProfileSwitchBar() {
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Đang xem hồ sơ ${profile.displayName}. Đổi hồ sơ`}
+        accessibilityLabel={tr(`Đang xem hồ sơ ${profile.displayName}. Đổi hồ sơ`)}
         onPress={() => navigation.navigate('ProfileSelect')}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <View style={styles.text}>
           <Text style={styles.name}>{profile.displayName}</Text>
-          <Text style={styles.sub}>Đổi hồ sơ · {user.fullName}</Text>
+          <Text style={styles.sub}>{tr('Đổi hồ sơ ·')} {user.fullName}</Text>
         </View>
         <Ionicons name="chevron-forward" size={sizes.icon.sm} color={colors.textSecondary} />
       </Pressable>
-      {!isOwn ? <NoteText>Bạn đang xem dữ liệu của hồ sơ này. Người thao tác: {user.fullName}.</NoteText> : null}
+      {!isOwn ? <NoteText>{tr('Bạn đang xem dữ liệu của hồ sơ này. Người thao tác:')} {user.fullName}.</NoteText> : null}
     </View>
   );
 }

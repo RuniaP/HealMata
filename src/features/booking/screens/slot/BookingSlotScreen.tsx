@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingSlot'>;
 
 /** Người được tư vấn và giờ (prototype HM-SCR-51): người đặt và người trả tiền có thể khác người được tư vấn. */
 export function BookingSlotScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { doctorId } = route.params;
   const user = useCurrentUser();
   // Hồ sơ của mình và hồ sơ được chia sẻ còn hiệu lực (người chăm sóc đặt hộ).
@@ -65,19 +67,19 @@ export function BookingSlotScreen({ navigation, route }: Props) {
   return (
     <ScreenContainer tab="Today" title="Chọn người và giờ" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>Người được tư vấn</Text>
-        <ChoiceChips label="Người được tư vấn" options={patients.map((p) => ({ value: p.profileId, label: p.access ? `${p.displayName} (được chia sẻ)` : p.displayName }))} value={pid} onChange={setPatientId} />
-        {errors.patient ? <Text style={styles.error}>{errors.patient}</Text> : null}
+        <Text style={styles.heading}>{tr('Người được tư vấn')}</Text>
+        <ChoiceChips label="Người được tư vấn" personalLabels options={patients.map((p) => ({ value: p.profileId, label: p.access ? tr(`${p.displayName} (được chia sẻ)`) : p.displayName }))} value={pid} onChange={setPatientId} />
+        {errors.patient ? <Text style={styles.error}>{tr(errors.patient)}</Text> : null}
         <AuthInput label="Ngày (YYYY-MM-DD)" value={date} onChangeText={(v) => { setDate(v); setSlot(''); setErrors((e) => ({ ...e, date: undefined })); }} error={errors.date} maxLength={10} keyboardType="numbers-and-punctuation" />
-        {slots.status === 'loading' && !slots.data ? <NoteText>Đang kiểm tra khung giờ...</NoteText> : null}
+        {slots.status === 'loading' && !slots.data ? <NoteText>{tr('Đang kiểm tra khung giờ...')}</NoteText> : null}
         {slots.data && available.length > 0 ? <ChoiceChips label="Khung giờ (UTC+7)" options={available.map((s) => ({ value: s.slot, label: s.label }))} value={slot} onChange={(v) => { setSlot(v); setErrors((e) => ({ ...e, slot: undefined })); }} /> : null}
-        {slots.data && available.length === 0 ? <NoteText>Ngày này đã hết chỗ. Hãy chọn ngày khác.</NoteText> : null}
-        {full.length > 0 && available.length > 0 ? <NoteText>{`Đã hết chỗ: ${full.join(', ')}.`}</NoteText> : null}
-        {errors.slot ? <Text style={styles.error}>{errors.slot}</Text> : null}
+        {slots.data && available.length === 0 ? <NoteText>{tr('Ngày này đã hết chỗ. Hãy chọn ngày khác.')}</NoteText> : null}
+        {full.length > 0 && available.length > 0 ? <NoteText>{tr(`Đã hết chỗ: ${full.join(', ')}.`)}</NoteText> : null}
+        {errors.slot ? <Text style={styles.error}>{tr(errors.slot)}</Text> : null}
         <AuthInput label="Lý do tư vấn" value={reason} onChangeText={(v) => { setReason(v); setErrors((e) => ({ ...e, reason: undefined })); }} error={errors.reason} placeholder="Trao đổi về chăm sóc hằng ngày." multiline />
         <CheckboxRow label="Tôi đã xác nhận đúng người được tư vấn" checked={confirmed} onChange={(v) => { setConfirmed(v); setErrors((e) => ({ ...e, consent: undefined })); }} />
-        {errors.consent ? <Text style={styles.error}>{errors.consent}</Text> : null}
-        <NoteText>Giữ chỗ 5 phút khi tiếp tục. Chưa tính phí ở bước này.</NoteText>
+        {errors.consent ? <Text style={styles.error}>{tr(errors.consent)}</Text> : null}
+        <NoteText>{tr('Giữ chỗ 5 phút khi tiếp tục. Chưa tính phí ở bước này.')}</NoteText>
         <AuthErrorState message={actionError} />
         <GradientButton title={holding ? 'Đang giữ chỗ...' : 'Giữ chỗ và xem lại'} onPress={() => void onHold()} />
         <PrimaryButton title="Quay lại hồ sơ bác sĩ" variant="ghost" onPress={() => navigation.goBack()} />

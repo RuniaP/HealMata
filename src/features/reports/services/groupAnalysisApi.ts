@@ -1,3 +1,4 @@
+import { getApiLocale } from '../../../i18n/language';
 // Flow 04 của back-end nhóm: GET /profiles/{id}/analysis (phân tích nhiều kỳ, tính ở server).
 import { apiClient } from '../../../services/apiClient';
 import { tokenStorageService } from '../../auth/services/tokenStorageService';
@@ -41,7 +42,7 @@ export async function getServerAnalysis(profileId: string, range: ReportRange): 
   const res = await apiClient.get<BeAnalysis>(`/profiles/${encodeURIComponent(profileId)}/analysis`, {
     requiresAuth: true,
     accessToken: await tokenStorageService.getAccessToken(),
-    query: { period_days: range.days, end_date: range.to, locale: 'vi' },
+    query: { period_days: range.days, end_date: range.to, locale: getApiLocale() },
   });
   return toReportAnalysis(range, res);
 }

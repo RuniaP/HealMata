@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ const FIELDS = ['name'] as const;
 
 
 export function FirstSetupScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const currentUser = useAuthStore((s) => s.currentUser);
   const createProfile = useAuthStore((s) => s.createProfile);
   const [name, setName] = useState(currentUser?.fullName ?? '');
@@ -38,9 +40,9 @@ export function FirstSetupScreen({ navigation }: Props) {
   return (
     <ScreenContainer title="Thiết lập hồ sơ">
       <Card>
-        <Text style={styles.heading}>Để HealMata gọi đúng tên bạn</Text>
+        <Text style={styles.heading}>{tr('Để HealMata gọi đúng tên bạn')}</Text>
         <AuthInput label="Tên hiển thị" value={name} {...form.field('name', setName)} />
-        <Text style={styles.label}>Múi giờ chăm sóc</Text>
+        <Text style={styles.label}>{tr('Múi giờ chăm sóc')}</Text>
         <View style={styles.choices}>
           {TIMEZONES.map((tz) => (
             <Pressable
@@ -48,7 +50,7 @@ export function FirstSetupScreen({ navigation }: Props) {
               onPress={() => setTimezone(tz.value)}
               style={[styles.choice, timezone === tz.value && styles.choiceSelected]}
             >
-              <Text style={[styles.choiceText, timezone === tz.value && styles.choiceTextSelected]}>{tz.label}</Text>
+              <Text style={[styles.choiceText, timezone === tz.value && styles.choiceTextSelected]}>{tr(tz.label)}</Text>
             </Pressable>
           ))}
         </View>

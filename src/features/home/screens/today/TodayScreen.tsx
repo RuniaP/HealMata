@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import { useReminderStore } from '../../../reminders/stores/reminderStore';
 import React from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
@@ -36,6 +37,7 @@ export function TodayScreen(props: Props) {
 
 /** Hôm nay (prototype HM-SCR-04): lời chào, lịch thuốc hôm nay, theo dõi, cùng chăm sóc. */
 function OwnTodayScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const reminderOn = useReminderStore((s) => s.status?.enabled ?? false);
   const user = useCurrentUser();
   const { status, data, error, refresh } = useTodaySummary();
@@ -50,9 +52,9 @@ function OwnTodayScreen({ navigation }: Props) {
         <View style={styles.heroTop}>
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
           <View style={styles.heroText}>
-            <Text style={styles.greeting}>Chào {user?.fullName || 'bạn'}!</Text>
-            <Text style={styles.greeting}>Hôm nay bạn thế nào?</Text>
-            <Text style={styles.heroSub}>Một chút quan tâm, mỗi ngày.</Text>
+            <Text style={styles.greeting}>{user?.fullName ? `${tr('Chào')} ${user.fullName}!` : tr('Chào bạn!')}</Text>
+            <Text style={styles.greeting}>{tr('Hôm nay bạn thế nào?')}</Text>
+            <Text style={styles.heroSub}>{tr('Một chút quan tâm, mỗi ngày.')}</Text>
           </View>
         </View>
         <GradientButton title="Ghi nhận sức khỏe" onPress={() => navigation.navigate('HealthRecordType')} />
@@ -65,7 +67,7 @@ function OwnTodayScreen({ navigation }: Props) {
         </Card>
       ) : status === 'error' ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void refresh()} />
         </Card>
       ) : today.doses.length > 0 ? (
@@ -85,7 +87,7 @@ function OwnTodayScreen({ navigation }: Props) {
         ))
       ) : (
         <Card>
-          <Text style={styles.empty}>Không có lần dùng trong ngày này</Text>
+          <Text style={styles.empty}>{tr('Không có lần dùng trong ngày này')}</Text>
           <PrimaryButton title="Xem lịch nguồn" variant="ghost" onPress={goMedication} />
         </Card>
       )}
@@ -103,9 +105,9 @@ function OwnTodayScreen({ navigation }: Props) {
 
       <SectionHeading title="Cùng chăm sóc" />
       <Card style={styles.list}>
-        <MenuRow icon="people-outline" title="Gia đình và kết nối" subtitle="Chia sẻ trong phạm vi bạn chọn" onPress={() => navigation.navigate('Family')} />
-        <MenuRow icon="checkmark-circle-outline" title="Việc chăm sóc" subtitle="Nhận việc và bàn giao rõ ràng" onPress={() => navigation.navigate('CareWorkList')} />
-        <MenuRow icon="videocam-outline" title="Tư vấn cùng bác sĩ" subtitle="Chọn người và khung giờ phù hợp" onPress={() => navigation.navigate('DoctorSearch')} isLast />
+        <MenuRow icon="people-outline" title={tr('Gia đình và kết nối')} subtitle={tr('Chia sẻ trong phạm vi bạn chọn')} onPress={() => navigation.navigate('Family')} />
+        <MenuRow icon="checkmark-circle-outline" title={tr('Việc chăm sóc')} subtitle={tr('Nhận việc và bàn giao rõ ràng')} onPress={() => navigation.navigate('CareWorkList')} />
+        <MenuRow icon="videocam-outline" title={tr('Tư vấn cùng bác sĩ')} subtitle={tr('Chọn người và khung giờ phù hợp')} onPress={() => navigation.navigate('DoctorSearch')} isLast />
       </Card>
     </ScreenContainer>
   );

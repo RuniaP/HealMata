@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n/language';
 import React, { forwardRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { colors, radius, sizes, spacing, typography } from '../theme';
@@ -13,16 +14,18 @@ export const AuthInput = forwardRef<TextInput, Props>(function AuthInput(
   { label, error, right, onFocus, onBlur, style, ...rest },
   ref,
 ) {
+  const tr = useTranslation();
   const [focused, setFocused] = useState(false);
   const box = useKeyboardField(focused);
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{tr(label)}</Text>
       <View ref={box} collapsable={false} style={[styles.box, focused && styles.boxFocused, !!error && styles.boxError]}>
         <TextInput
           {...rest}
+          placeholder={rest.placeholder ? tr(rest.placeholder) : rest.placeholder}
           ref={ref}
-          accessibilityLabel={label}
+          accessibilityLabel={tr(label)}
           style={[styles.input, rest.multiline && styles.multiline, style]}
           placeholderTextColor={colors.textDisabled}
           onFocus={(e) => {
@@ -38,7 +41,7 @@ export const AuthInput = forwardRef<TextInput, Props>(function AuthInput(
       </View>
       {error ? (
         <Text accessibilityLiveRegion="polite" style={styles.error}>
-          {error}
+          {tr(error)}
         </Text>
       ) : null}
     </View>

@@ -1,9 +1,11 @@
+import { useTranslation } from '../i18n/language';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
 import { colors, sizes } from '../theme';
 
 /** Vòng loading của màn Splash (Figma): vòng xanh lá nhạt có cung xanh dương xoay tròn. */
 export function LoadingRing({ size = sizes.loadingRing }: { size?: number }) {
+  const tr = useTranslation();
   const spin = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function LoadingRing({ size = sizes.loadingRing }: { size?: number }) {
   return (
     <Animated.View
       accessibilityRole="progressbar"
-      accessibilityLabel="Đang tải"
+      accessibilityLabel={tr('Đang tải')}
       style={{
         width: size,
         height: size,

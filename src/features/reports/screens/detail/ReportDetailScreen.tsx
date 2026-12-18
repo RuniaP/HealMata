@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ReportDetail'>;
 
 /** Báo cáo (prototype HM-SCR-33): đang xử lý, sẵn sàng (nội dung đầy đủ), hoặc lỗi. */
 export function ReportDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { reportId } = route.params;
   const { status, data: report, error, reload } = useSavedReport(reportId);
   const remove = useReportStore((s) => s.remove);
@@ -23,20 +25,20 @@ export function ReportDetailScreen({ navigation, route }: Props) {
       {status === 'loading' && !report ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !report ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Quay lại danh sách" variant="secondary" onPress={() => navigation.navigate('ReportList')} />
         </Card>
       ) : null}
       {report ? (
         <>
           <Card>
-            <Text style={styles.heading}>{`${R.title} · ${report.id}`}</Text>
-            <Text style={styles.text}>{`${periodLabel(report.scope.days)} · ${rangeLabel(report.scope)}`}</Text>
-            <NoteText>{`${R.mockLabel}. ${R.snapshotNote}`}</NoteText>
+            <Text style={styles.heading}>{tr(`${R.title} · ${report.id}`)}</Text>
+            <Text style={styles.text}>{tr(`${periodLabel(report.scope.days)} · ${rangeLabel(report.scope)}`)}</Text>
+            <NoteText>{tr(report.ai || report.analyzer === 'server' ? 'Phân tích trên máy chủ' : R.mockLabel)}. {tr(R.snapshotNote)}</NoteText>
             {report.status === 'PROCESSING' ? <PrimaryButton title="Kiểm tra tiến độ" variant="secondary" onPress={() => void reload()} /> : null}
             {report.status === 'FAILED' ? (
               <>
-                <Text style={styles.error}>{report.error}</Text>
+                <Text style={styles.error}>{tr(report.error)}</Text>
                 <PrimaryButton title="Tạo lại" variant="secondary" onPress={() => navigation.navigate('ReportPrepare', { days: report.scope.days })} />
               </>
             ) : null}

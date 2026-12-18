@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -18,6 +19,7 @@ const nowTime = () => {
 
 /** Nhập số đo (prototype HM-SCR-15 measure). */
 export function HealthMeasureScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const [metric, setMetric] = useState<HealthMetric>('BLOOD_PRESSURE');
   const [value, setValue] = useState('');
   const [time, setTime] = useState(nowTime);
@@ -34,7 +36,7 @@ export function HealthMeasureScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Health" title="Nhập số đo" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
       <Card>
-        <Text style={styles.title}>Số đo bạn đã có</Text>
+        <Text style={styles.title}>{tr('Số đo bạn đã có')}</Text>
         <ChoiceChips
           label="Chỉ số"
           options={METRICS.map((m) => ({ value: m.value, label: m.label }))}
@@ -45,7 +47,7 @@ export function HealthMeasureScreen({ navigation }: Props) {
           }}
         />
         <AuthInput
-          label={`Giá trị (${meta.hint}) · đơn vị ${meta.unit}`}
+          label={`Giá trị (${tr(meta.hint)}) · đơn vị ${meta.unit}`}
           value={value}
           {...form.field('value', setValue)}
           keyboardType="numbers-and-punctuation"

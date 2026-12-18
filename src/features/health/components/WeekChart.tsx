@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n/language';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../../../theme';
@@ -10,15 +11,16 @@ const SERIES_COLORS = [colors.primary, colors.ringArc];
 
 /** Biểu đồ cột đơn giản theo ngày. */
 export function WeekChart({ days, unit, seriesNames }: Props) {
+  const tr = useTranslation();
   const all = days.flatMap((d) => d.values ?? []);
   const hi = all.length ? Math.max(...all) * 1.05 : 1;
   const lo = all.length ? Math.max(0, Math.min(...all) * 0.8) : 0;
   const barHeight = (v: number) => Math.max(8, ((v - lo) / Math.max(hi - lo, 1)) * CHART_HEIGHT);
 
-  const summary = days.map((d) => `${d.label}: ${d.values ? d.text : 'chưa có dữ liệu'}`).join('; ');
+  const summary = days.map((d) => `${d.label}: ${d.values ? d.text : tr('chưa có dữ liệu')}`).join('; ');
 
   return (
-    <View accessible accessibilityLabel={`Biểu đồ ${unit}. ${summary}`}>
+    <View accessible accessibilityLabel={tr(`Biểu đồ ${unit}. ${summary}`)}>
       <View style={styles.row}>
         {days.map((d) => (
           <View key={d.date} style={styles.col}>
@@ -30,9 +32,9 @@ export function WeekChart({ days, unit, seriesNames }: Props) {
               )}
             </View>
             <Text style={styles.value} numberOfLines={1}>
-              {d.text}
+              {tr(d.text)}
             </Text>
-            <Text style={styles.day}>{d.label}</Text>
+            <Text style={styles.day}>{tr(d.label)}</Text>
           </View>
         ))}
       </View>
@@ -40,10 +42,10 @@ export function WeekChart({ days, unit, seriesNames }: Props) {
         {seriesNames.map((n, i) => (
           <View key={n} style={styles.legendItem}>
             <View style={[styles.swatch, { backgroundColor: SERIES_COLORS[i] ?? colors.primary }]} />
-            <Text style={styles.legendText}>{n}</Text>
+            <Text style={styles.legendText}>{tr(n)}</Text>
           </View>
         ))}
-        <Text style={styles.legendText}>Đơn vị {unit}</Text>
+        <Text style={styles.legendText}>{tr('Đơn vị')} {tr(unit)}</Text>
       </View>
     </View>
   );

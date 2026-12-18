@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ExportStatus'>;
 
 /** Tệp dữ liệu của bạn (prototype HM-SCR-22 · s22-status): theo dõi việc tạo tệp rồi tải về. */
 export function ExportStatusScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const job = useExportStore((s) => s.job);
   const { retry, download } = useExportStore.getState();
   const profile = useActiveProfile();
@@ -23,7 +25,7 @@ export function ExportStatusScreen({ navigation }: Props) {
     return (
       <ScreenContainer tab="Account" title="Tệp dữ liệu của bạn" onBack={() => navigation.goBack()}>
         <Card>
-          <NoteText>Hãy tạo yêu cầu xuất dữ liệu trước.</NoteText>
+          <NoteText>{tr('Hãy tạo yêu cầu xuất dữ liệu trước.')}</NoteText>
           <PrimaryButton title="Tạo yêu cầu xuất dữ liệu" onPress={() => navigation.navigate('ExportData')} />
         </Card>
       </ScreenContainer>
@@ -41,7 +43,7 @@ export function ExportStatusScreen({ navigation }: Props) {
   return (
     <ScreenContainer tab="Account" title="Tệp dữ liệu của bạn" onBack={() => navigation.goBack()}>
       <Card>
-        <Text style={styles.heading}>{heading}</Text>
+        <Text style={styles.heading}>{tr(heading)}</Text>
         <SummaryList
           rows={[
             ['Yêu cầu', job.id],
@@ -50,11 +52,11 @@ export function ExportStatusScreen({ navigation }: Props) {
             ['Định dạng', 'JSON'],
           ]}
         />
-        {job.status === 'FAILED' ? <NoteText>{job.error}</NoteText> : null}
-        {message ? <NoteText>{message}</NoteText> : null}
+        {job.status === 'FAILED' ? <NoteText>{tr(job.error)}</NoteText> : null}
+        {message ? <NoteText>{tr(message)}</NoteText> : null}
         {job.status === 'READY' ? <GradientButton title="Tải dữ liệu" onPress={() => void onDownload()} /> : null}
         {job.status === 'FAILED' ? <GradientButton title="Thử lại" onPress={() => void retry()} /> : null}
-        {job.status === 'PROCESSING' ? <NoteText>Đang gom dữ liệu tại mốc đã chọn. Màn hình sẽ tự cập nhật khi tệp sẵn sàng.</NoteText> : null}
+        {job.status === 'PROCESSING' ? <NoteText>{tr('Đang gom dữ liệu tại mốc đã chọn. Màn hình sẽ tự cập nhật khi tệp sẵn sàng.')}</NoteText> : null}
         <PrimaryButton title="Tạo yêu cầu khác" variant="ghost" onPress={() => navigation.navigate('ExportData')} />
       </Card>
     </ScreenContainer>

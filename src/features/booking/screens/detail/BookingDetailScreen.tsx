@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'BookingDetail'>;
 
 /** Chi tiết lịch tư vấn (prototype HM-SCR-56). */
 export function BookingDetailScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { bookingId } = route.params;
   // Tài liệu tư vấn chỉ để hiện trạng thái ở danh sách bên dưới; lỗi tải tài liệu không chặn chi tiết lịch.
   const loader = useCallback(async () => {
@@ -29,14 +31,14 @@ export function BookingDetailScreen({ navigation, route }: Props) {
       {status === 'loading' && !b ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !b ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {b ? (
         <>
           <Card>
-            <Text style={styles.heading}>Lịch tư vấn</Text>
+            <Text style={styles.heading}>{tr('Lịch tư vấn')}</Text>
             <StatusPill label={BOOKING_STATUS_LABEL[b.status]} tone={b.status === 'CONFIRMED' ? 'success' : 'warn'} />
             <SummaryList rows={[...bookingRows(b), ...(b.payment_ref ? [['Giao dịch', b.payment_ref] as [string, string]] : []), ...(b.refund ? [['Hoàn tiền', `${REFUND_STATUS_LABEL[b.refund.status]} · ${formatVnd(b.refund.amount_vnd)} · ${b.refund.reference}`] as [string, string]] : [])]} />
             {b.status === 'CONFIRMED' ? (
@@ -48,15 +50,15 @@ export function BookingDetailScreen({ navigation, route }: Props) {
             {b.status === 'PENDING' ? <GradientButton title="Kiểm tra kết quả tạo lịch" onPress={() => navigation.navigate('BookingResult', { bookingId })} /> : null}
             {b.status === 'CANCELLED' && b.refund ? (
               <>
-                <NoteText>{`Giữ mã ${b.refund.reference} để đối chiếu. Hủy lịch chưa có nghĩa là tiền đã về.`}</NoteText>
+                <NoteText>{tr(`Giữ mã ${b.refund.reference} để đối chiếu. Hủy lịch chưa có nghĩa là tiền đã về.`)}</NoteText>
                 <GradientButton title="Theo dõi hoàn tiền" onPress={() => navigation.navigate('BookingRefund', { bookingId })} />
               </>
             ) : null}
           </Card>
           <Card style={styles.list}>
-            <Text style={styles.listHeading}>Tài liệu và hỗ trợ</Text>
-            <MenuRow icon="document-text-outline" title="Tài liệu sau tư vấn" subtitle={published ? `Đã công bố · v${data?.document?.version}` : 'Chưa có tài liệu công bố'} onPress={() => navigation.navigate('ConsultDocument', { bookingId })} />
-            <MenuRow icon="help-buoy-outline" title="Gửi phản ánh về lịch" subtitle="Không tự khẳng định lỗi hoặc kết quả" onPress={() => navigation.navigate('SupportCreate', { reference: bookingId, category: 'TECHNICAL' })} isLast />
+            <Text style={styles.listHeading}>{tr('Tài liệu và hỗ trợ')}</Text>
+            <MenuRow icon="document-text-outline" title={tr('Tài liệu sau tư vấn')} subtitle={tr(published ? `Đã công bố · v${data?.document?.version}` : 'Chưa có tài liệu công bố')} onPress={() => navigation.navigate('ConsultDocument', { bookingId })} />
+            <MenuRow icon="help-buoy-outline" title={tr('Gửi phản ánh về lịch')} subtitle={tr('Không tự khẳng định lỗi hoặc kết quả')} onPress={() => navigation.navigate('SupportCreate', { reference: bookingId, category: 'TECHNICAL' })} isLast />
           </Card>
         </>
       ) : null}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -11,6 +12,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'HealthRecordType'>;
 
 /** Ghi nhận sức khỏe / chọn loại ghi nhận (prototype HM-SCR-15, v1.3). */
 export function HealthRecordTypeScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const { start } = useCheckinSession();
   return (
     <ScreenContainer tab="Health" title="Ghi nhận sức khỏe" onBack={() => navigation.goBack()} headerRight={<HelpHeaderButton />}>
@@ -19,8 +21,8 @@ export function HealthRecordTypeScreen({ navigation }: Props) {
         <View style={styles.hero}>
           <Image source={images.mascot} style={styles.mascot} resizeMode="contain" />
           <View style={styles.heroText}>
-            <Text style={styles.title}>AI hỏi thăm sức khỏe</Text>
-            <Text style={styles.sub}>Trả lời vài câu ngắn để ghi lại cảm nhận và sinh hoạt hôm nay.</Text>
+            <Text style={styles.title}>{tr('AI hỏi thăm sức khỏe')}</Text>
+            <Text style={styles.sub}>{tr('Trả lời vài câu ngắn để ghi lại cảm nhận và sinh hoạt hôm nay.')}</Text>
           </View>
         </View>
         <GradientButton
@@ -33,10 +35,10 @@ export function HealthRecordTypeScreen({ navigation }: Props) {
       </Card>
 
       <Card style={styles.list}>
-        <MenuRow icon="add" title="Nhập số đo đã có" subtitle="Giá trị, đơn vị và nguồn rõ ràng" onPress={() => navigation.navigate('HealthMeasure')} isLast />
+        <MenuRow icon="add" title={tr('Nhập số đo đã có')} subtitle={tr('Giá trị, đơn vị và nguồn rõ ràng')} onPress={() => navigation.navigate('HealthMeasure')} isLast />
       </Card>
 
-      <Text style={styles.note}>Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.</Text>
+      <Text style={styles.note}>{tr('Câu hỏi mẫu có nhánh theo câu trả lời. Bạn có thể bỏ qua từng câu.')}</Text>
     </ScreenContainer>
   );
 }

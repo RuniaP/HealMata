@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import { useReminderStore } from '../../../reminders/stores/reminderStore';
 import React, { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,6 +15,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'MedicationReview'>;
 
 /** Xem lại lịch trước khi lưu (prototype HM-SCR-11 review). */
 export function MedicationReviewScreen({ navigation, route }: Props) {
+  const tr = useTranslation();
   const { mode, scheduleId, version, draft } = route.params;
   const profile = useActiveProfile();
   const timezone = profile?.timezone ?? 'Asia/Ho_Chi_Minh';
@@ -63,7 +65,7 @@ export function MedicationReviewScreen({ navigation, route }: Props) {
             ['Áp dụng', 'Từ lần dùng tiếp theo'],
           ]}
         />
-        <NoteText>Lịch sử ghi nhận đã có được giữ nguyên.</NoteText>
+        <NoteText>{tr('Lịch sử ghi nhận đã có được giữ nguyên.')}</NoteText>
         <AuthErrorState message={error} />
         {stale ? (
           <PrimaryButton title="Tải lại dữ liệu mới nhất" onPress={() => navigation.pop(2)} />

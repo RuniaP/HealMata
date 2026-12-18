@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../../i18n/language';
 import React, { useCallback } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,6 +16,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'CareWorkList'>;
 
 /** Việc chăm sóc (prototype HM-SCR-40): các việc đang theo dõi của hồ sơ đang xem. */
 export function CareWorkListScreen({ navigation }: Props) {
+  const tr = useTranslation();
   const profile = useActiveProfile();
   const access = useSubjectAccess();
   const profileId = profile?.profileId ?? null;
@@ -36,13 +38,13 @@ export function CareWorkListScreen({ navigation }: Props) {
       {status === 'loading' && !data ? <ActivityIndicator color={colors.primary} /> : null}
       {status === 'error' && !data ? (
         <Card>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error}>{tr(error)}</Text>
           <PrimaryButton title="Thử lại" variant="secondary" onPress={() => void reload()} />
         </Card>
       ) : null}
       {data && items.length === 0 ? (
         <Card>
-          <NoteText>{access.isShared ? 'Chưa có việc chăm sóc nào cho hồ sơ này.' : 'Chưa có việc chăm sóc nào. Tạo một việc nhỏ và mời người thân nhận.'}</NoteText>
+          <NoteText>{tr(access.isShared ? 'Chưa có việc chăm sóc nào cho hồ sơ này.' : 'Chưa có việc chăm sóc nào. Tạo một việc nhỏ và mời người thân nhận.')}</NoteText>
         </Card>
       ) : null}
       {items.map((t) => (
@@ -50,7 +52,7 @@ export function CareWorkListScreen({ navigation }: Props) {
           <View style={styles.pill}>
             <StatusPill label={CARE_STATUS_LABEL[t.status]} tone={isAttention(t.status) ? 'warn' : 'success'} />
           </View>
-          <MenuRow icon="checkmark-circle-outline" title={t.title} subtitle={taskSubtitle(t)} onPress={() => navigation.navigate('CareWorkDetail', { taskId: t.task_id })} isLast />
+          <MenuRow icon="checkmark-circle-outline" title={t.title} subtitle={tr(taskSubtitle(t))} onPress={() => navigation.navigate('CareWorkDetail', { taskId: t.task_id })} isLast />
         </Card>
       ))}
       <PrimaryButton title="Bảng gia đình" variant="secondary" onPress={() => navigation.navigate('CareBoard')} />
