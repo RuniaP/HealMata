@@ -1,8 +1,9 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { colors, safeArea, spacing } from '../theme';
 import type { MainTabParamList } from '../types';
+import { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
 import { OfflineBanner } from './OfflineBanner';
 import { ProfileSwitchBar } from './ProfileSwitchBar';
 import { ScreenHeader } from './ScreenHeader';
@@ -36,25 +37,19 @@ export function ScreenContainer({
   return (
     <SafeAreaView style={styles.safe} edges={edges ?? (tab ? ['top'] : ['top', 'bottom'])}>
       {title || onBack || profileBar ? <ScreenHeader title={title} onBack={onBack} right={headerRight} /> : null}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {scroll ? (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.content, contentStyle]}
-          >
-            <OfflineBanner />
-            {profileBar ? <ProfileSwitchBar /> : null}
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={[styles.content, styles.flex, contentStyle]}>
-            <OfflineBanner />
-            {profileBar ? <ProfileSwitchBar /> : null}
-            {children}
-          </View>
-        )}
-      </KeyboardAvoidingView>
+      {scroll ? (
+        <KeyboardAwareScrollView contentContainerStyle={[styles.content, contentStyle]}>
+          <OfflineBanner />
+          {profileBar ? <ProfileSwitchBar /> : null}
+          {children}
+        </KeyboardAwareScrollView>
+      ) : (
+        <View style={[styles.content, styles.flex, contentStyle]}>
+          <OfflineBanner />
+          {profileBar ? <ProfileSwitchBar /> : null}
+          {children}
+        </View>
+      )}
       {tab ? <StackTabBar tab={tab} /> : null}
     </SafeAreaView>
   );

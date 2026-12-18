@@ -1,7 +1,8 @@
 import React from 'react';
-import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadows, spacing, typography } from '../theme';
+import { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
 import { PrimaryButton } from './PrimaryButton';
 
 type Action = {
@@ -26,7 +27,10 @@ export function ConfirmDialog({ visible, title, message, children, actions, onRe
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
-      <KeyboardAvoidingView style={[styles.overlay, { paddingBottom: spacing.smMd + insets.bottom }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAwareScrollView
+        style={styles.overlay}
+        contentContainerStyle={[styles.content, { paddingBottom: spacing.smMd + insets.bottom }]}
+      >
         <View style={styles.dialog}>
           <Text style={styles.title}>{title}</Text>
           {message ? <Text style={styles.message}>{message}</Text> : null}
@@ -35,13 +39,14 @@ export function ConfirmDialog({ visible, title, message, children, actions, onRe
             <PrimaryButton key={a.title} title={a.title} variant={a.variant} loading={a.loading} onPress={a.onPress} />
           ))}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end', padding: spacing.smMd },
+  overlay: { backgroundColor: colors.overlay },
+  content: { flexGrow: 1, justifyContent: 'flex-end', padding: spacing.smMd },
   dialog: {
     backgroundColor: colors.surface,
     borderRadius: radius.modal,

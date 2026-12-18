@@ -1,6 +1,7 @@
 import React, { forwardRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { colors, radius, sizes, spacing, typography } from '../theme';
+import { useKeyboardField } from './KeyboardAwareScrollView';
 
 type Props = TextInputProps & {
   label: string;
@@ -13,15 +14,16 @@ export const AuthInput = forwardRef<TextInput, Props>(function AuthInput(
   ref,
 ) {
   const [focused, setFocused] = useState(false);
+  const box = useKeyboardField(focused);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <View style={[styles.box, focused && styles.boxFocused, !!error && styles.boxError]}>
+      <View ref={box} collapsable={false} style={[styles.box, focused && styles.boxFocused, !!error && styles.boxError]}>
         <TextInput
           {...rest}
           ref={ref}
           accessibilityLabel={label}
-          style={[styles.input, style]}
+          style={[styles.input, rest.multiline && styles.multiline, style]}
           placeholderTextColor={colors.textDisabled}
           onFocus={(e) => {
             setFocused(true);
@@ -59,5 +61,6 @@ const styles = StyleSheet.create({
   boxFocused: { borderColor: colors.focusRing, borderWidth: 2, paddingHorizontal: spacing.smMd - 1 },
   boxError: { borderColor: colors.error },
   input: { flex: 1, ...typography.body, color: colors.textPrimary, paddingVertical: spacing.smMd - 2 },
+  multiline: { maxHeight: sizes.input.height * 3, textAlignVertical: 'top' },
   error: { ...typography.fieldError, color: colors.error, marginTop: spacing.xs },
 });
